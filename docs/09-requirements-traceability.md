@@ -190,3 +190,14 @@ sources: All phases
 | Release authorisation | `release/production-release.json` | `checks.test.ts` |
 | Static hosting behaviour | `wrangler.jsonc` asset settings | Local `wrangler dev` verification (doc 18 §8) |
 | Documentation and ADR | doc 18, ADR-022 | — |
+
+## WP-08A (2026-12-07)
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| Release authorisation without a circular hash | `scripts/release/*`, `context.ts` | `authorisation.test.ts`; local authorised-path dry-run (doc 19 §2) |
+| Accessibility audit | Lockup fix, table fix | axe 0 violations; doc 14 update; doc 19 §3 |
+| Browser compatibility | — | doc 19 §4 (Chromium only) |
+| Performance | Font subset, favicon | Lighthouse, doc 19 §5 |
+| Technical SEO | Descriptions | doc 19 §7 |
+| Security headers and export contents | `generate-headers.ts`, release checks | `generate-headers.test.ts`, `checks.test.ts`, local headers (doc 19 §6) |

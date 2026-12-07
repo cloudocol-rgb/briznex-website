@@ -276,3 +276,16 @@ D1–D27 stand as recorded unless changed below.
 | D148 | Production builds refuse a missing or non-production environment, a non-`briznex.com` URL, a registration API URL and open registration; a manifest ties the export to its commit and content | Implemented |
 | D149 | Wrangler 4.169.1 is a website dev dependency (deduplicated with the registration package); `npx wrangler` is not used | Implemented |
 | D150 | Separation of production website, staging website and registration service (ADR-022) | Accepted |
+
+## WP-08A (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D151 | Release authorisation reviewed: no circular hash. The approved source commit X plus a release commit Y that changes only the release file, plus `BRIZNEX_RELEASE_COMMIT=X`. Verified with real-git tests and a local authorised-path dry-run | Verified |
+| D152 | Security headers generated per build (`_headers`): hash-based CSP without `'unsafe-inline'`, nosniff, Referrer-Policy, Permissions-Policy, `X-Frame-Options: DENY`, COOP, immutable static caching; noindex outside production. HSTS deferred to the custom domain (WP-09) | Implemented |
+| D153 | Favicon set from the provisional symbol (16 px small variant, 32 px standard, SVG, 180 px Apple icon); provisional until B-04 | Implemented |
+| D154 | Inter served as a Latin subset (117 KB) with a coverage check; the unmodified OFL original kept for provenance | Implemented |
+| D155 | Wordmark uses a real "i" with its dot clipped (WCAG 2.5.3), visually identical | Implemented |
+| D156 | Inventory concept table hides the category column below 640 px | Implemented |
+| D157 | QA tooling (Lighthouse, axe-core, fonttools) is not added to the repository; `qa/wp08a-audit.mjs` documents the reproducible audit | Recorded |
+| D158 | The `minimatch` 11.0.10 override is deferred until it passes the 7-day policy (from 2026-12-07 19:39 UTC) | Recorded |

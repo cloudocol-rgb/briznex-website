@@ -121,3 +121,41 @@ No criterion counts as fully verified until the WP-08 evidence is added. Screen-
 4. **Windows High Contrast** on hardware.
 5. **Independent content review:** 1.1.1, 1.3.3, 2.4.4 and 2.4.6.
 6. Record results in this register, changing categories only when evidence exists.
+
+## WP-08A evidence update (2026-12-07)
+
+**New evidence:**
+- axe-core 4.14.1, with the WCAG 2.0, 2.1 and 2.2 A/AA tags and the site's CSP active. **0 violations** on:
+  - 6 pages at 390 and 1280 px
+  - the open mobile menu
+  - 7 test-form states
+- Reflow at 7 widths (320–1440 px).
+- Manual contrast measurement of the hero SVG labels (17.25:1).
+
+Full details are in `19-wp08a-qa-report.md` §3.
+
+**Defect fixed:** 2.5.3 Label in Name. axe found that the logo's visible text "brıznex" (dotless ı) didn't match its accessible name. A real "i" with a clipped dot now renders identically.
+
+**Category changes (public site):**
+
+| Criterion | Before | Now | Why |
+|---|---|---|---|
+| 1.1.1 Non-text Content | Partial | Partial | axe: SVG and `role="img"` rules pass. Still needs a screen reader and an independent review of the descriptions |
+| 1.3.1 Info and Relationships | Partial | Partial | axe: landmark, list, heading and ARIA rules pass. Screen reader pending |
+| 1.4.3 Contrast (Minimum) | Automated | Automated | Own scan plus axe; SVG labels measured manually |
+| 1.4.10 Reflow | Automated | Automated | Now 7 widths including 390 and 1024 |
+| 2.5.3 Label in Name | Partial | Partial | Defect found and fixed; axe now passes. Voice control still untested |
+| 4.1.2 Name, Role, Value | Partial | Partial | axe ARIA rules pass. Screen reader pending |
+
+**Totals unchanged:** 12 Automated, 10 Manual, 9 Partial, 24 Not Applicable, 0 open failures. Screen readers are still **Not Tested**.
+
+**Criteria that still need manual or assistive-technology evidence before any conformance statement:**
+
+| Type of evidence | Criteria |
+|---|---|
+| Screen reader | 1.1.1, 1.3.1, 1.3.2, 2.4.3 (route-change announcement), 3.2.1, 4.1.2; form: 3.3.1, 4.1.3 |
+| Voice control | 2.5.3 |
+| Real devices | 1.3.4, 1.4.4 and 1.4.10 on iOS and Android |
+| Windows High Contrast on hardware | 1.4.11 |
+| Independent content review | 1.1.1, 1.3.3, 2.4.4, 2.4.6 |
+| Firefox and Safari | All Automated rows |

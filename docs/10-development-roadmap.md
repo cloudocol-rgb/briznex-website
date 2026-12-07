@@ -53,4 +53,6 @@ My Phase 0 table merged Phases 6 and 7 and numbered approval differently. This i
 | Staging deployment, WP-07C Staging acceptance | Not started; separate approval required |
 | WP-08 onwards | Not started; each needs separate approval |
 | Production deployment readiness | Prepared on `feat/briznex-deployment-readiness` (doc 18); nothing deployed |
+| WP-08A Local QA (accessibility, performance, SEO, security) | Done on `feat/briznex-deployment-readiness` (doc 19); awaiting acceptance |
+| WP-08B Screen-reader, cross-browser and edge testing | Not started (needs staging and devices) |
 | WP-09 Staging and production deployment | Needs separate authorisation |

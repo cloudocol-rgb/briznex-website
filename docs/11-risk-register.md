@@ -101,3 +101,13 @@ sources: All phases
 | R-40 | Connected Worker keeps the old dashboard settings (`npx wrangler deploy` at the root) | M / L | It fails harmlessly today; change to doc 18 §7 only with launch authorisation | Product owner |
 | R-41 | Shallow Builds clone hides the approved commit, so authorised releases fail | L / L | Fails closed; increase clone depth or authorise HEAD | Engineering |
 | R-42 | Edge behaviour (no-URL deploy message, headers, caching, custom domain) differs from the local Wrangler simulation | M / L | Verify at the edge during the authorised launch | Engineering |
+
+## WP-08A (2026-12-07)
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-43 | Firefox, Safari and real-device behaviour untested | M / M | WP-08B with real browsers and devices before launch | Engineering |
+| R-44 | Screen-reader behaviour untested | M / H | Assistive-technology test log before any accessibility statement | Engineering + QA |
+| R-45 | Future inline scripts or styles break under the hash-based CSP | L / M | Hashes generated per build; release verification checks coverage; CSP violations monitored in QA | Engineering |
+| R-46 | A missing glyph in the font subset falls back to a system font | L / L | Coverage check over the export and source text; extend the ranges when content changes | Engineering |
+| R-19 | *(Still closed)* | — | — | — |

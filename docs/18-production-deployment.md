@@ -178,3 +178,22 @@ Until launch is authorised, leave builds failing or disconnect the repository. A
   - assistive-technology, cross-browser and axe-core testing (doc 14)
   - Lighthouse
 - Product owner approval of the exact release commit (§5).
+
+## 11. Security headers (WP-08A)
+
+`scripts/generate-headers.ts` runs in every build (`pnpm build` and `release:build`) and writes `out/_headers`. That file is read by Workers Static Assets and not served itself.
+
+**Contents:**
+- A CSP that hashes every inline script and inline style attribute in the export: no `'unsafe-inline'` or `'unsafe-eval'`, plus `frame-ancestors 'none'`.
+- `nosniff`, Referrer-Policy, Permissions-Policy, `X-Frame-Options: DENY` and COOP.
+- Immutable caching for `/_next/static/*`.
+- `X-Robots-Tag: noindex` outside production.
+
+Release verification fails without it, or if any inline hash is missing. Full details are in doc 19 §6.
+
+**When registration opens:**
+- **Turnstile:** add `https://challenges.cloudflare.com` to `script-src` and `frame-src` for the form page only.
+- **Form posts:** the registration API is same-origin, so `connect-src 'self'` and `form-action 'self'` already allow them.
+
+**At launch (WP-09):** add HSTS on `briznex.com`.
+
