@@ -43,7 +43,7 @@ export default function DesignSystemPage() {
   if (env.siteEnv === 'production') notFound();
 
   return (
-    <main id="main">
+    <>
       <Section labelledBy="ds-title" tight>
         <Container>
           <h1 id="ds-title" className="text-title">
@@ -209,6 +209,6 @@ export default function DesignSystemPage() {
           </div>
         </Container>
       </Section>
-    </main>
+    </>
   );
 }

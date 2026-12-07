@@ -8,7 +8,9 @@ interface SectionProps {
   /** id of the section's heading; every section must be labelled. */
   labelledBy: string;
   tone?: Tone;
-  /** Shorter vertical padding for brief sections (64 px on desktop). */
+  /** `tight`: brief sections (64 px on desktop). `hero`: 36/48 · 56/64 · 72/80. */
+  spacing?: 'default' | 'tight' | 'hero';
+  /** @deprecated use `spacing="tight"` */
   tight?: boolean;
   divider?: boolean;
   id?: string;
@@ -26,18 +28,24 @@ export function Section({
   children,
   labelledBy,
   tone = 'surface',
+  spacing = 'default',
   tight,
   divider,
   id,
   className,
 }: SectionProps) {
+  const space = tight ? 'tight' : spacing;
   return (
     <section
       id={id}
       aria-labelledby={labelledBy}
       className={cx(
-        'py-(--section-y) md:py-(--section-y-md)',
-        tight ? 'lg:py-(--section-y-tight-lg)' : 'lg:py-(--section-y-lg)',
+        space === 'hero'
+          ? 'pt-9 pb-12 md:pt-14 md:pb-16 lg:pt-18 lg:pb-20'
+          : cx(
+              'py-(--section-y) md:py-(--section-y-md)',
+              space === 'tight' ? 'lg:py-(--section-y-tight-lg)' : 'lg:py-(--section-y-lg)',
+            ),
         divider && 'border-t border-line-subtle',
         toneClass[tone],
         className,

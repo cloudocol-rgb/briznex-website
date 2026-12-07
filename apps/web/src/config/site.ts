@@ -6,8 +6,9 @@ export const site = {
   name: 'Briznex',
   tagline: 'Run smarter. Grow further.', // provisional (D32)
   category: 'Business management software',
-  primaryCta: { label: 'Get Early Access', href: '/early-access' },
-  secondaryCta: { label: 'Explore Briznex', href: '/features' },
+  // Until WP-05/WP-06 add /early-access and /features, both CTAs lead to homepage sections.
+  primaryCta: { label: 'Get Early Access', href: '/#early-access' },
+  secondaryCta: { label: 'Explore Briznex', href: '/#product' },
   parentCompany: 'Cloudocol Technologies',
   /** Verified legal company name (B-01). */
   legalName: null as string | null,

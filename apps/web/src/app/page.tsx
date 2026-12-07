@@ -7,7 +7,7 @@ import { Section } from '@/components/ui/Section';
  */
 export default function HomePage() {
   return (
-    <main id="main">
+    <>
       <Section labelledBy="home-title">
         <Container>
           <h1 id="home-title" className="max-w-[15ch] text-display text-balance">
@@ -20,6 +20,6 @@ export default function HomePage() {
           </p>
         </Container>
       </Section>
-    </main>
+    </>
   );
 }
