@@ -258,3 +258,11 @@ D1–D27 stand as recorded unless changed below.
 | D140 | `REPLACE_WITH_` placeholders fail closed at runtime and block deploy readiness; `check-config` refuses any production deployment | Implemented |
 | D141 | Secrets are set only during an authorised deployment (`wrangler secret put` deploys immediately); `TURNSTILE_SECRET_KEY` declared in `secrets.required` | Recorded |
 | D142 | Remote provisioning waits for confirmed company account access via a scoped, short-lived API token (D1 Edit, Turnstile Edit, Access Edit, Workers Scripts **Read**), supplied through environment secrets, never chat | Recorded; awaiting product owner |
+
+## WP-07B provisioning attempt (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D143 | Remote provisioning not started: account ownership not confirmed, no credentials in this environment, Cloudflare API blocked by the network policy. Operator procedure (doc 17 §13) lets the product owner run it locally or in the dashboard | Recorded |
+| D144 | Synthetic constraint-check scripts (`staging-constraint-check.sql`, `staging-unique-violation.sql`) added and verified against local D1 | Implemented |
+

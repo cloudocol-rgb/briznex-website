@@ -123,12 +123,22 @@ Run from `apps/registration`. Every command is read-only or creates exactly one 
    ```bash
    pnpm exec wrangler d1 execute DB --env staging --remote --command "SELECT * FROM d1_migrations"
    ```
-   Expect `registrations`, `consent_events`, `notification_outbox`, the 4 named indexes and the UNIQUE autoindexes, and migration `0001_initial.sql`.
+   Expect `registrations`, `consent_events`, `notification_outbox`, the 3 named indexes (`registrations_created_at`, `consent_events_registration`, `notification_outbox_due`) and the UNIQUE autoindexes, and migration `0001_initial.sql`.
 7. Constraint check with synthetic data, then remove it:
    ```bash
    pnpm exec wrangler d1 execute DB --env staging --remote --file scripts/staging-constraint-check.sql
    ```
-   This script is to be written with the provisioning step. It inserts one synthetic row, attempts a duplicate (expected to fail), then deletes the row.
+   Expected: `registrations_for_email = 1`, `stored_name = "Synthetic Check"` (the overwrite attempt was ignored), `consent_rows = 1`, `outbox_rows = 1`, then `0, 0, 0` remaining (deletion cascades).
+
+   **7b.** Show that the database itself rejects a plain duplicate. This command is **expected to fail** with `UNIQUE constraint failed: registrations.email_normalised` and to insert nothing:
+   ```bash
+   pnpm exec wrangler d1 execute DB --env staging --remote --file scripts/staging-unique-violation.sql
+   ```
+   Then confirm the database is empty again:
+   ```bash
+   pnpm exec wrangler d1 execute DB --env staging --remote --command "SELECT count(*) AS n FROM registrations"
+   ```
+   Both scripts were verified against local D1 on 2026-12-07 with exactly these results.
 8. **Turnstile:** dashboard → Turnstile → Add widget:
    - name `briznex-turnstile-staging`
    - hostname `briznex-web-staging.<subdomain>.workers.dev`
@@ -282,7 +292,74 @@ The minimal notification content limits exposure but does not remove these quest
 6. Measure CPU time for registration requests and Cron runs in Workers observability.
 7. Run WP-07C.
 
-## 13. Proposed staging deployment and WP-07C scope
+## 13. Operator procedure without this environment (dashboard or your own computer)
+
+This environment cannot reach Cloudflare (§3). The product owner, or someone they authorise, can complete provisioning without it. Use a computer with the repository checked out at `1f9e8b3` or later, Node 24.23.0 and pnpm 12.25.1.
+
+**A. Confirm the account (dashboard):**
+1. Sign in at dash.cloudflare.com with the company account.
+2. Check:
+   - Manage Account → Members lists only company people, each with two-factor authentication
+   - Billing shows the Free plan and no paid subscriptions
+   - Workers & Pages has no Worker named `briznex-*`
+   - D1 has no database named `briznex-leads-staging`
+   - Turnstile has no widget named `briznex-turnstile-staging`
+3. Record the account ID and the `workers.dev` subdomain (Workers & Pages → Overview).
+
+**B. Authenticate on your computer.** Either use a browser login, scoped to your session:
+```bash
+cd apps/registration
+```
+```bash
+pnpm install --frozen-lockfile
+```
+```bash
+pnpm exec wrangler login
+```
+Or export the scoped token from §3 in your own terminal (never commit it):
+```bash
+export CLOUDFLARE_API_TOKEN=<token>
+```
+Then check the identity:
+```bash
+pnpm exec wrangler whoami
+```
+It must show the company account.
+
+**C. Database.** Run §5 steps 2–7 exactly. Stop at the first unexpected result. Don't run `wrangler deploy`, `wrangler secret put` or `wrangler versions secret put`.
+
+**D. Turnstile (dashboard).** Follow §5 step 8. Leave the secret key in the dashboard.
+
+**E. Access (dashboard).**
+1. Zero Trust → Settings: confirm the Free plan and note the team domain (`https://<team>.cloudflareaccess.com`).
+2. Access → Applications → Add an application → **Self-hosted**:
+   - name: Briznex staging
+   - domain: `briznex-web-staging.<subdomain>.workers.dev`
+   - session duration: 8 hours
+3. Add one policy:
+   - action: Allow
+   - include: **Emails**, listing each approved tester
+   - require: Login methods → One-time PIN (or the company identity provider)
+4. Add **no** other policies, bypass rules or service tokens. Don't use "Protect all Workers": it would affect unrelated Workers.
+5. Copy the **Application Audience (AUD) tag**.
+
+**F. If the dashboard won't accept a hostname-based application before the Worker exists**, don't deploy anything to find out. Report it. The fail-closed fallback for the separate deployment approval:
+1. Deploy `briznex-web-staging` with the placeholder AUD still in place. The gateway then answers **503 "Staging is not configured"** to every request, so no page, test form or API is reachable.
+2. Create the Worker-specific Access application (Workers & Pages → the Worker → Settings → Domains & Routes → Enable Cloudflare Access, production and previews).
+3. Set the real AUD and redeploy.
+
+**G. Return the non-secret identifiers.** Send these through the normal channel; none is secret:
+- database ID
+- `workers.dev` subdomain
+- Access team domain
+- AUD tag
+- Turnstile site key
+
+I then replace the placeholders, run `check-config --deploy staging`, and commit. Never send the Turnstile secret, the API token or a password.
+
+**H. Record of results.** For each step, note the date, the operator and the command output (identifiers only). That record is the independent verification this report requires before any resource is described as created.
+
+## 14. Proposed staging deployment and WP-07C scope
 
 **Deployment authorisation request:**
 - steps 1–6 above
