@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    'Business management software in development for traders, wholesalers and distributors, starting with products and stock. Get early access.',
+    'Business management software in development for traders, wholesalers and distributors, starting with products and stock. Early-access registration opens later.',
   // Indexing is allowed in production only (ADR-008); every other environment is noindex.
   robots: env.indexable ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { type: 'website', siteName: site.name, locale: 'en_GB' },
