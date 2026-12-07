@@ -98,3 +98,34 @@ test('live adapter retries once after a timeout with the same idempotency key', 
   assert.equal(calls.length, 2);
   assert.equal(calls[0]?.get('idempotency_key'), calls[1]?.get('idempotency_key'));
 });
+
+test('live adapter: an internal-error retry reuses the key; separate verifications use new keys', async () => {
+  const calls: URLSearchParams[] = [];
+  let n = 0;
+  const fetchMock = (async (_url: string, init: RequestInit) => {
+    calls.push(init.body as URLSearchParams);
+    return Response.json(
+      calls.length === 1
+        ? { success: false, 'error-codes': ['internal-error'] }
+        : {
+            success: true,
+            hostname: 'briznex.com',
+            action: 'early_access',
+            challenge_ts: '2026-12-07T09:59:30.000Z',
+          },
+    );
+  }) as unknown as typeof fetch;
+  const verifier = createLiveVerifier({
+    secret: 's',
+    expectedHostnames: ['briznex.com'],
+    expectedAction: 'early_access',
+    fetch: fetchMock,
+    now: () => new Date('2026-12-07T10:00:00.000Z'),
+    randomId: () => `key-${(n += 1)}`,
+  });
+  assert.deepEqual(await verifier.verify('token-a'), { ok: true });
+  assert.equal(calls[0]?.get('idempotency_key'), 'key-1');
+  assert.equal(calls[1]?.get('idempotency_key'), 'key-1', 'retry reuses the key');
+  await verifier.verify('token-b');
+  assert.equal(calls[2]?.get('idempotency_key'), 'key-2', 'a new verification gets a new key');
+});

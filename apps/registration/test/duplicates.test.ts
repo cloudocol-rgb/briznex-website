@@ -8,7 +8,7 @@ test('a repeat registration gets an identical response and changes nothing (D57)
   const before = h.db.raw.prepare('SELECT * FROM registrations').get();
   const repeat = await h.post(
     body({
-      email: '  ALEX.Example@Gmail.com ',
+      email: '  alex.example@GMAIL.com ',
       fullName: 'Mallory Changed',
       businessName: 'Other Business',
       businessType: 'retailer',
@@ -65,16 +65,19 @@ test('the database constraint itself rejects a second row for the same normalise
   assert.throws(() => insert.run('b'), /UNIQUE/);
 });
 
-test('provider aliases are not merged: dots and +tags are different registrations', async () => {
+test('aliases and local-part case are not merged; domain case and IDN forms are', async () => {
   const h = harness();
   for (const email of [
     'sam@example.com',
-    's.am@example.com',
-    'sam+tag@example.com',
-    'SAM@EXAMPLE.COM',
+    's.am@example.com', // dots: different address
+    'sam+tag@example.com', // +tag: different address
+    'SAM@example.com', // local-part case: not assumed equal (RFC 5321)
+    'sam@EXAMPLE.com', // domain case: same address
+    'user@b\u00fccher.example',
+    'user@xn--bcher-kva.example', // same domain in ASCII (IDNA) form
   ])
     await h.post(body({ email }));
-  assert.equal(count(h.db, 'registrations'), 3);
+  assert.equal(count(h.db, 'registrations'), 5);
 });
 
 test('repeat submissions are not logged', async () => {

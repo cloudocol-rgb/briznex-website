@@ -189,3 +189,36 @@ test('backoff doubles per attempt and is capped', () => {
     72,
   );
 });
+
+test('provider accepts but recording fails: retried after the lease with the SAME idempotency key', async () => {
+  const keys: string[] = [];
+  const ref: { h?: ReturnType<typeof harness> } = {};
+  let breakDb = true;
+  const accepting: NotificationProvider = {
+    async send(m) {
+      keys.push(m.idempotencyKey);
+      if (breakDb) ref.h?.db.failNext(true); // the Worker fails after the provider accepted
+      return { ok: true };
+    },
+  };
+  const h = (ref.h = harness({}, accepting));
+  await h.post(body());
+  await h.settle();
+  h.db.failNext(false);
+  breakDb = false;
+  assert.equal(outbox(h).status, 'processing', 'outcome unrecorded; lease still held');
+  assert.ok(
+    h.logs.some((l) => l.includes('notification_record_failed') && l.includes('"delivered":true')),
+  );
+  await h.scheduled(); // lease not yet expired: no second send
+  assert.equal(keys.length, 1);
+  h.clock.t += 121_000;
+  await h.scheduled();
+  assert.equal(outbox(h).status, 'sent');
+  assert.equal(keys.length, 2, 'at-least-once: a second delivery attempt happens');
+  assert.equal(
+    keys[0],
+    keys[1],
+    'stable idempotency key lets a supporting provider drop the duplicate',
+  );
+});

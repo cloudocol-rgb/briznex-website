@@ -7,8 +7,11 @@
  *   processors (the request's waitUntil and the Cron Trigger) never send the same row at once.
  * - Failures are retried with capped exponential backoff and jitter; after the configured
  *   number of attempts a row becomes `failed` for operational recovery (docs/16 runbook).
- * - Delivery is at-least-once: if a send succeeds but recording it fails, the row is retried
- *   later. The outbox id is passed as the provider idempotency key to suppress such duplicates.
+ * - Leases prevent CONCURRENT processing of a row; they do not make external delivery
+ *   exactly-once. If the provider accepts a message and the Worker fails before recording it,
+ *   the row is retried after its lease expires and the recipient may get a second copy. The
+ *   stable outbox id is sent as the provider idempotency key, which suppresses that duplicate
+ *   only where the provider supports idempotency keys and only within its window.
  *
  * Message content is minimal: reference, first name, business name, business type and time.
  * No email address, phone number, free text or consent details.
@@ -103,6 +106,8 @@ export interface ProcessSummary {
   sent: number;
   retrying: number;
   failed: number;
+  /** Sends whose outcome could not be written back (retried after the lease expires). */
+  unrecorded: number;
 }
 
 export async function processOutbox(
@@ -112,7 +117,7 @@ export async function processOutbox(
   deps: ProcessDeps,
   onlyOutboxId?: string,
 ): Promise<ProcessSummary> {
-  const summary: ProcessSummary = { claimed: 0, sent: 0, retrying: 0, failed: 0 };
+  const summary: ProcessSummary = { claimed: 0, sent: 0, retrying: 0, failed: 0, unrecorded: 0 };
   const now = deps.now();
   const nowIso = now.toISOString();
   const claimId = deps.randomId();
@@ -179,39 +184,47 @@ export async function processOutbox(
     }
 
     const finishedAt = deps.now().toISOString();
-    if (result.ok) {
-      const done = await db
+    try {
+      if (result.ok) {
+        const done = await db
+          .prepare(
+            `UPDATE notification_outbox SET status = 'sent', sent_at = ?3, claim_id = NULL, lease_until = NULL,
+               last_error = NULL, updated_at = ?3
+             WHERE id = ?1 AND claim_id = ?2`,
+          )
+          .bind(row.id, claimId, finishedAt)
+          .run();
+        if (done.meta.changes === 1) summary.sent += 1;
+        else log('notification_lease_lost', { reference: row.id });
+        continue;
+      }
+
+      const giveUp = !result.retryable || row.attempts >= cfg.maxAttempts;
+      const nextAttempt = new Date(
+        deps.now().getTime() + backoffSeconds(row.attempts, cfg, deps.random) * 1000,
+      ).toISOString();
+      await db
         .prepare(
-          `UPDATE notification_outbox SET status = 'sent', sent_at = ?3, claim_id = NULL, lease_until = NULL,
-             last_error = NULL, updated_at = ?3
+          `UPDATE notification_outbox SET status = ?3, next_attempt_at = ?4, last_error = ?5,
+             claim_id = NULL, lease_until = NULL, updated_at = ?6
            WHERE id = ?1 AND claim_id = ?2`,
         )
-        .bind(row.id, claimId, finishedAt)
+        .bind(row.id, claimId, giveUp ? 'failed' : 'pending', nextAttempt, result.code, finishedAt)
         .run();
-      if (done.meta.changes === 1) summary.sent += 1;
-      else log('notification_lease_lost', { reference: row.id });
-      continue;
+      if (giveUp) summary.failed += 1;
+      else summary.retrying += 1;
+      log(giveUp ? 'notification_failed' : 'notification_retry_scheduled', {
+        reference: row.id,
+        attempts: row.attempts,
+        code: result.code,
+      });
+    } catch {
+      // The outcome could not be recorded (for example, the provider accepted the message and the
+      // database then failed). The row stays `processing` until its lease expires and is then
+      // retried with the same idempotency key: delivery is at-least-once, not exactly-once.
+      summary.unrecorded += 1;
+      log('notification_record_failed', { reference: row.id, delivered: result.ok });
     }
-
-    const giveUp = !result.retryable || row.attempts >= cfg.maxAttempts;
-    const nextAttempt = new Date(
-      deps.now().getTime() + backoffSeconds(row.attempts, cfg, deps.random) * 1000,
-    ).toISOString();
-    await db
-      .prepare(
-        `UPDATE notification_outbox SET status = ?3, next_attempt_at = ?4, last_error = ?5,
-           claim_id = NULL, lease_until = NULL, updated_at = ?6
-         WHERE id = ?1 AND claim_id = ?2`,
-      )
-      .bind(row.id, claimId, giveUp ? 'failed' : 'pending', nextAttempt, result.code, finishedAt)
-      .run();
-    if (giveUp) summary.failed += 1;
-    else summary.retrying += 1;
-    log(giveUp ? 'notification_failed' : 'notification_retry_scheduled', {
-      reference: row.id,
-      attempts: row.attempts,
-      code: result.code,
-    });
   }
   return summary;
 }

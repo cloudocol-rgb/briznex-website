@@ -33,6 +33,22 @@ test('rate-limit binding is used when configured; the key is a hash, never the r
   assert.match(keys[1] ?? '', /^client:[0-9a-f]{32}$/);
 });
 
+test('IPv6 clients are limited per /64; IPv4 per address', async () => {
+  const { rateLimitSubject } = await import('../src/rate-limit.ts');
+  assert.equal(rateLimitSubject('2001:db8:abcd:12:1:2:3:4'), '2001:db8:abcd:12::/64');
+  assert.equal(rateLimitSubject('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(rateLimitSubject('2001:0db8:0000:0012::ffff'), '2001:db8:0:12::/64');
+  assert.equal(rateLimitSubject('203.0.113.7'), '203.0.113.7');
+  const h = harness({ LOCAL_RATE_LIMIT_PER_MINUTE: '2' });
+  const statuses = [];
+  for (let i = 0; i < 3; i += 1)
+    statuses.push(
+      (await h.post(body({ email: `v6-${i}@example.com` }), { ip: `2001:db8:1:2::${i + 1}` }))
+        .status,
+    );
+  assert.deepEqual(statuses, [202, 202, 429], 'rotating within one /64 does not bypass the limit');
+});
+
 test('cross-origin requests from unlisted origins are refused without CORS headers', async () => {
   const h = harness();
   for (const origin of ['https://evil.example', 'http://localhost:9999', null]) {

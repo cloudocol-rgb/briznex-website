@@ -4,8 +4,11 @@
  *    or logged. Cloudflare advises against IP keys because shared addresses (for example mobile
  *    carrier NAT) can group many people, so this limit is generous and Turnstile stays the
  *    primary control.
- *  - endpoint: one shared key, a ceiling on total registration traffic per location.
- * Staging and production use Workers Rate Limiting bindings (approximate, per Cloudflare location).
+ *  - endpoint: one shared key, a soft ceiling on registration traffic.
+ * Staging and production use Workers Rate Limiting bindings. Their counts are approximate,
+ * eventually consistent and kept separately in each Cloudflare location, so neither limit is a
+ * guaranteed global maximum: traffic spread across locations, or arriving while counts
+ * propagate, can exceed it.
  * The in-memory limiter is for unit tests only: it is per-isolate and not a distributed limit.
  */
 import type { RateLimitBinding } from './config.ts';
@@ -43,8 +46,31 @@ export function memoryLimiter(
   };
 }
 
+/**
+ * IPv6 clients usually control a whole /64, so keying on the full address would let one client
+ * rotate addresses past the limit. IPv4 addresses are used as they are.
+ */
+export function rateLimitSubject(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head = '', tail = ''] = ip.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = ip.includes('::') && tail ? tail.split(':') : [];
+  const groups = ip.includes('::')
+    ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+    : left;
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`;
+}
+
+/**
+ * The key is a SHA-256 digest of the client address. This is pseudonymisation, not
+ * anonymisation: an IPv4 digest can be reversed by trying every address. It is used only as a
+ * transient rate-limit key; this service never stores or logs it.
+ */
 export async function clientKey(request: Request): Promise<string> {
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  const ip = rateLimitSubject(request.headers.get('CF-Connecting-IP') ?? 'unknown');
   const digest = await crypto.subtle.digest(
     'SHA-256',
     new TextEncoder().encode(`briznex-registration:${ip}`),

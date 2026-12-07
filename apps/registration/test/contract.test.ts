@@ -16,8 +16,9 @@ test('the website form and the API agree on business types and limits', () => {
   assert.equal(CHALLENGE_MAX, limits.challengeMax);
 });
 
-test('email normalisation: trim, NFC and lower-case only', () => {
-  assert.equal(normaliseEmail('  Alex.Example+Tag@Gmail.COM '), 'alex.example+tag@gmail.com');
+test('email normalisation: trim, NFC, domain folded; local part kept exactly', () => {
+  assert.equal(normaliseEmail('  Alex.Example+Tag@Gmail.COM '), 'Alex.Example+Tag@gmail.com');
+  assert.equal(normaliseEmail('user@B\u00dcCHER.example'), 'user@xn--bcher-kva.example');
   assert.equal(normaliseEmail('élise@example.com'), normaliseEmail('élise@example.com'));
   assert.ok(isValidEmail('name@business.com.np'));
   assert.ok(!isValidEmail('name@business'));

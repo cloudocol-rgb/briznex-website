@@ -7,7 +7,7 @@ test('erasure removes the registration, consent events and outbox row', async ()
   const h = harness();
   await h.post(body({ email: 'erase.me@example.com', marketingOptIn: true }));
   await h.post(body({ email: 'keep.me@example.com' }));
-  assert.equal(await deleteRegistrationByEmail(h.db, '  Erase.Me@Example.com '), true);
+  assert.equal(await deleteRegistrationByEmail(h.db, '  erase.me@Example.COM '), true);
   assert.equal(count(h.db, 'registrations'), 1);
   assert.equal(count(h.db, 'consent_events'), 1);
   assert.equal(count(h.db, 'notification_outbox'), 1);

@@ -137,7 +137,7 @@ try {
   assert.equal(first.status, 202);
   const firstBody = await first.text();
   const dup = await post(
-    payload({ email: 'ROBIN.SAMPLE@example.com', fullName: 'Changed Name', marketingOptIn: true }),
+    payload({ email: 'robin.sample@EXAMPLE.com', fullName: 'Changed Name', marketingOptIn: true }),
   );
   assert.equal(dup.status, 202);
   assert.equal(await dup.text(), firstBody);
