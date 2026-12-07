@@ -51,7 +51,10 @@ export function HeaderShell({ brand, desktopNav, cta, mobileItems, mobileCta }: 
         {desktopNav}
         <div className="ml-auto flex items-center gap-2">
           {/* The compact CTA is hidden while the menu (which repeats it) is open (F-12). */}
-          <div className={open ? 'invisible' : undefined}>{cta}</div>
+          {/* Below 360 px the compact CTA is dropped (still in the menu and hero) so the bar never overflows (1.4.12). */}
+          <div className={open ? 'invisible max-[22.49rem]:hidden' : 'max-[22.49rem]:hidden'}>
+            {cta}
+          </div>
           <button
             ref={trigger}
             type="button"

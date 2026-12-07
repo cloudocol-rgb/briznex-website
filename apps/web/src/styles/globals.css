@@ -18,6 +18,11 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Set the colour before focus so transitions never fade the ring in from currentColor. */
+  :where(a, button, summary, input, select, textarea, [tabindex]) {
+    outline-color: var(--focus-color);
+  }
+
   :focus-visible {
     outline: var(--focus-width) solid var(--focus-color);
     outline-offset: var(--focus-offset);

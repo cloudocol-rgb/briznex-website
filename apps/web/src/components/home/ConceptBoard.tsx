@@ -16,7 +16,7 @@ function Track({ width, highlight }: { width: number; highlight: boolean }) {
 
 function CardHeader({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5 border-b border-line-subtle px-3.5 py-2.5 text-small font-semibold text-neutral-800">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-line-subtle px-3.5 py-2.5 text-small font-semibold text-neutral-800">
       <KeyChip className="size-5 text-[12px] leading-none">{k}</KeyChip>
       {children}
     </div>
@@ -44,7 +44,7 @@ export function ConceptBoard() {
           aria-hidden="true"
           className="grid gap-3.5 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"
         >
-          <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+          <div className="rounded-lg border border-line bg-surface shadow-card">
             <CardHeader k="A">Product record</CardHeader>
             <div className="p-3.5">
               <div className="flex items-center gap-3">
@@ -74,7 +74,7 @@ export function ConceptBoard() {
               </dl>
             </div>
           </div>
-          <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+          <div className="rounded-lg border border-line bg-surface shadow-card">
             <CardHeader k="C">
               Stock levels <span className="font-normal text-fg-secondary">(illustrative)</span>
             </CardHeader>
@@ -91,33 +91,35 @@ export function ConceptBoard() {
               <p className="mt-2 text-caption text-fg-secondary">{concept.levelsNote}</p>
             </div>
           </div>
-          <div className="hidden overflow-hidden rounded-lg border border-line bg-surface shadow-card sm:block md:col-span-2">
+          <div className="hidden rounded-lg border border-line bg-surface shadow-card sm:block md:col-span-2">
             <CardHeader k="B">Inventory</CardHeader>
-            <table className="w-full border-collapse text-small">
-              <thead>
-                <tr>
-                  {['Product', 'Category', 'On hand (illustrative)'].map((heading) => (
-                    <th
-                      key={heading}
-                      className="border-b border-line bg-surface-subtle px-3.5 py-2 text-left text-caption font-semibold text-fg-secondary"
-                    >
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {concept.levels.slice(0, 3).map((row) => (
-                  <tr key={row.product} className="border-b border-line-subtle last:border-b-0">
-                    <td className="px-3.5 py-2.5">{row.product}</td>
-                    <td className="px-3.5 py-2.5">{row.category}</td>
-                    <td className="w-[34%] px-3.5 py-2.5">
-                      <Track width={row.bar} highlight={row.highlight} />
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-small">
+                <thead>
+                  <tr>
+                    {['Product', 'Category', 'On hand (illustrative)'].map((heading) => (
+                      <th
+                        key={heading}
+                        className="border-b border-line bg-surface-subtle px-3.5 py-2 text-left text-caption font-semibold text-fg-secondary"
+                      >
+                        {heading}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {concept.levels.slice(0, 3).map((row) => (
+                    <tr key={row.product} className="border-b border-line-subtle last:border-b-0">
+                      <td className="px-3.5 py-2.5">{row.product}</td>
+                      <td className="px-3.5 py-2.5">{row.category}</td>
+                      <td className="w-[34%] px-3.5 py-2.5">
+                        <Track width={row.bar} highlight={row.highlight} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

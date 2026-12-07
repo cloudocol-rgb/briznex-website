@@ -6,7 +6,7 @@ type Variant = 'primary' | 'secondary' | 'inverse';
 type Size = 'header' | 'md' | 'lg';
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border font-semibold tracking-[-0.005em] no-underline transition-colors duration-(--motion-fast) ease-standard';
+  'inline-flex items-center justify-center gap-2 rounded-md border text-center font-semibold tracking-[-0.005em] no-underline transition-colors duration-(--motion-fast) ease-standard';
 
 const variants: Record<Variant, string> = {
   primary:
@@ -17,7 +17,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  header: 'min-h-(--control-h) px-4 text-label',
+  header: 'min-h-(--control-h) whitespace-nowrap px-4 text-label',
   md: 'min-h-(--control-h) px-[18px] text-label',
   lg: 'min-h-(--control-h-lg) px-[22px] text-base',
 };
