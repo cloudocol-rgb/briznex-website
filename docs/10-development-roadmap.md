@@ -1,0 +1,47 @@
+---
+title: Development roadmap
+status: approved-preliminary
+version: 1.0
+owner: Briznex product owner (Cloudocol Technologies)
+approval_gate: all
+last_reviewed: 2026-12-07
+sources: Phase 0–3 canonical phase table; Phase 8 work packages
+---
+
+# Development roadmap
+
+> This document was consolidated in WP-01 from the approved planning records (Phases 0–8 and the UX/WCAG revisions). Later decisions supersede earlier text: where this file and `docs/08-decision-register.md` disagree, the decision register wins; where values disagree with `apps/web/src/styles/tokens.css`, the code wins and this file must be corrected in the same pull request.
+
+### Canonical phase numbering (correction 11)
+
+My Phase 0 table merged Phases 6 and 7 and numbered approval differently. This is the corrected list. Each phase ends at an approval gate (G):
+
+| Phase | Name | Gate |
+|---|---|---|
+| 0 | Repository inspection | G0 passed (conditionally) |
+| 1 | Product and website requirements | **G1** you approve |
+| 2 | Technical architecture | **G2** you approve |
+| 3 | Sitemap and information architecture | **G3** you approve |
+| 4 | Content strategy | **G4** you approve the text |
+| 5 | Visual foundation and design system | **G5** you approve |
+| 6 | Homepage wireframe | **G6** you approve |
+| 7 | High-fidelity design | **G7** you approve |
+| 8 | Implementation authorisation | **G8** explicit go/no-go |
+| 9 | Component and page implementation | **G9** each PR passes build, lint, type check and review |
+| 10 | Responsive and accessibility testing | **G10** test report accepted |
+| 11 | SEO and performance testing | **G11** test report accepted |
+| 12 | Staging deployment | **G12** you authorise the Cloudflare account and staging setup, then review staging |
+| 13 | Production authorisation | **G13** separate approvals for each item: (a) zone and DNS changes, (b) site deployment, (c) form endpoint going live, (d) analytics, (e) allowing search indexing |
+| 14 | Documentation and handover | **G14** you accept |
+
+---
+
+## Current status (2026-12-07)
+
+| Item | Status |
+|---|---|
+| Phases 0–8 (planning and design) | Complete; design conditionally approved |
+| WP-01 Project foundation | Done on `claude/affectionate-brown-ko18b1` |
+| WP-02 Design-system foundation | Done on `claude/affectionate-brown-ko18b1` |
+| WP-03 onwards | Not started; each needs separate approval |
+| WP-07 Lead processing, WP-09 Staging and production | Need separate authorisation |

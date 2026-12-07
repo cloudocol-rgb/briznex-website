@@ -1,0 +1,54 @@
+---
+title: Risk register
+status: approved-preliminary
+version: 1.0
+owner: Briznex product owner (Cloudocol Technologies)
+approval_gate: all
+last_reviewed: 2026-12-07
+sources: All phases
+---
+
+# Risk register
+
+> This document was consolidated in WP-01 from the approved planning records (Phases 0–8 and the UX/WCAG revisions). Later decisions supersede earlier text: where this file and `docs/08-decision-register.md` disagree, the decision register wins; where values disagree with `apps/web/src/styles/tokens.css`, the code wins and this file must be corrected in the same pull request.
+
+# Key risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Claiming features before they're confirmed | Credibility and legal exposure | Capability register, build-time check, content approval |
+| Billing marketed without confirmed compliance | Regulatory and reputational damage | CAP-08 can't be published until compliance is confirmed |
+| No social proof | Lower conversion | Honest early-stage message, Cloudocol transparency, quality execution |
+| Content and brand inputs delayed | Schedule slips | Phase 5 can continue on provisional tokens |
+| Privacy non-compliance | Legal exposure | Counsel review before G13(c) |
+| DNS or account access not available | Can't deploy | Answer Q-10 and Q-11 before G12 |
+| Positioning too broad | Weak message | Single primary segment (D11) |
+| Tooling compatibility churn | Build failures | Pins, gate before installation, ADRs |
+
+
+# Updated risk register
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-01 | Copy implies capabilities that are only intended | M / H | Intent wording, claims register, build-time enforcement, G4 review | Content + product |
+| R-02 | Compliance or billing claims made by implication (e.g. answering IRD questions loosely) | M / H | FAQ 5–6 wording; CL-X; counsel review | Product + legal |
+| R-03 | Early-access copy read as a promise (beta, discounts, dates) | M / M | "What it doesn't mean" block; FAQ 8–10 | Content |
+| R-04 | Legal basis or retention wrong for Nepal or GDPR | M / H | Counsel sign-off before the form goes live (G13c) | Legal |
+| R-05 | Leads lost because a notification failed | L / H | Outbox + Cron retry + daily digest | Engineering |
+| R-06 | Personal data spread into email inboxes | M / M | Minimal notification payload; deletion covers mailboxes | Engineering + operations |
+| R-07 | Premium-minimal design feels cold or empty to owner-operators | M / M | B's readability adoptions; test with early-access participants | Design |
+| R-08 | Accent colour not distinctive; brand confusion | M / M | Accent test in Phase 7; trademark and search clearance | Brand |
+| R-09 | Concept visuals mistaken for real UI | L / H | Single-object schematics only; visible labels; D50 | Design |
+| R-10 | Tagline not protectable or generic | M / M | Clearance search; alternatives ready | Brand + legal |
+| R-11 | Keyword assumptions wrong | M / L | Validate before Phase 9; Search Console after launch | Marketing |
+| R-12 | Thin pre-launch content limits SEO | H / L | Accept for MVP; plan post-launch content | Marketing |
+| R-13 | Delays in content or brand inputs block design | M / M | Provisional tokens; parallel phases | PM |
+| R-14 | Dependency or tooling churn before G8 | M / M | Revalidation gate; pins; 7-day threshold is a minimum, not proof | Engineering |
+| R-15 | Staging indexed or exposed | L / H | Access + noindex layers + CI checks (unchanged) | Engineering |
+
+## Added in WP-01 (2026-12-07)
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-16 | ESLint 9.39.5 is reported as deprecated and no longer supported, but ESLint 10 is blocked by eslint-config-next's plugins (react, import, jsx-a11y support ≤ 9) | H / M | Keep 9.39.5 pinned; watch eslint-config-next for ESLint 10 support; upgrade in a dedicated PR | Engineering |
+| R-17 | `@theme inline` / `@theme static` and `in-[…]` variants are Tailwind v4 features: behaviour could change in a minor release | L / M | Exact pins; contrast tests read tokens.css; visual check of the design-system preview on every upgrade | Engineering |

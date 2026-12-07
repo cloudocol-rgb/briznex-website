@@ -1,0 +1,22 @@
+{
+  "name": "briznex-website",
+  "private": true,
+  "description": "Briznex public marketing website (static export, Cloudflare Workers Static Assets).",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24.12.0 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @briznex/web dev",
+    "build": "pnpm --filter @briznex/web build",
+    "lint": "pnpm --filter @briznex/web lint",
+    "typecheck": "pnpm --filter @briznex/web typecheck",
+    "test": "pnpm --filter @briznex/web test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1"
+  }
+}

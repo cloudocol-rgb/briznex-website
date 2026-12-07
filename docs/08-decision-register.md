@@ -1,0 +1,195 @@
+---
+title: Decision register
+status: approved-preliminary
+version: 1.0
+owner: Briznex product owner (Cloudocol Technologies)
+approval_gate: all
+last_reviewed: 2026-12-07
+sources: All phases (chronological; later entries supersede earlier ones)
+---
+
+# Decision register
+
+> This document was consolidated in WP-01 from the approved planning records (Phases 0–8 and the UX/WCAG revisions). Later decisions supersede earlier text: where this file and `docs/08-decision-register.md` disagree, the decision register wins; where values disagree with `apps/web/src/styles/tokens.css`, the code wins and this file must be corrected in the same pull request.
+
+# Consolidated decision register
+
+| ID | Decision | Status |
+|---|---|---|
+| D1 | Next.js static export | Approved (preliminary) |
+| D2 | Separate Cloudflare Worker + Turnstile for lead capture | Preferred. Implementation pending approval |
+| D3 | TypeScript 6.0.x / ESLint 9.39.x, rechecked before installation | Conditionally approved |
+| D4 | pnpm | Approved (preliminary) |
+| D5 | Inter (provisional) | Preferred. Final decision at G5 |
+| D6 | Cloudflare Web Analytics | Preferred, subject to privacy review |
+| D7 | Primary CTA "Get Early Access" | Proposed primary CTA |
+| D8 | Workers Static Assets | Approved (preliminary) |
+| D9 | Cloudflare Access for staging and previews, plus noindex controls | Approved (preliminary) |
+| D10 | English first, ready for translation; Nepal/South Asia first, international brand | Approved (preliminary) |
+| D11 | Primary segment: B2B trading (wholesalers, distributors, traders), small to mid-sized, Nepal first | **Proposed** |
+| D12 | Positioning: business management platform with inventory as the starting point | **Proposed** |
+| D13 | Capability readiness scale and publication rules, checked at build time | **Proposed** |
+| D14 | Lead storage in D1 + internal email notification; 24-month retention | **Proposed** (needs legal review) |
+| D15 | Forms Worker on a same-origin `/api/*` route; fallback `forms.` subdomain | **Proposed** |
+| D16 | No contact form at MVP; email only | **Proposed** |
+| D17 | URL set and no-trailing-slash convention (section 3.5) | **Proposed** |
+| D18 | Single Solutions page at launch | **Proposed** |
+| D19 | Node 24 LTS (22 LTS as fallback) | **Proposed** |
+| D20 | Inter self-hosted through `next/font/local` | **Proposed** |
+| D21 | CSP using per-page hashes | **Proposed** |
+| D22 | Workspace layout: `apps/web` + `workers/forms` | **Proposed** |
+| D23 | Release flow: PR preview → staging on `main` → manual production approval | **Proposed** |
+| D24 | Structured data: Organization + WebSite only at launch | **Proposed** |
+| D25 | pnpm minimum release age of 7 days; install-script allowlist | **Proposed** |
+| D26 | Canonical phase numbering 0–14 with gates G0–G14 | **Proposed** |
+| D27 | Separate approvals at G13 for DNS, deployment, form, analytics and indexing | **Proposed** |
+
+
+# Updated decision register (changes and additions)
+
+D1–D27 stand as recorded unless changed below.
+
+| ID | Decision | Status |
+|---|---|---|
+| D7 | Primary CTA "Get Early Access"; secondary "Explore Briznex" (links to `/features`) | **Approved** |
+| D11 | Primary audience: traders, wholesalers, distributors, trading-focused SMEs. Nepal first, international later. Retail and import/export secondary | **Approved** |
+| D14 | Lead storage in D1 + notification. Adds an outbox with retries; retention pending legal review | Proposed (revised) |
+| D28 | Pre-launch status communicated at site level; internal readiness labels not shown publicly | **Approved** |
+| D29 | Billing and invoicing claims excluded until requirements, implementation and compliance are confirmed | **Approved** |
+| D30 | Early-access offer terms and the "don't promise" list | **Approved** |
+| D31 | Form: 4 required + 2 optional fields; privacy acknowledgement and marketing consent kept separate | **Approved** |
+| D32 | "Run smarter. Grow further." provisional; used as a sign-off; clearance pending | Approved for exploration |
+| D33 | Homepage messaging: Direction 1 (Control and visibility) with Direction 2's tone and the tagline as sign-off | Proposed |
+| D34 | British English spelling | Proposed |
+| D35 | Terminology standards ("stock" in everyday copy, "inventory" for category/SEO, no regional jargon) | Proposed |
+| D36 | Legal basis model (notice + affirmative act for Nepal; legitimate interests for GDPR; marketing by separate opt-in) | Proposed; **counsel must confirm** |
+| D37 | Registration communications vs marketing: scope as defined in section 4.24 | Proposed; counsel must confirm |
+| D38 | Notification outbox + Cron retry + daily digest; registration preserved if email fails | Proposed |
+| D39 | Minimal personal data in notification emails | Proposed |
+| D40 | Duplicate-registration rules; an unticked box is not a withdrawal | Proposed |
+| D41 | Visual direction A (Premium Minimal) with B's readability; C's object colours reserved for later | Proposed |
+| D42 | Accent colour decided in Phase 7: indigo vs one alternative | Proposed |
+| D43 | Light theme at launch; dark-theme tokens defined but shipped later | Proposed |
+| D44 | Three-tier token structure (primitive / semantic / component) | Proposed |
+| D45 | Claims register with build-time enforcement | Proposed |
+| D46 | Documentation architecture (01–09 + README + `adr/`) | Proposed; creating it needs approval |
+| D47 | No photography at launch (no spend); documentary photography to be considered later | Proposed |
+| D48 | Seven-day package age is a **minimum review threshold, not proof of security** (ADR-005 wording updated) | **Approved** |
+| D49 | Dependencies revalidated against official registries and documentation, plus advisories, immediately before G8 | **Approved** |
+| D50 | Concept visuals limited to labelled single-object schematics; no full dashboards | Proposed |
+| D51 | Keyword priorities are hypotheses; validate before Phase 9 | Proposed |
+| D52 | Phase 6 output format and scope (see below) | Proposed |
+
+
+## Decision register: Phase 6 updates
+
+| ID | Decision | Status |
+|---|---|---|
+| D5 | Inter (provisional) | Approved, provisional |
+| D32 | Tagline "Run smarter. Grow further." | Approved, provisional |
+| D33 | Messaging direction: control and visibility | **Approved** |
+| D34 | British English | **Approved** |
+| D41 | Direction A Premium Minimal + B's readability and form presentation; C's colour-per-object reserved for the app | **Approved** |
+| D42 | Accent colour | Open (Phase 7) |
+| D53 | Homepage order: Hero, Challenges, Product direction, Segments, Approach, About, FAQ, Early access (8 sections + header and footer). The concept preview is part of a section, not a section of its own | Proposed |
+| D54 | Headline: keep "Clear control of your products and stock." Test "Know your stock. Own your operations." (or "…Run your business with clarity.") in Phase 7 | Proposed |
+| D55 | Early-access form embedded inline on Home (header CTA scrolls to it); /early-access keeps the same form for other pages | Proposed |
+| D56 | Recommended composition: Concept A Editorial Minimal, using B's per-capability schematics in S3. B's hero frame is held back until verified screenshots exist | Proposed |
+| D57 | Duplicate policy revised (**supersedes D40**): an unverified repeat submission never changes stored personal details or consent. It's logged as a repeat-submission event; changes need confirmation from the email on record. The visitor sees the same confirmation as a new registration. Subject to legal review | Proposed |
+| D58 | Business type is a native select; required fields aren't individually marked; optional fields labelled "(optional)" with an intro line | Proposed |
+| D59 | Wireframes are a standalone artifact, not the canvas type, so no data can be transmitted or persisted | Recorded |
+| D60 | Phase 7 scope (see the reply) | Proposed |
+
+
+## Decision register: Phase 7 updates
+
+| ID | Decision | Status |
+|---|---|---|
+| D5 | Inter typography | **Approved** |
+| D42 | Accent: Deep Emerald #146B52 (hover #0F5843, tint #E8F4EF, on-ink #5FC9A3); success moved to yellow-green #2B7A0B | Proposed |
+| D53 | Eight-section homepage | **Approved** |
+| D54 | Final headline: "Clear control of your products and stock." (30/35); "Know your stock. Run your business with clarity." kept for campaigns | Proposed |
+| D55 | Inline homepage form + separate /early-access page, sharing one form component | **Approved** |
+| D56 | Concept A Editorial Minimal + B's product sketches, combined into one annotated concept sheet (zones A, B, C) | **Approved** (sheet treatment proposed) |
+| D57 | Duplicate policy in principle. Any repeat-submission log must be minimal (reference and timestamp only) with a short retention period set at privacy review | Approved in principle; privacy review pending |
+| D61 | Provisional identity: wordmark W1 (lowercase Inter 680, level bar replaces the i's dot) + symbol S1 "level b"; clear space 1 x-height; minimum sizes 96 px (lockup), 72 px (wordmark), 16 px (symbol) | Proposed; trademark search and designer refinement required |
+| D62 | Brand motifs: level field (hero pattern), dot-grid concept sheet, one ink band | Proposed |
+| D63 | Type scale: H1 31→48 (inner pages 30→42), H2 24→32, H3 17, lede 17→19, body 16→17, minimum 13; weights 400/500/600/620/640/660/680 | Proposed |
+| D64 | Layout tokens: section padding 48/72/96; container 1200 with 20/32/40 gutters; 12-column grid ≥1024; radius 6/8/12; one elevation level | Proposed |
+| D65 | Single component per purpose: Disclosure shared by the FAQ and mobile offer terms; one Field wrapper for input, select and textarea; one Button with 3 variants | Proposed |
+| D66 | Mobile offer terms: one visible sentence plus a disclosure; concept zone B hidden below 560 px | Proposed |
+| D67 | Checkbox 24 px; inputs 48 px; buttons 44/48; menu rows 52; FAQ rows 56 | Proposed |
+
+
+## 8.0 Authoritative decisions and supersessions
+
+**Authoritative (product owner, Phase 8 brief):**
+- Briznex · https://briznex.com · Cloudocol Technologies · Business Management Software
+- Direction A Premium Minimal · **Precision Indigo #4650B3**
+- Inter · headline "Clear control of your products and stock." · tagline "Run smarter. Grow further."
+- CTAs "Get Early Access" / "Explore Briznex"
+- Editorial Minimal homepage with conceptual illustrations · eight sections · British English
+- Lowercase wordmark and level-b symbol (provisional)
+- Early-access page and inline form approved at design level
+
+**Superseded:**
+
+| Superseded item | Replaced by |
+|---|---|
+| D42 Deep Emerald #146B52 (and hover #0F5843, tint #E8F4EF, on-dark #5FC9A3) | D68 Precision Indigo scale |
+| Success #2B7A0B (introduced to separate success from Emerald) | Success #16803D |
+| Phase 7 neutral scale (#0C0D10 ink, #F6F7F9 paper, #DCDFE5 border, #8A909E input, #515765 body) | Neutral scale in 8.2 (#151A2D, #F7F8FC, #E2E5EB, #8A92A3, #475467) |
+| Phase 7 "Colour comparison" view and its scoring | "Colour system" view; no further colour selection |
+| D61 colour treatments (emerald symbol, light-accent bar) | 8.1 treatments (Indigo tile; reversed tile on dark; Indigo 300 bar on dark) |
+| Phase 7 claim "emerald strongest on dark" | Indigo 600 is **not** usable on dark (2.51:1); Indigo 300 is |
+| Indigo icons on offer checks and the info note | Neutral icons; brand colour reserved for actions, selection, focus and brand marks |
+
+
+## 8.10 Decision register: Phase 8 updates
+
+| ID | Decision | Status |
+|---|---|---|
+| D68 | Primary brand colour Precision Indigo #4650B3 (Indigo 600, fixed) with the supplied 50–950 scale (no adjustment needed) | **Approved** (product owner); supersedes D42 |
+| D69 | Neutral foundations: fg #151A2D, fg-secondary #475467 (new), fg-muted #667085, canvas #F7F8FC, surface #FFFFFF, line #E2E5EB, line-input #8A92A3 (new), dark #151A2D | Proposed (validated) |
+| D70 | Semantic colours: success #16803D, warning #B45309 (text #92400E), error #B42318 (strong #912018), info #2563EB (reserved) | Proposed (validated); supersedes the #2B7A0B success colour |
+| D71 | On dark surfaces: Indigo 300 for brand, link and focus; Indigo 600 only as a fill with white content | Proposed |
+| D72 | Brand colour scope: actions, selection, focus, brand marks, 2 hero bars; not headings, sections or general icons | Proposed |
+| D73 | Identity treatments 8.1, including the reversed tile on dark and the small favicon variant at 16–24 px | Proposed; supersedes D61 colour treatments |
+| D74 | Production wordmark as outlined SVG (F-01) | Proposed |
+| D75 | Tailwind v4 token structure 8.2 (`--color-*: initial`; primitive `@theme`; semantic `@theme inline`; component custom properties) | Proposed |
+| D76 | Only two client components (MobileMenu, EarlyAccessForm) | Proposed |
+| D77 | `EarlyAccessForm availability="closed"` in production until WP-07 is verified; no form element rendered when closed | Proposed |
+| D78 | Exact versions 8.7; Node 24.23.0; pnpm 12.26.0; no lucide-react | Proposed |
+| D79 | M1 = `/`, `/early-access`, `/404`; M2 = remaining pages | Proposed |
+| D80 | Phase 8 is the final specification phase; development follows WP-01 to WP-09 | **Approved** |
+
+
+## Decision register updates
+
+| ID | Decision | Status |
+|---|---|---|
+| D81 | border.input = #81899B (3.51 on white, 3.31 on #F7F8FC); supersedes #8A92A3 for control boundaries; dividers stay #E2E5EB | Proposed (validated) |
+| D82 | Type scale: display 34→56 (lh 1.05, 650, −0.032em); title 32→46; H2 26→36 (1.12); H3 18→20 (1.3); lede 17→18; body 16 (1.65); nav and labels 15; supporting 13–14 | Proposed (supersedes the 8.2 sizes) |
+| D83 | Header 60 px mobile / 72 px desktop; lockup 30 px symbol + 23 px wordmark; nav gap 32; header CTA 44 px; html scroll-padding-top 88 px | Proposed |
+| D84 | Hero visual = keyed concept illustration of physical objects (cards, shelf, level bars) with legend A/B/C; replaces LevelField | Proposed |
+| D85 | S3 concept = finished cards with sample product names (no quantities, prices or metrics), tagged "Illustrative concept · sample content" | Proposed |
+| D86 | Sections 48 / 64 / 80 px (short sections 64 on desktop); hero 36/48 · 56/64 · 72/80 | Proposed |
+| D87 | Segments: glyph + hairline column dividers + one distinct problem each | Proposed |
+| D88 | Offer consolidated to three statements; fine print removed; optional phone and note in a native disclosure that auto-opens on error | Proposed |
+| D89 | Status live region (role="status") for busy and submitted states; `required` attribute on required controls | Proposed |
+| D90 | Closed-registration panel design (launch default) | Proposed |
+
+## Final UX round and WP-01/WP-02 decisions (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D91 | Hero lede: "Briznex is business management software being built to help traders, wholesalers and distributors manage products, organise inventory and understand stock levels in one place." (Owner's proposal, adapted to keep the category phrase, CL-01) | Proposed; copy approval needed |
+| D92 | Hero illustration labels: A/B/C tags beside each object from 640 px; compact keys plus the legend below 640 px | Approved in principle |
+| D93 | Stock-level bars are explicitly illustrative ("(illustrative)", "Bars are illustrative only, not stock data"); no fictional quantities without approval | Proposed |
+| D94 | Checkbox: native input with `appearance:none` and explicit states (unchecked, hover, checked, focus-visible, disabled, error); forced colours fall back to the native control; marketing consent unchecked by default | Proposed (implemented in WP-02) |
+| D95 | Secondary button border uses `line-input` #81899B (3.51:1); hover: `line-strong` + canvas background | Proposed (implemented) |
+| D96 | Email field label "Email address" (was "Work email"); same field and validation | Proposed; copy approval needed |
+| D97 | Optional disclosure label "Add optional business information" | Proposed |
+| D98 | Internal `*.preview.tsx` routes are included only outside production via `pageExtensions` | Implemented (WP-02) |
+| D99 | Install-day rule applied on 2026-12-07: next and eslint-config-next 16.4.6, prettier 3.10.1, pnpm 12.25.1 (newer releases were younger than 7 days). Node 24.23.0 | Implemented (WP-01) |
+| D100 | Tests run on Node's built-in test runner with type stripping (no test framework dependency) | Implemented (WP-01) |

@@ -1,0 +1,187 @@
+/*
+ * Briznex design tokens (docs/06-design-system.md, D68–D90).
+ * Tier 1: primitives (@theme). Tier 2: semantic roles (@theme inline).
+ * Tier 3: component custom properties (:root). Components use tiers 2–3 only.
+ * Precision Indigo 600 (#4650B3) is the fixed brand value.
+ */
+@theme static {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Primitive: Precision Indigo */
+  --color-indigo-50: #f1f2fb;
+  --color-indigo-100: #e3e6f7;
+  --color-indigo-200: #c9cef0;
+  --color-indigo-300: #a4ade4;
+  --color-indigo-400: #7c87d4;
+  --color-indigo-500: #5b67c4;
+  --color-indigo-600: #4650b3;
+  --color-indigo-700: #383f95;
+  --color-indigo-800: #2e3478;
+  --color-indigo-900: #252b5e;
+  --color-indigo-950: #171b3d;
+
+  /* Primitive: neutrals (cool, indigo-leaning) */
+  --color-neutral-0: #ffffff;
+  --color-neutral-25: #fbfbfd;
+  --color-neutral-50: #f7f8fc;
+  --color-neutral-100: #eef0f5;
+  --color-neutral-200: #e2e5eb;
+  --color-neutral-300: #c5cad5;
+  --color-neutral-400: #8a92a3;
+  --color-neutral-450: #81899b;
+  --color-neutral-500: #667085;
+  --color-neutral-600: #475467;
+  --color-neutral-700: #344054;
+  --color-neutral-800: #1f2537;
+  --color-neutral-900: #151a2d;
+  --color-neutral-950: #0e1120;
+
+  /* Primitive: status */
+  --color-green-50: #ecf7ef;
+  --color-green-600: #16803d;
+  --color-amber-50: #fff7ed;
+  --color-amber-600: #b45309;
+  --color-amber-800: #92400e;
+  --color-red-50: #fef3f2;
+  --color-red-600: #b42318;
+  --color-red-700: #912018;
+  --color-blue-50: #eff4ff;
+  --color-blue-600: #2563eb;
+
+  /* Typography (D82) */
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  --text-display: clamp(2.125rem, 1.625rem + 2.5vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.032em;
+  --text-display--font-weight: 650;
+  --text-title: clamp(2rem, 1.5625rem + 1.9vw, 2.875rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.032em;
+  --text-title--font-weight: 650;
+  --text-heading: clamp(1.625rem, 1.375rem + 1.1vw, 2.25rem);
+  --text-heading--line-height: 1.12;
+  --text-heading--letter-spacing: -0.025em;
+  --text-heading--font-weight: 640;
+  --text-subheading: 1.125rem;
+  --text-subheading--line-height: 1.3;
+  --text-subheading--letter-spacing: -0.012em;
+  --text-subheading--font-weight: 620;
+  --text-lede: 1.0625rem;
+  --text-lede--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 600;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+
+  /* Layout */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --container-content: 75rem;
+  --container-prose: 40rem;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  --shadow-panel: 0 1px 2px rgb(21 26 45 / 0.04);
+  --shadow-card: 0 1px 2px rgb(21 26 45 / 0.05), 0 10px 24px -18px rgb(21 26 45 / 0.25);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  /* Semantic: foreground */
+  --color-fg: var(--color-neutral-900);
+  --color-fg-secondary: var(--color-neutral-600);
+  --color-fg-muted: var(--color-neutral-500); /* only on surface or canvas */
+  --color-fg-inverse: #f4f5f9;
+  --color-fg-inverse-muted: #a9b0c3;
+  --color-fg-brand: var(--color-indigo-600);
+  --color-fg-brand-inverse: var(--color-indigo-300); /* brand, links and focus on dark */
+  --color-fg-link: var(--color-indigo-700);
+
+  /* Semantic: surfaces */
+  --color-surface: var(--color-neutral-0);
+  --color-canvas: var(--color-neutral-50);
+  --color-surface-subtle: var(--color-neutral-25);
+  --color-surface-dark: var(--color-neutral-900);
+  --color-surface-brand-subtle: var(--color-indigo-50);
+
+  /* Semantic: lines */
+  --color-line: var(--color-neutral-200); /* decorative hairlines only */
+  --color-line-subtle: var(--color-neutral-100);
+  --color-line-input: var(
+    --color-neutral-450
+  ); /* control boundaries: 3.51:1 surface, 3.31:1 canvas */
+  --color-line-strong: var(--color-neutral-700);
+  --color-line-inverse: #2c3348;
+
+  /* Semantic: actions and states */
+  --color-action: var(--color-indigo-600);
+  --color-action-hover: var(--color-indigo-700);
+  --color-action-active: var(--color-indigo-800);
+  --color-action-disabled: var(--color-neutral-100);
+  --color-action-disabled-fg: var(--color-neutral-500);
+  --color-selected: var(--color-indigo-600);
+  --color-focus: var(--color-indigo-600);
+  --color-focus-inverse: var(--color-indigo-300);
+  --color-success: var(--color-green-600);
+  --color-success-surface: var(--color-green-50);
+  --color-warning: var(--color-amber-800);
+  --color-warning-line: var(--color-amber-600);
+  --color-warning-surface: var(--color-amber-50);
+  --color-error: var(--color-red-600);
+  --color-error-strong: var(--color-red-700);
+  --color-error-surface: var(--color-red-50);
+  --color-info: var(--color-blue-600); /* reserved: not used on the marketing site */
+  --color-info-surface: var(--color-blue-50);
+}
+
+/* Tier 3: component tokens */
+:root {
+  --header-h: 60px;
+  --header-h-lg: 72px;
+  --control-h: 44px;
+  --control-h-lg: 48px;
+  --input-h: 48px;
+  --textarea-min-h: 104px;
+  --checkbox-size: 24px;
+  --menu-button: 44px;
+  --nav-row-h: 52px;
+  --disclosure-row-h: 56px;
+  --section-y: 3rem;
+  --section-y-md: 4rem;
+  --section-y-lg: 5rem;
+  --section-y-tight-lg: 4rem;
+  --gutter: 1.25rem;
+  --gutter-md: 2rem;
+  --gutter-lg: 2.5rem;
+  --focus-color: var(--color-indigo-600);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --motion-fast: 150ms;
+  --motion-spinner: 800ms;
+}
+
+/* Dark surfaces switch focus to Indigo 300 (Indigo 600 is 2.51:1 on #151A2D). */
+.tone-dark {
+  --focus-color: var(--color-indigo-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+  }
+}
