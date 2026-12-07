@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkHtml } from './check-output.ts';
+import { checkHtml, checkProductionIsolation } from './check-output.ts';
 
 const page = (body: string, robots = 'noindex, nofollow') =>
   `<html><head><meta name="robots" content="${robots}"/></head><body>${body}</body></html>`;
@@ -41,4 +41,25 @@ test('enforces indexing rules per environment', () => {
     'noindex in a production page',
   );
   assert.deepEqual(checkHtml('404.html', page('ok'), 'production'), []);
+});
+
+test('production isolation rejects forms and test-only markers', () => {
+  assert.equal(
+    checkProductionIsolation('early-access.html', '<form data-x></form>')[0]?.problem,
+    'form element in production output',
+  );
+  assert.ok(
+    checkProductionIsolation('_next/static/chunks/a.js', 'x("data-registration-form","test-only")')
+      .length > 0,
+  );
+  assert.deepEqual(
+    checkProductionIsolation('index.html', '<main><h1>Clear control</h1></main>'),
+    [],
+  );
+});
+
+test('allows the approved "not included" statement on the features page', () => {
+  const html =
+    '<p>Billing, invoicing and accounting aren&#x27;t part of what we&#x27;re building first. We don&#x27;t make claims about these, or about regulatory compliance, until they&#x27;re confirmed.</p>';
+  assert.deepEqual(checkHtml('features.html', page(html), 'staging'), []);
 });

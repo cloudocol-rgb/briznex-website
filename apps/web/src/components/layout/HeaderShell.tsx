@@ -1,27 +1,29 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import type { NavItem } from '@/config/navigation';
+import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import type { NavItem } from '@/config/navigation';
 
 interface HeaderShellProps {
   brand: ReactNode;
-  desktopNav: ReactNode;
-  cta: ReactNode;
-  mobileItems: readonly NavItem[];
-  mobileCta: ReactNode;
+  items: readonly NavItem[];
+  cta: { label: string; compactLabel: string; href: string };
 }
 
 /**
- * The header's only client logic: the mobile menu disclosure (D76).
- * In-flow panel (not a modal), aria-expanded on the trigger, Escape closes and returns focus,
- * choosing a link closes it, and it closes when the viewport reaches the desktop layout.
+ * The header's only client logic: current-page state (aria-current) and the mobile menu
+ * disclosure (D76). The menu is in-flow (not a modal); Escape closes it and returns focus to the
+ * trigger; choosing a link or reaching the desktop breakpoint closes it.
  */
-export function HeaderShell({ brand, desktopNav, cta, mobileItems, mobileCta }: HeaderShellProps) {
+export function HeaderShell({ brand, items, cta }: HeaderShellProps) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const pathname = usePathname();
+  const isCurrent = (href: string) => href.split('#')[0] === pathname;
 
   useEffect(() => {
     if (!open) return;
@@ -48,12 +50,25 @@ export function HeaderShell({ brand, desktopNav, cta, mobileItems, mobileCta }: 
     <>
       <Container className="flex min-h-(--header-h) items-center gap-3 lg:min-h-(--header-h-lg)">
         {brand}
-        {desktopNav}
+        <nav aria-label="Main" className="ml-12 hidden gap-8 lg:flex">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              className="inline-flex min-h-(--control-h) items-center text-[15px] font-medium text-neutral-700 no-underline hover:text-fg aria-[current=page]:text-fg aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-indigo-600)]"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
         <div className="ml-auto flex items-center gap-2">
-          {/* The compact CTA is hidden while the menu (which repeats it) is open (F-12). */}
-          {/* Below 360 px the compact CTA is dropped (still in the menu and hero) so the bar never overflows (1.4.12). */}
+          {/* Hidden while the menu (which repeats it) is open, and below 360 px (1.4.12). */}
           <div className={open ? 'invisible max-[22.49rem]:hidden' : 'max-[22.49rem]:hidden'}>
-            {cta}
+            <Button href={cta.href} size="header" current={isCurrent(cta.href)}>
+              <span className="lg:hidden">{cta.compactLabel}</span>
+              <span className="hidden lg:inline">{cta.label}</span>
+            </Button>
           </div>
           <button
             ref={trigger}
@@ -80,12 +95,13 @@ export function HeaderShell({ brand, desktopNav, cta, mobileItems, mobileCta }: 
         <Container className="pt-1 pb-5">
           <nav aria-label="Main">
             <ul>
-              {mobileItems.map((item) => (
+              {items.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-(--nav-row-h) items-center justify-between border-b border-line-subtle text-[17px] font-[550] text-fg no-underline after:text-neutral-400 after:content-['→']"
+                    aria-current={isCurrent(item.href) ? 'page' : undefined}
+                    className="flex min-h-(--nav-row-h) items-center justify-between border-b border-line-subtle text-[17px] font-[550] text-fg no-underline after:text-neutral-400 after:content-['→'] aria-[current=page]:text-indigo-700 aria-[current=page]:after:text-indigo-600"
                   >
                     {item.label}
                   </Link>
@@ -94,7 +110,9 @@ export function HeaderShell({ brand, desktopNav, cta, mobileItems, mobileCta }: 
             </ul>
           </nav>
           <div className="mt-4" onClick={() => setOpen(false)}>
-            {mobileCta}
+            <Button href={cta.href} size="lg" className="w-full" current={isCurrent(cta.href)}>
+              {cta.label}
+            </Button>
           </div>
         </Container>
       </div>

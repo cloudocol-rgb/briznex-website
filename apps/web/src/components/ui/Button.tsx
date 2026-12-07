@@ -29,7 +29,7 @@ interface CommonProps {
   className?: string;
 }
 
-type LinkButtonProps = CommonProps & { href: string };
+type LinkButtonProps = CommonProps & { href: string; current?: boolean };
 type ActionButtonProps = CommonProps & {
   href?: undefined;
   type?: 'button' | 'submit';
@@ -43,9 +43,9 @@ export function Button(props: LinkButtonProps | ActionButtonProps) {
   const classes = cx(base, variants[variant], sizes[size], className);
 
   if (props.href !== undefined) {
-    const { href } = props;
+    const { href, current } = props;
     return href.startsWith('/') ? (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} aria-current={current ? 'page' : undefined}>
         {children}
       </Link>
     ) : (

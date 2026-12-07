@@ -5,8 +5,8 @@ import { AlertIcon } from './Icons';
 interface ShellProps {
   id: string;
   label: ReactNode;
-  hint?: string;
-  error?: string;
+  hint?: string | undefined;
+  error?: string | undefined;
   optional?: boolean;
 }
 

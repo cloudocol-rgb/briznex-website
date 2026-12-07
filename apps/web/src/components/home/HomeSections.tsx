@@ -1,8 +1,11 @@
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Disclosure } from '@/components/ui/Disclosure';
-import { CheckIcon, InfoIcon } from '@/components/ui/Icons';
 import { Section } from '@/components/ui/Section';
+import { OfferList } from '@/components/early-access/OfferList';
+import { RegistrationStatus } from '@/components/early-access/RegistrationStatus';
+import { TextLink } from '@/components/ui/TextLink';
+import { registration } from '@/config/registration';
 import { site } from '@/config/site';
 import { faqFor } from '@/content/faq';
 import {
@@ -36,8 +39,8 @@ export function Hero() {
             {hero.lede}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button href={site.primaryCta.href} size="lg" className="max-[29.99rem]:w-full">
-              {site.primaryCta.label}
+            <Button href={registration.href} size="lg" className="max-[29.99rem]:w-full">
+              {registration.ctaLabel}
             </Button>
             <Button
               href={site.secondaryCta.href}
@@ -50,7 +53,7 @@ export function Hero() {
           </div>
           <p className="mt-4 flex items-center gap-2 text-small text-fg-secondary">
             <span aria-hidden="true" className="size-2 flex-none rounded-full bg-indigo-600" />
-            {hero.status}
+            {registration.status}
           </p>
         </div>
         <div className="lg:col-span-6">
@@ -104,6 +107,9 @@ export function ProductDirection() {
               </li>
             ))}
           </ul>
+          <p className="mt-3">
+            <TextLink href="/features">See what we&apos;re building first</TextLink>
+          </p>
         </div>
         <div className="lg:sticky lg:top-24 lg:col-span-7 lg:self-start">
           <ConceptBoard />
@@ -121,7 +127,12 @@ export function Segments() {
           <h2 id="segments-title" className="text-heading text-balance">
             {segments.title}
           </h2>
-          <p className="text-fg-secondary">{segments.intro}</p>
+          <div>
+            <p className="text-fg-secondary">{segments.intro}</p>
+            <p className="mt-1">
+              <TextLink href="/solutions">See who Briznex is for</TextLink>
+            </p>
+          </div>
         </div>
         <ul className="mt-7 grid border-line max-lg:border-b sm:grid-cols-2 sm:gap-x-7 lg:mt-9 lg:grid-cols-4 lg:gap-x-0 lg:border-t">
           {segments.items.map((item) => (
@@ -176,6 +187,9 @@ export function AboutBriznex() {
             {site.companyDescription && ` ${site.companyDescription}`}
           </p>
           <p className="mt-3 text-fg-secondary">{about.body}</p>
+          <p className="mt-1">
+            <TextLink href="/about">About us</TextLink>
+          </p>
         </div>
       </Container>
     </Section>
@@ -187,12 +201,14 @@ export function HomeFaq() {
   return (
     <Section id="faq" labelledBy="faq-title" divider>
       <Container className="grid gap-4 lg:grid-cols-12 lg:gap-x-6">
-        <h2
-          id="faq-title"
-          className="text-heading text-balance lg:sticky lg:top-24 lg:col-span-4 lg:self-start"
-        >
-          {faqSection.title}
-        </h2>
+        <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+          <h2 id="faq-title" className="text-heading text-balance">
+            {faqSection.title}
+          </h2>
+          <p className="mt-1">
+            <TextLink href="/early-access#faq">More questions</TextLink>
+          </p>
+        </div>
         <div className="lg:col-span-8">
           {items.map((item) => (
             <Disclosure key={item.id} summary={item.question}>
@@ -214,49 +230,13 @@ export function EarlyAccess() {
             {earlyAccess.title}
           </h2>
           <p className="mt-3.5 text-fg-secondary">{earlyAccess.intro}</p>
-          <ul className="mt-5 grid gap-3.5">
-            {earlyAccess.offer.map((item) => (
-              <li
-                key={item.text}
-                className="grid grid-cols-[22px_minmax(0,1fr)] gap-2.5 text-neutral-700"
-              >
-                {item.icon === 'check' ? (
-                  <CheckIcon className="mt-[3px] size-5" />
-                ) : (
-                  <InfoIcon className="mt-[3px] size-5" />
-                )}
-                <span>
-                  {item.strong && <strong className="font-semibold text-fg">{item.strong}</strong>}
-                  {item.text}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <OfferList />
+          <p className="mt-4">
+            <TextLink href={registration.href}>{registration.ctaLabel}</TextLink>
+          </p>
         </div>
         {/* Registration is closed until WP-07 is verified (D77): no form, no button, no data collection. */}
-        <div className="rounded-lg border border-line bg-surface p-5 shadow-panel md:p-7 lg:col-span-6 lg:col-start-7">
-          <span
-            aria-hidden="true"
-            className="mb-4 grid size-11 place-items-center rounded-full bg-neutral-100 text-neutral-700"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-[22px]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            >
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 7.5V12l3 2" />
-            </svg>
-          </span>
-          <h3 className="text-[1.375rem] leading-tight font-[640] tracking-[-0.015em]">
-            {earlyAccess.closed.title}
-          </h3>
-          <p className="mt-2 text-neutral-700">{earlyAccess.closed.body}</p>
-          <p className="mt-2 text-neutral-700">{earlyAccess.closed.next}</p>
-        </div>
+        <RegistrationStatus className="lg:col-span-6 lg:col-start-7" />
       </Container>
     </Section>
   );

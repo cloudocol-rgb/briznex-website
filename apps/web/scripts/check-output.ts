@@ -6,16 +6,40 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { previewRoutes } from '../src/config/routes.ts';
+import { site } from '../src/config/site.ts';
 import { faq } from '../src/content/faq.ts';
+import { featuresPage } from '../src/content/features.ts';
 
 export const PLACEHOLDER = /\[[^\]]*pending[^\]]*\]|data-placeholder/i;
 export const FORBIDDEN =
   /\b(billing|invoic\w*|accounting|IRD[- ]approved|CBMS[- ]compliant|AI[- ]powered|integrations?|automat\w*|testimonials?|real[- ]time|trusted by)\b/i;
 
 /** Approved sentences that mention a forbidden topic only to say it is not offered. */
-const ALLOWED_SENTENCES = faq
-  .filter((item) => item.id === 'billing' || item.id === 'ird')
-  .flatMap((item) => [item.question, item.answer]);
+const ALLOWED_SENTENCES = [
+  ...faq
+    .filter((item) => item.id === 'billing' || item.id === 'ird')
+    .flatMap((item) => [item.question, item.answer]),
+  featuresPage.notIncluded,
+];
+
+/** Markers that must never reach a production export (test-only registration UI, D111). */
+export const TEST_ONLY_MARKERS = [
+  'data-registration-form',
+  'Simulated outcome',
+  'Registration form test',
+];
+
+export function checkProductionIsolation(file: string, content: string): Finding[] {
+  const findings: Finding[] = [];
+  if (file.endsWith('.html') && /<form[\s>]/i.test(content))
+    findings.push({ file, problem: 'form element in production output' });
+  for (const marker of TEST_ONLY_MARKERS) {
+    if (content.includes(marker))
+      findings.push({ file, problem: `test-only marker "${marker}" in production output` });
+  }
+  return findings;
+}
 
 export function visibleText(html: string): string {
   return html
@@ -51,24 +75,43 @@ export function checkHtml(file: string, html: string, siteEnv: string): Finding[
   return findings;
 }
 
-function htmlFiles(dir: string): string[] {
+function filesWith(dir: string, extensions: string[]): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return htmlFiles(path);
-    return name.endsWith('.html') ? [path] : [];
+    if (statSync(path).isDirectory()) return filesWith(path, extensions);
+    return extensions.some((ext) => name.endsWith(ext)) ? [path] : [];
   });
 }
+
+const isPreview = (rel: string) => previewRoutes.some((route) => rel.startsWith(route.slice(1)));
 
 function main() {
   const outDir = fileURLToPath(new URL('../out', import.meta.url));
   const siteEnv = process.env.NEXT_PUBLIC_SITE_ENV ?? 'development';
-  const files = htmlFiles(outDir);
+  const files = filesWith(outDir, ['.html']);
   const findings = files.flatMap((file) => {
     const rel = relative(outDir, file);
-    // The internal design-system preview is checked separately; it is never deployed to production.
-    if (rel.startsWith('design-system')) return [];
+    // Development-only preview routes are skipped here; in production they must not exist at all.
+    if (isPreview(rel))
+      return siteEnv === 'production'
+        ? [{ file: rel, problem: 'development-only route in production output' }]
+        : [];
     return checkHtml(rel, readFileSync(file, 'utf8'), siteEnv);
   });
+  if (siteEnv === 'production') {
+    // Registration may only open once WP-07 (backend, consent, privacy review) is verified (D77, D109).
+    if (site.registrationAvailability !== 'closed')
+      findings.push({
+        file: 'config/site.ts',
+        problem: 'registration is open in a production build',
+      });
+    // Every exported document and script is scanned for the test-only registration UI.
+    for (const file of filesWith(outDir, ['.html', '.js', '.txt'])) {
+      findings.push(
+        ...checkProductionIsolation(relative(outDir, file), readFileSync(file, 'utf8')),
+      );
+    }
+  }
   if (findings.length) {
     for (const f of findings) console.error(`check-output: ${f.file}: ${f.problem}`);
     process.exit(1);

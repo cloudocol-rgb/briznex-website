@@ -9,7 +9,7 @@ interface CheckboxProps {
   optional?: boolean;
   disabled?: boolean;
   defaultChecked?: boolean;
-  error?: string;
+  error?: string | undefined;
 }
 
 /**

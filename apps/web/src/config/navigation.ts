@@ -1,19 +1,15 @@
-import { site } from './site.ts';
+import { registration } from './registration.ts';
 
 export interface NavItem {
   label: string;
   href: string;
 }
 
-/**
- * Only destinations that exist in this build (WP-03 rule: no broken links, no empty pages).
- * Until WP-06 publishes /features, /solutions and /about, these point to the matching
- * homepage sections. Contact is withheld until an approved contact route exists (B-02).
- */
+/** Header navigation. Early access is reached through the header CTA (D110). */
 export const mainNav: readonly NavItem[] = [
-  { label: 'Features', href: '/#product' },
-  { label: 'Solutions', href: '/#solutions' },
-  { label: 'About', href: '/#about' },
+  { label: 'Features', href: '/features' },
+  { label: 'Solutions', href: '/solutions' },
+  { label: 'About', href: '/about' },
 ];
 
 export interface FooterGroup {
@@ -21,15 +17,18 @@ export interface FooterGroup {
   items: readonly NavItem[];
 }
 
-/** Footer groups with no available links are omitted (the Legal group returns with WP-06 and counsel-approved text). */
+/**
+ * Contact, Privacy Notice, Terms of Use and Pricing stay unpublished until their content is
+ * approved (B-01 to B-03), so the Legal group is omitted.
+ */
 export const footerGroups: readonly FooterGroup[] = [
   {
     title: 'Product',
     items: [
-      { label: 'Features', href: '/#product' },
-      { label: 'Solutions', href: '/#solutions' },
-      { label: site.primaryCta.label, href: site.primaryCta.href },
+      { label: 'Features', href: '/features' },
+      { label: 'Solutions', href: '/solutions' },
+      { label: 'Early access', href: registration.href },
     ],
   },
-  { title: 'Company', items: [{ label: 'About', href: '/#about' }] },
-].filter((group) => group.items.length > 0);
+  { title: 'Company', items: [{ label: 'About', href: '/about' }] },
+];

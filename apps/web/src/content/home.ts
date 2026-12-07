@@ -1,4 +1,5 @@
 import type { ClaimId } from './claims.ts';
+import { closedPanel, offer } from './early-access.ts';
 
 /**
  * Approved homepage copy (docs/04-content-strategy.md 4.13; D91, D96, D97).
@@ -9,10 +10,9 @@ export interface Block {
 }
 
 export const hero = {
-  claims: ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-08'],
+  claims: ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06'],
   title: 'Clear control of your products and stock.',
   lede: 'Briznex is business management software being built to help traders, wholesalers and distributors manage products, organise inventory and understand stock levels in one place.',
-  status: 'Free to register. No obligation.',
   illustrationLabel:
     'Illustrative concept: product cards (A), a shelf of stocked boxes (B) and stock-level bars (C), linked together. Not the final product.',
   legend: [
@@ -143,25 +143,9 @@ export const earlyAccess = {
   claims: ['CL-07', 'CL-08', 'CL-03'],
   title: 'Help shape Briznex.',
   intro:
-    'Register your interest in Briznex while we build it. When registration opens, this is what it will mean:',
-  offer: [
-    { icon: 'check', strong: 'Free to register,', text: ' with no obligation to buy.' },
-    {
-      icon: 'check',
-      strong: '',
-      text: 'Updates on availability. We may contact you to learn how your business works, or invite you to give feedback or test early versions, subject to availability.',
-    },
-    {
-      icon: 'info',
-      strong: '',
-      text: "Briznex will be a paid subscription. Registering doesn't guarantee beta access, a launch date, a discount, specific features or pricing.",
-    },
-  ],
-  closed: {
-    title: "Registration isn't open yet.",
-    body: "We're preparing early-access registration. Until it opens, this site doesn't collect any personal details.",
-    next: 'Please check back later.',
-  },
+    "Early access is how we'll invite businesses to follow Briznex as we build it. When registration opens, this is what it will mean:",
+  offer,
+  closed: closedPanel,
 } as const satisfies Block & Record<string, unknown>;
 
 export const homeBlocks: readonly Block[] = [
