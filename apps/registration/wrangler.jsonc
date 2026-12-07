@@ -1,0 +1,150 @@
+// Briznex registration Worker. WP-07A: only `--env local` is used. Staging and production
+// sections document the intended WP-07B setup; their database IDs are placeholders and
+// scripts/check-config.ts refuses to treat them as deployable. Nothing here is provisioned.
+// Secrets (TURNSTILE_SECRET_KEY) are never written here: use .dev.vars locally and
+// `wrangler secret put` in WP-07B.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "briznex-registration",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "env": {
+    "local": {
+      "vars": {
+        "ENVIRONMENT": "local",
+        "REGISTRATION_OPEN": "true",
+        "ALLOWED_ORIGINS": "http://localhost:3000,http://localhost:4191",
+        "TURNSTILE_MODE": "simulated",
+        "TURNSTILE_ACTION": "early_access",
+        "PRIVACY_NOTICE_VERSION": "draft-unapproved",
+        "CONSENT_WORDING_VERSION": "draft-unapproved",
+        "PRIVACY_DECISIONS_APPROVED": "false",
+        "FORM_VERSION": "ea-1",
+        "NOTIFY_PROVIDER": "simulated",
+        "NOTIFY_RECIPIENT": "registrations@example.invalid",
+        "NOTIFY_SIMULATE_FAILURE": "none",
+        "NOTIFY_MAX_ATTEMPTS": "5",
+        "NOTIFY_BACKOFF_BASE_SECONDS": "60",
+        "NOTIFY_BACKOFF_MAX_SECONDS": "3600",
+        "NOTIFY_LEASE_SECONDS": "120",
+        "NOTIFY_BATCH_SIZE": "10",
+        "RETENTION_REGISTRATION_DAYS": "730",
+        "RETENTION_NOTIFICATION_DAYS": "30",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "briznex-registration-local",
+          "database_id": "local-briznex-registration",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "ratelimits": [
+        {
+          "name": "CLIENT_RATE_LIMITER",
+          "namespace_id": "9101",
+          "simple": { "limit": 30, "period": 60 },
+        },
+        {
+          "name": "ENDPOINT_RATE_LIMITER",
+          "namespace_id": "9102",
+          "simple": { "limit": 200, "period": 60 },
+        },
+      ],
+      "triggers": { "crons": ["*/5 * * * *"] },
+    },
+    "staging": {
+      "routes": [
+        { "pattern": "staging.briznex.com/api/v1/early-access/*", "zone_name": "briznex.com" },
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "REGISTRATION_OPEN": "false",
+        "ALLOWED_ORIGINS": "https://staging.briznex.com",
+        "TURNSTILE_MODE": "live",
+        "TURNSTILE_EXPECTED_HOSTNAMES": "staging.briznex.com",
+        "TURNSTILE_ACTION": "early_access",
+        "PRIVACY_NOTICE_VERSION": "draft-unapproved",
+        "CONSENT_WORDING_VERSION": "draft-unapproved",
+        "PRIVACY_DECISIONS_APPROVED": "false",
+        "FORM_VERSION": "ea-1",
+        "NOTIFY_PROVIDER": "simulated",
+        "NOTIFY_RECIPIENT": "registrations@example.invalid",
+        "NOTIFY_MAX_ATTEMPTS": "5",
+        "NOTIFY_BACKOFF_BASE_SECONDS": "60",
+        "NOTIFY_BACKOFF_MAX_SECONDS": "3600",
+        "NOTIFY_LEASE_SECONDS": "120",
+        "NOTIFY_BATCH_SIZE": "10",
+        "RETENTION_REGISTRATION_DAYS": "30",
+        "RETENTION_NOTIFICATION_DAYS": "7",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "briznex-registration-staging",
+          "database_id": "REPLACE_WITH_STAGING_DATABASE_ID",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "ratelimits": [
+        {
+          "name": "CLIENT_RATE_LIMITER",
+          "namespace_id": "1101",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "ENDPOINT_RATE_LIMITER",
+          "namespace_id": "1102",
+          "simple": { "limit": 200, "period": 60 },
+        },
+      ],
+      "triggers": { "crons": ["*/5 * * * *"] },
+    },
+    "production": {
+      "routes": [{ "pattern": "briznex.com/api/v1/early-access/*", "zone_name": "briznex.com" }],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "REGISTRATION_OPEN": "false",
+        "ALLOWED_ORIGINS": "https://briznex.com",
+        "TURNSTILE_MODE": "live",
+        "TURNSTILE_EXPECTED_HOSTNAMES": "briznex.com",
+        "TURNSTILE_ACTION": "early_access",
+        "PRIVACY_NOTICE_VERSION": "draft-unapproved",
+        "CONSENT_WORDING_VERSION": "draft-unapproved",
+        "PRIVACY_DECISIONS_APPROVED": "false",
+        "FORM_VERSION": "ea-1",
+        "NOTIFY_PROVIDER": "unselected",
+        "NOTIFY_RECIPIENT": "",
+        "NOTIFY_MAX_ATTEMPTS": "5",
+        "NOTIFY_BACKOFF_BASE_SECONDS": "60",
+        "NOTIFY_BACKOFF_MAX_SECONDS": "3600",
+        "NOTIFY_LEASE_SECONDS": "120",
+        "NOTIFY_BATCH_SIZE": "10",
+        "RETENTION_REGISTRATION_DAYS": "730",
+        "RETENTION_NOTIFICATION_DAYS": "30",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "briznex-registration-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_DATABASE_ID",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "ratelimits": [
+        {
+          "name": "CLIENT_RATE_LIMITER",
+          "namespace_id": "1201",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "ENDPOINT_RATE_LIMITER",
+          "namespace_id": "1202",
+          "simple": { "limit": 200, "period": 60 },
+        },
+      ],
+      "triggers": { "crons": ["*/5 * * * *"] },
+    },
+  },
+}

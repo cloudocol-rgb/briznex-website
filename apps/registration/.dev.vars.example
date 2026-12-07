@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `wrangler dev --env local` (never commit .dev.vars).
+# Local development uses simulated Turnstile, so no secret is needed. A value is only
+# required when testing TURNSTILE_MODE=live, and must be one of Cloudflare's published
+# dummy test secrets, for example 1x0000000000000000000000000000000AA (always passes).
+# TURNSTILE_SECRET_KEY=

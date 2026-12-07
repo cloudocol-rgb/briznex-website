@@ -12,6 +12,17 @@ export const businessTypes = [
   'Other',
 ] as const;
 
+/** Codes the registration API stores (apps/registration/src/contract.ts); parity is tested there. */
+export const businessTypeCodes: Record<(typeof businessTypes)[number], string> = {
+  Trader: 'trader',
+  Wholesaler: 'wholesaler',
+  Distributor: 'distributor',
+  Retailer: 'retailer',
+  'Importer or exporter': 'importer_exporter',
+  'Other trading business': 'other_trading',
+  Other: 'other',
+};
+
 export type RegistrationField =
   'fullName' | 'email' | 'businessName' | 'businessType' | 'phone' | 'challenge' | 'privacy';
 
