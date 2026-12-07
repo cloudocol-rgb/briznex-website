@@ -99,6 +99,9 @@ function originAllowedFor(environment: Environment, origin: string): boolean {
 export function parseConfig(env: Env): ConfigResult {
   const problems: string[] = [];
   const environment = env.ENVIRONMENT;
+  // Unfilled template values (REPLACE_WITH_…) must never be mistaken for real configuration.
+  if (Object.values(env).some((v) => typeof v === 'string' && v.includes('REPLACE_WITH_')))
+    problems.push('placeholder_value');
   if (environment !== 'local' && environment !== 'staging' && environment !== 'production')
     return { ok: false, problems: ['environment_unknown'] };
 

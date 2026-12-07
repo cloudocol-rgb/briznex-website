@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 type EnvSection = {
+  workers_dev?: boolean;
+  preview_urls?: boolean;
   vars?: Record<string, string>;
   d1_databases?: { binding: string; database_name: string; database_id: string }[];
   ratelimits?: { name: string; namespace_id: string }[];
@@ -73,6 +75,12 @@ export function checkConfig(config: WranglerConfig, deployEnv?: string): string[
     problems.push('production: only https://briznex.com may call the API');
   if ((s.vars?.ALLOWED_ORIGINS ?? '').includes('://briznex.com'))
     problems.push('staging must not accept the production origin');
+  if (s.workers_dev !== false || s.preview_urls !== false || s.routes?.length)
+    problems.push(
+      'staging registration Worker must have no public URL (workers_dev, preview_urls, routes)',
+    );
+  if (p.workers_dev !== false || p.preview_urls !== false)
+    problems.push('production: workers_dev and preview_urls must be false');
   for (const e of [s, p])
     if (e.vars && 'TURNSTILE_SECRET_KEY' in e.vars)
       problems.push('secrets must not be committed in vars');
@@ -82,6 +90,9 @@ export function checkConfig(config: WranglerConfig, deployEnv?: string): string[
     if (!target || deployEnv === 'local') problems.push(`unknown deploy environment ${deployEnv}`);
     else if (!id || PLACEHOLDER.test(id))
       problems.push(`${deployEnv}: database_id is a placeholder; provision in WP-07B first`);
+    if (target && Object.values(target.vars ?? {}).some((v) => v.includes('REPLACE_WITH_')))
+      problems.push(`${deployEnv}: vars still contain REPLACE_WITH_ placeholders`);
+    if (deployEnv === 'production') problems.push('production deployment is not authorised');
   }
   return problems;
 }

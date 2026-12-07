@@ -157,3 +157,24 @@ test('the committed production and staging variables would fail closed today', (
     assert.equal(vars.REGISTRATION_OPEN, 'false');
   }
 });
+
+test('placeholder values fail closed and block deployment', () => {
+  const r = parseConfig(localEnv(createTestDb(), { NOTIFY_RECIPIENT: 'REPLACE_WITH_RECIPIENT' }));
+  assert.ok(!r.ok && r.problems.includes('placeholder_value'));
+  const config = readWranglerConfig();
+  const staging = checkConfig(config, 'staging');
+  assert.ok(staging.some((p) => p.includes('REPLACE_WITH_ placeholders')));
+  assert.ok(checkConfig(config, 'production').some((p) => p.includes('not authorised')));
+});
+
+test('the staging registration Worker has no public URL of its own', () => {
+  const config = readWranglerConfig();
+  const s = config.env.staging!;
+  assert.equal(s.workers_dev, false);
+  assert.equal(s.preview_urls, false);
+  assert.equal(s.routes, undefined);
+  assert.equal(s.d1_databases?.[0]?.database_name, 'briznex-leads-staging');
+  const exposed = structuredClone(config);
+  exposed.env.staging!.preview_urls = true;
+  assert.ok(checkConfig(exposed).some((p) => p.includes('no public URL')));
+});

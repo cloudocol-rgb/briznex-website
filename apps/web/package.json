@@ -7,7 +7,7 @@
     "build": "next build && node scripts/check-output.ts && node scripts/check-links.ts",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\" \"worker/**/*.test.ts\""
   },
   "dependencies": {
     "next": "16.4.6",

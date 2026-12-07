@@ -15,7 +15,12 @@ const outcomes: { value: Mode; label: string }[] = [
   { value: 'failure', label: 'Submission failure' },
   { value: 'network', label: 'Network failure' },
   ...(localEndpoint
-    ? [{ value: 'local-service' as const, label: 'Local registration service (synthetic data)' }]
+    ? [
+        {
+          value: 'local-service' as const,
+          label: 'Registration service: local or protected staging (synthetic data)',
+        },
+      ]
     : []),
 ];
 
@@ -55,8 +60,9 @@ export function TestFormHarness() {
       </div>
       {live && (
         <p className="rounded-md border border-dashed border-line-input bg-canvas p-4 text-small text-fg-secondary">
-          Submitting to the <strong>local development service</strong> at {localEndpoint}. This
-          isn&apos;t live registration: use synthetic data only.
+          Submitting to the <strong>registration service</strong> at {localEndpoint} (local
+          development or access-protected staging). This isn&apos;t live registration: use synthetic
+          data only.
         </p>
       )}
       <EarlyAccessForm
