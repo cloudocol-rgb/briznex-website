@@ -48,7 +48,8 @@ My Phase 0 table merged Phases 6 and 7 and numbered approval differently. This i
 | WP-05 Early-access experience | Done (closed in production; test-only form); awaiting acceptance (report: 13-wp05-wp06-report.md) |
 | WP-06 Supporting pages | Done: Features, Solutions, About, 404. Contact and legal deferred (B-01 to B-03); awaiting acceptance |
 | WP-05, WP-06 | Conditionally accepted |
-| WP-07A Local registration backend | Done (doc 15); awaiting acceptance |
-| WP-07B Remote infrastructure, WP-07C Staging acceptance | Not started; separate approval required |
+| WP-07A Local registration backend | Conditionally accepted |
+| WP-07B Staging infrastructure | Prepared in the repository (doc 17); remote provisioning blocked on account access; no deployment |
+| Staging deployment, WP-07C Staging acceptance | Not started; separate approval required |
 | WP-08 onwards | Not started; each needs separate approval |
 | WP-09 Staging and production deployment | Needs separate authorisation |

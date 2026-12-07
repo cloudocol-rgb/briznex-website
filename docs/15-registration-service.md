@@ -1,6 +1,6 @@
 ---
-status: WP-07A implemented (local only); WP-07B and WP-07C not authorised
-version: 1.0
+status: WP-07A implemented; WP-07B staging prepared (not provisioned); WP-07C not authorised
+version: 1.1
 owner: Engineering
 approval_gate: WP-07A acceptance; WP-07B authorisation
 last_reviewed: 2026-12-07
@@ -138,9 +138,11 @@ apps/web/src/lib/registration-client.ts   test-form client (dev/staging builds o
 - `INSERT … ON CONFLICT(email_normalised) DO NOTHING`. Dependent inserts select by this request's new ID, so they write nothing for a duplicate.
 - The UNIQUE constraint makes concurrent requests safe: D1 serialises writes, and SQLite enforces the constraint. Tested with 25 concurrent requests in Node SQLite, and 8 in workerd with local D1.
 
-**Email normalisation (D123):**
-- Applied: trim, NFC, lower-case.
-- Not applied: dot or `+tag` stripping, or any provider-specific alias rule.
+**Email normalisation (D135, supersedes the case-folding part of D123):**
+- Applied: trim; Unicode NFC (the same visible characters typed differently compare equal); domain lower-cased and converted to its ASCII (IDNA) form, because domain names are case-insensitive and have exactly one ASCII form.
+- **Local part kept exactly as entered.** RFC 5321 allows case-sensitive mailboxes, so `Alex@` and `alex@` are treated as different addresses.
+- Not applied: lower-casing the local part, NFKC compatibility folding, dot or `+tag` stripping, or any provider-specific alias rule.
+- Consequence: the same person typing different capitalisation may register twice. That is harmless; merging two different people's addresses would not be.
 
 **Migrations:** managed by Wrangler (`migrations_dir`, tracked in D1's `d1_migrations` table).
 
@@ -162,14 +164,14 @@ Migrations are forward-only. The rollback procedure is in `16-registration-runbo
 
 | Setting | Local | Staging (planned) | Production (planned) |
 |---|---|---|---|
-| `DB` binding | Local D1 (temp or `.wrangler/`) | `briznex-registration-staging` | `briznex-registration-production` |
+| `DB` binding | Local D1 (temp or `.wrangler/`) | `briznex-leads-staging` (not created) | `briznex-registration-production` (placeholder only) |
 | `CLIENT_RATE_LIMITER` / `ENDPOINT_RATE_LIMITER` | Local simulation 30 / 200 per 60 s | 10 / 200 (ns 1101/1102) | 10 / 200 (ns 1201/1202) |
 | `ENVIRONMENT` | local | staging | production |
 | `REGISTRATION_OPEN` | true | **false** | **false** (also enforced by `check-config`) |
-| `ALLOWED_ORIGINS` | localhost:3000, :4191 | https://staging.briznex.com | https://briznex.com |
+| `ALLOWED_ORIGINS` | localhost:3000, :4191 | `https://briznex-web-staging.<workers subdomain>.workers.dev` (placeholder until the account subdomain is known) | https://briznex.com |
 | `TURNSTILE_MODE` | simulated | live | live |
 | `TURNSTILE_SECRET_KEY` | not needed | secret (`wrangler secret put`); Cloudflare dummy key allowed | secret; **dummy keys refused** |
-| `TURNSTILE_EXPECTED_HOSTNAMES` / `_ACTION` | — / early_access | staging.briznex.com / early_access | briznex.com / early_access |
+| `TURNSTILE_EXPECTED_HOSTNAMES` / `_ACTION` | — / early_access | `briznex-web-staging.<workers subdomain>.workers.dev` / early_access | briznex.com / early_access |
 | `PRIVACY_NOTICE_VERSION`, `CONSENT_WORDING_VERSION` | draft-unapproved | draft-unapproved | Set after legal approval |
 | `PRIVACY_DECISIONS_APPROVED` | false | false | **Must be true** before production accepts anything |
 | `NOTIFY_PROVIDER` / `NOTIFY_RECIPIENT` | simulated / example.invalid | simulated | **unselected**; must be a real, approved provider |
@@ -208,9 +210,11 @@ Migrations are forward-only. The rollback procedure is in `16-registration-runbo
 | Information leakage | Generic errors; logs whitelisted to codes and references | `abuse.test.ts`, `config.test.ts` |
 | Enumeration | Identical response for repeats | `duplicates.test.ts`, runtime smoke |
 
-**Rate-limit caveats:**
-- Workers Rate Limiting is approximate and applies **per Cloudflare location**.
-- Cloudflare advises against IP keys because addresses are shared; in Nepal, mobile carrier NAT is common. The per-client limit is therefore generous, and Turnstile is the primary control.
+**Rate-limit caveats (reviewed in WP-07B):**
+- **Approximate and distributed.** Counts are eventually consistent and kept **separately in each Cloudflare location**. Neither the per-client limit nor the endpoint ceiling is a guaranteed global maximum: requests spread across locations, or arriving while counts propagate, can exceed them.
+- **Shared addresses.** Cloudflare advises against IP keys because many people can share one address (mobile carrier NAT is common in Nepal). The per-client limit (10 per minute per location) is therefore generous, and Turnstile remains the primary control. Staging measurements in WP-07C will check for false positives.
+- **IPv6.** Clients are keyed by their /64 prefix, so rotating addresses inside one allocation doesn't bypass the limit (tested).
+- **Privacy of the key.** The key is a SHA-256 digest of the address. This is **pseudonymisation, not anonymisation**: an IPv4 digest can be reversed by trying every address. The digest is used only as a transient rate-limit key; this service never stores or logs it. Cloudflare already processes the connecting IP to serve the request.
 - A strict global limit would need Durable Objects (not proposed).
 - The in-memory limiter only serves unit tests: it is per-isolate and **not** a production control.
 
@@ -222,7 +226,10 @@ Migrations are forward-only. The rollback procedure is in `16-registration-runbo
 - **Claiming:** one atomic `UPDATE … RETURNING` with a claim ID and lease, so concurrent processors cannot send the same row (tested). Expired leases are reclaimed.
 - **Backoff:** `base × 2^(attempt−1)`, capped, plus up to 20% jitter (60 s, 120 s, 240 s, … ≤ 1 h).
 - **Failed state:** reached after `NOTIFY_MAX_ATTEMPTS`, or immediately for non-retryable errors. Recovery is in the runbook.
-- **Delivery semantics:** at least once. The outbox ID is the provider idempotency key, to suppress the rare duplicate when a send succeeds but recording it fails.
+- **Delivery semantics: at least once, not exactly once.**
+  - Leases protect against **concurrent processing** (two processors never send one row at the same time). They do not make external delivery exactly-once.
+  - If the provider accepts a message and the Worker fails before recording it (tested), the row stays leased, is retried after the lease expires, and the recipient may receive a second copy.
+  - The stable outbox ID is sent as the provider idempotency key. That suppresses the duplicate **only if** the chosen provider supports idempotency keys, and only within its deduplication window. Otherwise the residual risk is an occasional duplicate internal notification (no personal data beyond the minimal content).
 - **Content:** reference, first name, business name, business type and time. **No** email address, phone number, free text or consent details (tested).
 - **Provider:** simulated only; no email is ever sent. Choosing a real provider is a WP-07B decision.
 
@@ -231,7 +238,17 @@ Migrations are forward-only. The rollback procedure is in `16-registration-runbo
 - **Purge:** the Cron job deletes registrations older than `RETENTION_REGISTRATION_DAYS` (cascading to consent and outbox), and sent outbox rows older than `RETENTION_NOTIFICATION_DAYS`.
 - **Erasure:** `deleteRegistrationByEmail` removes a registration and everything linked to it (tested). The secured operational path for running it remotely is a WP-07B item (runbook §5).
 - **Values are placeholders, not approved legal periods.**
-- **Outside D1:** Workers logs, the email provider's copies and Cloudflare backups (D1 Time Travel keeps 30 days on paid plans and 7 on free) are not purged by this job. Their handling belongs in the privacy review.
+- **Deleted from active records ≠ gone everywhere.** Purge and erasure remove rows from the live database immediately. Copies elsewhere expire on their own schedules:
+
+| Location | What is there | When it goes |
+|---|---|---|
+| D1 live tables | Full registration | Immediately on purge or erasure |
+| D1 Time Travel (point-in-time recovery) | Database history including deleted rows | After 7 days (Free) or 30 days (Paid); cannot be shortened |
+| Notification inboxes | Reference, first name, business name and type | Only when someone deletes the emails; needs a mailbox retention rule |
+| Email provider systems | Message logs and content | Provider's own retention (to be reviewed with the provider agreement) |
+| Workers logs | No personal data by design (tested) | Cloudflare log retention |
+
+- **No production retention period is approved.** The local and staging values are provisional test settings.
 
 ## 10. Privacy dependencies (unresolved; nothing here is a legal determination)
 
@@ -267,7 +284,9 @@ Production refuses to process until `PRIVACY_DECISIONS_APPROVED=true` **and** a 
 - log redaction in Workers Logs
 - 1 MiB-plus or slow-client behaviour at the edge
 
-## 12. WP-07B: required Cloudflare resources (not provisioned)
+## 12. Cloudflare resources (WP-07B: staging prepared, nothing provisioned)
+
+The current staging resource plan, protected-staging design and access instructions are in `17-wp07b-staging-preparation.md`. It supersedes this table for staging: staging uses Access-protected `workers.dev` URLs and a private registration Worker, not `staging.briznex.com` routes.
 
 | Resource | Staging | Production | Notes |
 |---|---|---|---|

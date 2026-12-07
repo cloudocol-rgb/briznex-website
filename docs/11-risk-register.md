@@ -79,3 +79,15 @@ sources: All phases
 | R-30 | Simulated verification or failure injection reaches a deployed environment | L / H | `config.ts` refuses them outside local; tests | Engineering |
 | R-31 | wrangler pins miniflare/ws and other dev-only transitive dependencies with frequent releases | M / L | Exact pin, override, audit each update; not shipped to the website | Engineering |
 | R-20 | (Updated) `minimatch` low advisory remains; `ws` high advisory resolved by override | L / L | Unchanged | Engineering |
+
+## WP-07B updates (2026-12-07)
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-27 | (Updated) Duplicate internal email when the provider accepts but recording fails | L / L | Tested; idempotency key where the provider supports it; minimal content | Engineering |
+| R-32 | One unexplained failure of the workerd runtime smoke test (later runs passed); output not captured | L / L | Capture logs on failure; re-check in CI | Engineering |
+| R-33 | Staging exposed if the Access application is missing or wrong at first deployment | L / H | Create Access before deploying; gateway verifies the Access token and fails closed without team and AUD; preview URLs off; registration Worker has no URL | Engineering + product owner |
+| R-34 | Account ownership unclear (personal vs company Cloudflare account) | M / H | Provisioning blocked until confirmed (doc 17 §3) | Product owner |
+| R-35 | Gateway runs before every asset: free-plan request limit reached → 429 in staging | L / L | Staging volume small; measure | Engineering |
+| R-36 | Access signing keys rotate (6 weeks); certs endpoint unavailable → staging denies everyone | L / L | Keys fetched and cached 10 minutes; fail closed by design | Engineering |
+| R-37 | Email provider choice drives cross-border processing and duplicate behaviour | M / M | Options and considerations in doc 17 §10; decision needs privacy review | Product owner + counsel |

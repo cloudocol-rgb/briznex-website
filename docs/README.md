@@ -22,6 +22,7 @@ This folder is the source of truth for the Briznex marketing website from WP-01 
 | [14-wcag-evidence-register.md](14-wcag-evidence-register.md) | WCAG 2.2 evidence by category (replaces earlier Pass totals) |
 | [15-registration-service.md](15-registration-service.md) | Registration service: architecture, API contract, schema, configuration, security, costs, WP-07B/C |
 | [16-registration-runbook.md](16-registration-runbook.md) | Local development, migrations, rollback, notification recovery, erasure, incidents |
+| [17-wp07b-staging-preparation.md](17-wp07b-staging-preparation.md) | Protected staging design, resource inventory, access setup, provisioning commands, email options, costs |
 | [adr/](adr/) | Architecture decision records |
 
 ## Rules of authority

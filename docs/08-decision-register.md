@@ -245,3 +245,16 @@ D1–D27 stand as recorded unless changed below.
 | D132 | Dependencies: wrangler 4.169.1 (dev only; ≥ 7 days old); esbuild and workerd install scripts approved (`allowBuilds`); override `miniflare>ws` 8.23.0 for GHSA-37g9-w4hg-h9qr (high, local only) | Implemented |
 | D133 | The test form may call the local service only when a development build sets `NEXT_PUBLIC_REGISTRATION_API_URL`; production builds fail if it is set | Implemented |
 | D134 | WCAG reporting uses evidence categories (Automated, Manual, Partial, Not Tested, Not Applicable, Failure) in `14-wcag-evidence-register.md`; earlier Pass totals are withdrawn | Implemented |
+
+## WP-07B (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D135 | Email duplicate key: trim, NFC, domain lower-cased and IDNA ASCII; **local part kept exactly**; no alias or NFKC folding. Supersedes the case-folding part of D123 | Implemented |
+| D136 | Protected staging: website Worker `briznex-web-staging` on `workers.dev` behind Cloudflare Access; registration Worker `briznex-registration-staging` with no public URL (service binding only); D1 `briznex-leads-staging`, no jurisdiction, location hint `apac`; no briznex.com DNS needed | Prepared; not provisioned |
+| D137 | Gateway Worker validates the Access application token on every request (`run_worker_first`), adds noindex and no-store headers, forwards only `/api/v1/early-access/*`, and fails closed when unconfigured | Implemented and tested; not deployed |
+| D138 | Notification delivery is at-least-once. Leases prevent concurrent processing only; the stable outbox ID is the provider idempotency key; recording failures are retried after lease expiry | Implemented |
+| D139 | IPv6 rate-limit keys use the /64 prefix; rate limits are documented as approximate, per location and not global; the hashed key is pseudonymous and never stored | Implemented |
+| D140 | `REPLACE_WITH_` placeholders fail closed at runtime and block deploy readiness; `check-config` refuses any production deployment | Implemented |
+| D141 | Secrets are set only during an authorised deployment (`wrangler secret put` deploys immediately); `TURNSTILE_SECRET_KEY` declared in `secrets.required` | Recorded |
+| D142 | Remote provisioning waits for confirmed company account access via a scoped, short-lived API token (D1 Edit, Turnstile Edit, Access Edit, Workers Scripts **Read**), supplied through environment secrets, never chat | Recorded; awaiting product owner |

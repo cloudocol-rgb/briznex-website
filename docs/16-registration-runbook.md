@@ -9,7 +9,7 @@ last_reviewed: 2026-12-07
 
 Run every command from the repository root unless a step says otherwise. Use the toolchain pinned in `.nvmrc` and `package.json`.
 
-**Remote commands are drafts:** nothing remote exists yet, and running them needs WP-07B authorisation.
+**Remote commands are drafts:** nothing remote exists yet. Provisioning needs confirmed company account access (doc 17 §3); deployment needs separate authorisation.
 
 ## 1. Local development
 
@@ -75,7 +75,10 @@ Migrations are forward-only SQL files in `apps/registration/migrations/`, applie
 - For data loss or corruption, use D1 Time Travel (point-in-time restore: 30 days on Workers Paid, 7 days on Free). Restore to a time before the faulty migration, then redeploy the previous Worker version.
 - Record the restore timestamp and the bookmark Wrangler returns.
 
-## 3. Deployment and rollback (WP-07B/C, drafts)
+## 3. Deployment and rollback (drafts; staging deployment needs separate authorisation)
+
+Provisioning and the protected staging procedure are in `17-wp07b-staging-preparation.md` §5 and §12. Staging deploys two Workers: `briznex-registration-staging` (`--env staging`), then `briznex-web-staging`, which is deployed from `apps/registration` with `pnpm exec wrangler deploy -c ../web/wrangler.staging.json`. Create the Access application **before** deploying the website Worker.
+
 
 1. Run `pnpm --filter @briznex/registration exec node scripts/check-config.ts --deploy staging`. It must pass, so there are no placeholder IDs.
 2. Run:

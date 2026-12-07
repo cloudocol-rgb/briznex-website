@@ -163,3 +163,19 @@ sources: All phases
 | Configuration, secrets, isolation | Brief §12–13; D130 | `config.ts`, `wrangler.jsonc`, `check-config.ts` | `config.test.ts`; `pnpm check:config` |
 | Local frontend integration | Brief §14; D133 | `registration-client.ts`, `EarlyAccessForm`, harness | `registration-client.test.ts`; browser integration (doc 13 addendum) |
 | WCAG reporting correction | Brief §16; D134 | — | `14-wcag-evidence-register.md` |
+
+## WP-07B (2026-12-07)
+
+| Requirement | Specification | Implementation | Verification |
+|---|---|---|---|
+| Account verification and secure access | Brief §2 | Not possible (no credentials; API blocked) | doc 17 §3 |
+| At-least-once delivery, recording-failure case | Brief §3; D138 | `notifications.ts` | `notifications.test.ts` |
+| Turnstile idempotency on retry | Brief §3 | `verification.ts` | `verification.test.ts` |
+| Rate-limit semantics, shared IPs, hashed keys | Brief §3; D139 | `rate-limit.ts`; doc 15 §7 | `abuse.test.ts` |
+| Email normalisation review | Brief §3; D135 | `email.ts` | `duplicates.test.ts`, `contract.test.ts` |
+| Deletion vs eventual expiry | Brief §3 | doc 15 §9 | — |
+| Staging resources (names, no duplicates, no production) | Brief §4; D136 | `wrangler.jsonc`, `wrangler.staging.json` | `config.test.ts`, `gateway.test.ts`, dry-runs |
+| Protected staging, no bypass, no indexing | Brief §5; D137 | `apps/web/worker/` | `gateway.test.ts` |
+| Environment isolation | Brief §6; D140 | `check-config.ts`, `config.ts` | `config.test.ts`; doc 17 §6 |
+| Secrets handling | Brief §8; D141 | `secrets.required` | doc 17 §8 |
+| Email options, costs | Brief §9–10 | — | doc 17 §10–11 |
