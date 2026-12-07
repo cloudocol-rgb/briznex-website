@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment (never commit secrets)
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# tooling
+coverage/
+playwright-report/
+test-results/
+.wrangler/
+.DS_Store
+*.log
+
+# local databases (D1 local state lives in .wrangler/ or a temp dir)
+*.sqlite
+*.sqlite3
+*.db

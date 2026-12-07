@@ -1,0 +1,24 @@
+{
+  "name": "briznex-website",
+  "private": true,
+  "description": "Briznex public marketing website (static export) and the early-access registration service (Cloudflare Worker, local development only).",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24.12.0 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @briznex/web dev",
+    "build": "pnpm --filter @briznex/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:runtime": "pnpm --filter @briznex/registration test:runtime",
+    "check:config": "pnpm --filter @briznex/registration check:config"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1"
+  }
+}
