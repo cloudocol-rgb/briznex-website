@@ -54,7 +54,7 @@ export function RecordCard({ className }: { className?: string }) {
               />
             </svg>
           </span>
-          <div>
+          <div className="min-w-0">
             <div className="text-base leading-snug font-[620] tracking-[-0.01em]">
               {concept.record.name}
             </div>
@@ -102,14 +102,21 @@ export function LevelsCard({ className }: { className?: string }) {
 export function InventoryCard({ className }: { className?: string }) {
   return (
     <Card k="B" title="Inventory" {...(className ? { className } : {})}>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-small">
+      {/* Fixed layout keeps the table inside the card at any text size; it sits inside role="img", so it must never scroll. */}
+      <div>
+        <table className="w-full table-fixed border-collapse text-small">
           <thead>
             <tr>
-              {['Product', 'Category', 'On hand (illustrative)'].map((heading) => (
+              {(
+                [
+                  ['Product', 'w-[40%]'],
+                  ['Category', 'w-[26%]'],
+                  ['On hand (illustrative)', 'w-[34%]'],
+                ] as const
+              ).map(([heading, width]) => (
                 <th
                   key={heading}
-                  className="border-b border-line bg-surface-subtle px-3.5 py-2 text-left text-caption font-semibold text-fg-secondary"
+                  className={`${width} border-b border-line bg-surface-subtle px-3.5 py-2 text-left align-bottom text-caption font-semibold text-fg-secondary`}
                 >
                   {heading}
                 </th>
@@ -121,7 +128,7 @@ export function InventoryCard({ className }: { className?: string }) {
               <tr key={row.product} className="border-b border-line-subtle last:border-b-0">
                 <td className="px-3.5 py-2.5">{row.product}</td>
                 <td className="px-3.5 py-2.5">{row.category}</td>
-                <td className="w-[34%] px-3.5 py-2.5">
+                <td className="px-3.5 py-2.5">
                   <Track width={row.bar} highlight={row.highlight} />
                 </td>
               </tr>

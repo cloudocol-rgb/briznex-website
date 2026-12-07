@@ -16,6 +16,13 @@
     line-height: var(--text-body--line-height);
     font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
+    /* WCAG 1.4.4/1.4.10: a single long word (e.g. "Distributors" at 200% text) wraps instead of overflowing. */
+    overflow-wrap: break-word;
+  }
+
+  /* Grid items may shrink below their longest word so enlarged text never widens the page. */
+  :where(.grid) > * {
+    min-width: 0;
   }
 
   /* Set the colour before focus so transitions never fade the ring in from currentColor. */

@@ -24,6 +24,21 @@ export function HeaderShell({ brand, items, cta }: HeaderShellProps) {
   const panelId = useId();
   const pathname = usePathname();
   const isCurrent = (href: string) => href.split('#')[0] === pathname;
+  // A link chosen in the mobile menu disappears with the menu, so focus would fall back to <body>.
+  // Move it to the start of the main content instead (WCAG 2.4.3).
+  const focusMainOnRoute = useRef(false);
+  const focusMain = () => document.getElementById('main')?.focus({ preventScroll: true });
+  const chooseMobileLink = (href: string) => {
+    setOpen(false);
+    if (isCurrent(href)) requestAnimationFrame(focusMain);
+    else focusMainOnRoute.current = true;
+  };
+
+  useEffect(() => {
+    if (!focusMainOnRoute.current) return;
+    focusMainOnRoute.current = false;
+    focusMain();
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -99,7 +114,7 @@ export function HeaderShell({ brand, items, cta }: HeaderShellProps) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={() => chooseMobileLink(item.href)}
                     aria-current={isCurrent(item.href) ? 'page' : undefined}
                     className="flex min-h-(--nav-row-h) items-center justify-between border-b border-line-subtle text-[17px] font-[550] text-fg no-underline after:text-neutral-400 after:content-['→'] aria-[current=page]:text-indigo-700 aria-[current=page]:after:text-indigo-600"
                   >
@@ -109,7 +124,7 @@ export function HeaderShell({ brand, items, cta }: HeaderShellProps) {
               ))}
             </ul>
           </nav>
-          <div className="mt-4" onClick={() => setOpen(false)}>
+          <div className="mt-4" onClick={() => chooseMobileLink(cta.href)}>
             <Button href={cta.href} size="lg" className="w-full" current={isCurrent(cta.href)}>
               {cta.label}
             </Button>

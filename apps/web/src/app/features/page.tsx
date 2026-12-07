@@ -29,7 +29,7 @@ export default function FeaturesPage() {
               key={module.id}
               id={module.id}
               aria-labelledby={`${module.id}-title`}
-              className="grid gap-6 border-t border-line py-10 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:py-14"
+              className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-line py-10 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:py-14"
             >
               <div
                 className={index % 2 ? 'lg:order-2 lg:col-span-5 lg:col-start-8' : 'lg:col-span-5'}
