@@ -91,3 +91,13 @@ sources: All phases
 | R-35 | Gateway runs before every asset: free-plan request limit reached → 429 in staging | L / L | Staging volume small; measure | Engineering |
 | R-36 | Access signing keys rotate (6 weeks); certs endpoint unavailable → staging denies everyone | L / L | Keys fetched and cached 10 minutes; fail closed by design | Engineering |
 | R-37 | Email provider choice drives cross-border processing and duplicate behaviour | M / M | Options and considerations in doc 17 §10; decision needs privacy review | Product owner + counsel |
+
+## Deployment readiness (2026-12-07)
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-38 | Workers Builds deploys a development or staging build publicly | M / H | `release:production` only; environment, export, manifest, name-override, branch and authorisation checks; preview builds disabled | Engineering |
+| R-39 | An administrator deploys outside the repository workflow | L / H | Account membership, 2FA, scoped tokens; documented limit (doc 18 §4) | Product owner |
+| R-40 | Connected Worker keeps the old dashboard settings (`npx wrangler deploy` at the root) | M / L | It fails harmlessly today; change to doc 18 §7 only with launch authorisation | Product owner |
+| R-41 | Shallow Builds clone hides the approved commit, so authorised releases fail | L / L | Fails closed; increase clone depth or authorise HEAD | Engineering |
+| R-42 | Edge behaviour (no-URL deploy message, headers, caching, custom domain) differs from the local Wrangler simulation | M / L | Verify at the edge during the authorised launch | Engineering |

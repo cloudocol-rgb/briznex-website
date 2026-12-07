@@ -179,3 +179,14 @@ sources: All phases
 | Environment isolation | Brief §6; D140 | `check-config.ts`, `config.ts` | `config.test.ts`; doc 17 §6 |
 | Secrets handling | Brief §8; D141 | `secrets.required` | doc 17 §8 |
 | Email options, costs | Brief §9–10 | — | doc 17 §10–11 |
+
+## Deployment readiness (2026-12-07)
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| Production Wrangler configuration | `apps/web/wrangler.jsonc` | `checks.test.ts`; `release:dry-run` |
+| Pinned Wrangler, explicit configuration | `apps/web/package.json`; `scripts/release/deploy.ts` | Lockfile; dry-run output |
+| Fail-closed safeguards (14 cases) | `scripts/release/checks.ts`, `readiness.ts`, `build-production.ts` | 15 unit tests; command-level runs (doc 18 §4) |
+| Release authorisation | `release/production-release.json` | `checks.test.ts` |
+| Static hosting behaviour | `wrangler.jsonc` asset settings | Local `wrangler dev` verification (doc 18 §8) |
+| Documentation and ADR | doc 18, ADR-022 | — |

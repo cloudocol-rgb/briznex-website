@@ -266,3 +266,13 @@ D1–D27 stand as recorded unless changed below.
 | D143 | Remote provisioning not started: account ownership not confirmed, no credentials in this environment, Cloudflare API blocked by the network policy. Operator procedure (doc 17 §13) lets the product owner run it locally or in the dashboard | Recorded |
 | D144 | Synthetic constraint-check scripts (`staging-constraint-check.sql`, `staging-unique-violation.sql`) added and verified against local D1 | Implemented |
 
+## Deployment readiness (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D145 | Production website = existing Worker `briznex-website`, static assets only (`apps/web/wrangler.jsonc`: `./out`, `404-page`, `drop-trailing-slash`); no script, bindings, secrets, triggers or routes; `workers_dev` and `preview_urls` false | Prepared; not deployed |
+| D146 | Production deploys only through `pnpm release:production` (build → verify → readiness → pinned Wrangler with explicit configuration); dashboard deploy command `pnpm release:production`; build command empty; preview builds disabled | Prepared |
+| D147 | Release authorisation is two-part: a committed `release/production-release.json` naming the approved commit, approver and reference, plus `BRIZNEX_RELEASE_COMMIT` in the deploy environment. Committed state: not authorised | Implemented |
+| D148 | Production builds refuse a missing or non-production environment, a non-`briznex.com` URL, a registration API URL and open registration; a manifest ties the export to its commit and content | Implemented |
+| D149 | Wrangler 4.169.1 is a website dev dependency (deduplicated with the registration package); `npx wrangler` is not used | Implemented |
+| D150 | Separation of production website, staging website and registration service (ADR-022) | Accepted |
