@@ -27,6 +27,7 @@ rmSync(outDir, { recursive: true, force: true });
 rmSync(manifestPath, { force: true });
 for (const [cmd, args] of [
   [`${webDir}node_modules/.bin/next`, ['build']],
+  [process.execPath, ['scripts/generate-headers.ts']],
   [process.execPath, ['scripts/check-output.ts']],
   [process.execPath, ['scripts/check-links.ts']],
 ] as const) {

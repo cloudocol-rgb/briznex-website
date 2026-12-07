@@ -110,7 +110,8 @@ export function InventoryCard({ className }: { className?: string }) {
               {(
                 [
                   ['Product', 'w-[40%]'],
-                  ['Category', 'w-[26%]'],
+                  // The decorative category column is hidden on phones so words never break mid-word (WP-08A).
+                  ['Category', 'w-[26%] max-sm:hidden'],
                   ['On hand (illustrative)', 'w-[34%]'],
                 ] as const
               ).map(([heading, width]) => (
@@ -127,7 +128,7 @@ export function InventoryCard({ className }: { className?: string }) {
             {concept.levels.slice(0, 3).map((row) => (
               <tr key={row.product} className="border-b border-line-subtle last:border-b-0">
                 <td className="px-3.5 py-2.5">{row.product}</td>
-                <td className="px-3.5 py-2.5">{row.category}</td>
+                <td className="px-3.5 py-2.5 max-sm:hidden">{row.category}</td>
                 <td className="px-3.5 py-2.5">
                   <Track width={row.bar} highlight={row.highlight} />
                 </td>
@@ -177,7 +178,7 @@ export function ConceptBoard() {
 
 const singleLabels = {
   A: "Illustrative concept with sample content: a product record for 'Basmati rice 25 kg' with its category and description. Not the final product.",
-  B: 'Illustrative concept with sample content: an inventory table listing three sample products, their categories and illustrative bars that represent no real data. Not the final product.',
+  B: 'Illustrative concept with sample content: an inventory table of three sample products with illustrative bars that represent no real data. Not the final product.',
   C: 'Illustrative concept with sample content: stock levels for four sample products drawn as illustrative bars that represent no real data. Not the final product.',
 } as const;
 

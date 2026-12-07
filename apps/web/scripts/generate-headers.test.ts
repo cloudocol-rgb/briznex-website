@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { test } from 'node:test';
+import { buildHeaders, inlineHashes } from './generate-headers.ts';
+
+const h = (t: string) => `'sha256-${createHash('sha256').update(t).digest('base64')}'`;
+
+test('inline scripts and style attributes are hashed; external scripts are not', () => {
+  const html =
+    '<script src="/a.js"></script><script>self.x=1</script><script id="_R_">y()</script><div style="width:74%"></div>';
+  assert.deepEqual(inlineHashes(html), {
+    scripts: [h('self.x=1'), h('y()')],
+    styles: [h('width:74%')],
+  });
+});
+
+test('production headers: strict CSP, no noindex; other environments add noindex', () => {
+  const prod = buildHeaders(['<script>a()</script><i style="width:1%"></i>'], 'production');
+  assert.match(prod, /script-src 'self' 'sha256-/);
+  assert.match(prod, /style-src 'self' 'unsafe-hashes' 'sha256-/);
+  assert.match(prod, /frame-ancestors 'none'/);
+  assert.doesNotMatch(prod, /'unsafe-inline'|'unsafe-eval'|X-Robots-Tag/);
+  assert.match(prod, /\/_next\/static\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(buildHeaders([], 'staging'), /X-Robots-Tag: noindex, nofollow/);
+});

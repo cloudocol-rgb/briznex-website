@@ -10,7 +10,7 @@ import '@/styles/globals.css';
 
 // Inter v4.1 variable (SIL OFL 1.1, see src/fonts/LICENSE-Inter.txt), self-hosted: no third-party requests.
 const inter = localFont({
-  src: '../fonts/InterVariable.woff2',
+  src: '../fonts/InterVariable-latin.woff2',
   variable: '--font-inter',
   display: 'swap',
   weight: '100 900',

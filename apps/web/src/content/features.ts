@@ -5,7 +5,7 @@ export const featuresPage = {
   claims: ['CL-01', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-12'],
   title: "What we're building first",
   description:
-    'What Briznex is being built to do first: an organised product catalogue, inventory management and clear stock levels for trading businesses. In development; not yet available.',
+    'What Briznex is being built to do first: an organised product catalogue, inventory management and clear stock levels for trading businesses. Not yet available.',
   intro:
     "Briznex is business management software for trading businesses. It's in development and not yet available. This page describes what we're building first and why. It doesn't describe features you can use today.",
   modules: [

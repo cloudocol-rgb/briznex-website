@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { checkHtml, checkProductionIsolation } from '../check-output.ts';
+import { inlineHashes } from '../generate-headers.ts';
 
 export const PRODUCTION_URL = 'https://briznex.com';
 export const PRODUCTION_WORKER = 'briznex-website';
@@ -189,7 +190,7 @@ export function verifyExport(outDir: string): string[] {
     return [`static export "${outDir}" does not exist`];
   const problems: string[] = [];
   const files = listFiles(outDir).map((f) => relative(outDir, f).split(sep).join('/'));
-  for (const page of [...EXPECTED_PAGES, '404.html', 'robots.txt', 'sitemap.xml'])
+  for (const page of [...EXPECTED_PAGES, '404.html', 'robots.txt', 'sitemap.xml', '_headers'])
     if (!files.includes(page)) problems.push(`export is missing ${page}`);
   for (const file of files) {
     if (FORBIDDEN_PATH.test(file))
@@ -217,6 +218,30 @@ export function verifyExport(outDir: string): string[] {
         (canonical !== PRODUCTION_URL && !canonical.startsWith(`${PRODUCTION_URL}/`))
       )
         problems.push(`${file}: canonical URL must be on ${PRODUCTION_URL}`);
+    }
+  }
+  if (files.includes('_headers')) {
+    const headers = readFileSync(join(outDir, '_headers'), 'utf8');
+    const csp = /Content-Security-Policy: (.*)/.exec(headers)?.[1] ?? '';
+    if (!csp) problems.push('_headers has no Content-Security-Policy');
+    if (/'unsafe-inline'|'unsafe-eval'/.test(csp))
+      problems.push("_headers CSP must not allow 'unsafe-inline' or 'unsafe-eval'");
+    if (!csp.includes("frame-ancestors 'none'"))
+      problems.push("_headers CSP must include frame-ancestors 'none'");
+    for (const header of [
+      'X-Content-Type-Options: nosniff',
+      'Referrer-Policy:',
+      'Permissions-Policy:',
+      'X-Frame-Options: DENY',
+    ])
+      if (!headers.includes(header))
+        problems.push(`_headers is missing ${header.replace(':', '')}`);
+    if (/X-Robots-Tag:[^\n]*noindex/i.test(headers))
+      problems.push('_headers sets noindex on the production site');
+    for (const file of files.filter((f) => f.endsWith('.html'))) {
+      const { scripts, styles } = inlineHashes(readFileSync(join(outDir, file), 'utf8'));
+      if ([...scripts, ...styles].some((h) => !csp.includes(h)))
+        problems.push(`${file}: inline script or style not covered by the CSP`);
     }
   }
   if (files.includes('robots.txt')) {

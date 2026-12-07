@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/check-output.ts && node scripts/check-links.ts",
+    "build": "next build && node scripts/generate-headers.ts && node scripts/check-output.ts && node scripts/check-links.ts",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\" \"worker/**/*.test.ts\"",

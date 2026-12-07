@@ -5,7 +5,7 @@ export const aboutPage = {
   claims: ['CL-01', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-09', 'CL-10', 'CL-12'],
   title: "Why we're building Briznex",
   description:
-    'Why Cloudocol Technologies is building Briznex, the principles behind it, and where the product is today: in development, starting with trading businesses in Nepal.',
+    'Why Cloudocol Technologies is building Briznex, the principles behind it, and where it is today: in development, starting with trading businesses in Nepal.',
   story: [
     'Trading businesses buy, hold and sell goods every day, often across many products, suppliers and customers. When product details live in one place, stock counts in another and the rest in someone’s memory, simple questions become hard to answer: what do we have, where is it, and what should we order next?',
     "We're building Briznex to make those questions easy to answer. We're starting with the foundation every trading business relies on: an organised product catalogue and a clear view of stock. We'll build outward from there, guided by the businesses that use it.",

@@ -19,6 +19,7 @@ import {
   RELEASE_FILE,
   verifyExport,
 } from './checks.ts';
+import { buildHeaders } from '../generate-headers.ts';
 
 const webDir = fileURLToPath(new URL('../../', import.meta.url));
 const productionConfig = join(webDir, 'wrangler.jsonc');
@@ -48,6 +49,12 @@ function fixture(): string {
     '_next/static/chunks/app.js': 'console.log("site")',
     '_next/static/media/inter.woff2': 'font',
   };
+  files['_headers'] = buildHeaders(
+    Object.entries(files)
+      .filter(([n]) => n.endsWith('.html'))
+      .map(([, c]) => c),
+    'production',
+  );
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), content);
@@ -337,4 +344,34 @@ test('the committed release file is not authorised', async () => {
     checkReleaseAuthorisation(release, { head: COMMIT, changedSinceApproved: [], env: {} }).join(),
     /not authorised/,
   );
+});
+
+test('security headers: missing, weakened or out-of-date CSPs are rejected', () => {
+  const cases: [(dir: string) => void, RegExp][] = [
+    [(d) => rmSync(join(d, '_headers')), /missing _headers/],
+    [
+      (d) =>
+        add(
+          d,
+          '_headers',
+          "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'\n",
+        ),
+      /unsafe-inline/,
+    ],
+    [
+      (d) =>
+        add(d, 'about.html', page('/about').replace('</body>', '<script>alert(1)</script></body>')),
+      /not covered by the CSP/,
+    ],
+    [
+      (d) => add(d, '_headers', buildHeaders([page('/')], 'staging')),
+      /noindex on the production site/,
+    ],
+  ];
+  for (const [mutate, expected] of cases) {
+    const dir = fixture();
+    mutate(dir);
+    assert.match(verifyExport(dir).join('\n'), expected);
+    rmSync(dir, { recursive: true });
+  }
 });

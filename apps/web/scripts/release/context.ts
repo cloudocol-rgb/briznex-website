@@ -32,12 +32,13 @@ export function currentCommit(env: Record<string, string | undefined>): {
 }
 
 /** Files changed between the approved commit and HEAD, or null if HEAD does not descend from it. */
-export function changedSince(approved: string): string[] | null {
+export function changedSince(approved: string, cwd: string = repoRoot): string[] | null {
   if (!/^[0-9a-f]{40}$/.test(approved)) return null;
-  const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', approved, 'HEAD'], {
-    cwd: repoRoot,
-  });
+  const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', approved, 'HEAD'], { cwd });
   if (ancestor.status !== 0) return null;
-  const diff = git(['diff', '--name-only', approved, 'HEAD']);
-  return diff === null ? null : diff.split('\n').filter(Boolean);
+  const diff = spawnSync('git', ['diff', '--name-only', approved, 'HEAD'], {
+    cwd,
+    encoding: 'utf8',
+  });
+  return diff.status === 0 ? diff.stdout.split('\n').filter(Boolean) : null;
 }
