@@ -122,3 +122,16 @@ sources: All phases
 | §14 documentation | 8.9 |
 | §15 QA | Artifact › Review (completed versus pending) |
 | §16.14–16 | 8.12–8.14 |
+
+
+## WP-03 and WP-04 (2026-12-07)
+
+| Requirement | Specification | Implementation | Verification |
+|---|---|---|---|
+| Global header, mobile menu, footer | 8.3 global layout; D83 | `components/layout/*` | 12-wp03-wp04-report.md: keyboard, menu, 2.4.11 |
+| No broken links or empty pages | WP-03 brief | `config/navigation.ts` (D101–D103) | `navigation.test.ts`, `check-links.ts` |
+| Eight-section homepage | D53, 4.13, D91 | `components/home/*`, `content/home.ts` | Screenshots; `home.test.ts` |
+| Illustrative bars disclosed | D93 | `ConceptBoard.tsx` | `home.test.ts` |
+| Registration closed | D77, D104 | `EarlyAccess` section | `navigation.test.ts`; no form in output |
+| FAQ single source | 8.5 | `faqFor('home')` | `faq.test.ts` |
+| WCAG 2.2 AA target | NFR-01 | All components | 12-wp03-wp04-report.md matrix |

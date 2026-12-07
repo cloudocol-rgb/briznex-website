@@ -52,3 +52,5 @@ sources: All phases
 |---|---|---|---|---|
 | R-16 | ESLint 9.39.5 is reported as deprecated and no longer supported, but ESLint 10 is blocked by eslint-config-next's plugins (react, import, jsx-a11y support ≤ 9) | H / M | Keep 9.39.5 pinned; watch eslint-config-next for ESLint 10 support; upgrade in a dedicated PR | Engineering |
 | R-17 | `@theme inline` / `@theme static` and `in-[…]` variants are Tailwind v4 features: behaviour could change in a minor release | L / M | Exact pins; contrast tests read tokens.css; visual check of the design-system preview on every upgrade | Engineering |
+| R-18 | Interim in-page nav targets could become stale when WP-06 adds pages | M / L | `navigation.test.ts` lists exported routes; update with WP-06 | Engineering |
+| R-19 | 200% root text at 320 px overflows (beyond 1.4.4 scope) | L / L | Re-check in WP-08 with real browser text-zoom | Engineering |

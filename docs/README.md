@@ -17,6 +17,7 @@ This folder is the source of truth for the Briznex marketing website from WP-01 
 | [09-requirements-traceability.md](09-requirements-traceability.md) | Requirement → specification → implementation |
 | [10-development-roadmap.md](10-development-roadmap.md) | Phases, gates, current status |
 | [11-risk-register.md](11-risk-register.md) | Risks and mitigations |
+| [12-wp03-wp04-report.md](12-wp03-wp04-report.md) | WP-03/WP-04 implementation, deviations, responsive and WCAG results |
 | [adr/](adr/) | Architecture decision records |
 
 ## Rules of authority

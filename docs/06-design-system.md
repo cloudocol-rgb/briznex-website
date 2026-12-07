@@ -238,3 +238,11 @@ Every component:
 - **Inline links on dark surfaces:** `in-[.tone-dark]:text-fg-brand-inverse` (Indigo 300). Indigo 700 would be 2.0:1.
 - **Read-only styling** applies to inputs and textareas only. Chromium matches `select` and checkboxes as `:read-only`.
 - **Focus colour** is the component token `--focus-color`, switched to Indigo 300 inside `.tone-dark`.
+
+## Layout components (WP-03)
+
+- **SkipLink:** fixed and off-screen until focused.
+- **SiteHeader / HeaderShell:** sticky, 60/72 px. The client island handles the mobile disclosure; the compact CTA is hidden while the menu is open and below 360 px.
+- **SiteFooter:** brand column plus navigation groups from `config/navigation.ts`; only approved items are rendered.
+- **Section `spacing="hero"`:** padding 36/48 · 56/64 · 72/80.
+- **Button:** wraps by default (text resize); the header size stays on one line.

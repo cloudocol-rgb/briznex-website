@@ -193,3 +193,19 @@ D1–D27 stand as recorded unless changed below.
 | D98 | Internal `*.preview.tsx` routes are included only outside production via `pageExtensions` | Implemented (WP-02) |
 | D99 | Install-day rule applied on 2026-12-07: next and eslint-config-next 16.4.6, prettier 3.10.1, pnpm 12.25.1 (newer releases were younger than 7 days). Node 24.23.0 | Implemented (WP-01) |
 | D100 | Tests run on Node's built-in test runner with type stripping (no test framework dependency) | Implemented (WP-01) |
+
+## WP-03 and WP-04 decisions (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D91 | Hero description (see above) | **Approved** (owner, WP-03/04 brief) |
+| D96 | "Email address" label; personal email providers are valid | **Approved** |
+| D97 | "Add optional business information" disclosure label | **Approved** |
+| D101 | Until WP-06, nav and footer "Features", "Solutions" and "About" link to homepage sections `#product`, `#solutions` and `#about`; "Contact" is withheld | Implemented |
+| D102 | Primary CTA → `/#early-access` (closed-registration panel); secondary CTA → `/#product` until WP-05/WP-06 | Implemented |
+| D103 | Footer suppresses the Legal group and copyright line until counsel-approved documents and the verified legal name exist | Implemented |
+| D104 | Homepage early-access section renders a closed panel: no form, no button, no data collection | Implemented |
+| D105 | Compact header CTA hidden below 360 px | Implemented |
+| D106 | Outline colour set on interactive elements before focus (no fade from currentColor) | Implemented |
+| D107 | Post-build internal-link check (`scripts/check-links.ts`) is part of `pnpm build` | Implemented |
+| D108 | Homepage copy in `content/home.ts` with claim IDs; tests assert publishability | Implemented |

@@ -12,7 +12,7 @@ sources: Phase 4; Phase 8 section 8.5
 
 > This document was consolidated in WP-01 from the approved planning records (Phases 0–8 and the UX/WCAG revisions). Later decisions supersede earlier text: where this file and `docs/08-decision-register.md` disagree, the decision register wins; where values disagree with `apps/web/src/styles/tokens.css`, the code wins and this file must be corrected in the same pull request.
 
-> **Superseded content:** Hero lede replaced by D91; "Work email" label replaced by "Email address" (D96); optional-fields disclosure label replaced by D97; the home FAQ no longer repeats "Is registration free?"; early-access offer copy consolidated (D88). Cross-reference fix C-01: the claims register is section 4.23.
+> **Superseded content:** Hero lede replaced by D91 (approved 2026-12-07); "Work email" label replaced by "Email address" (D96); optional-fields disclosure label replaced by D97; the home FAQ no longer repeats "Is registration free?"; early-access offer copy consolidated (D88). Cross-reference fix C-01: the claims register is section 4.23.
 
 # PHASE 4: Website Content Strategy
 

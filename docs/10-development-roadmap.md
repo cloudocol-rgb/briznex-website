@@ -43,5 +43,7 @@ My Phase 0 table merged Phases 6 and 7 and numbered approval differently. This i
 | Phases 0–8 (planning and design) | Complete; design conditionally approved |
 | WP-01 Project foundation | Done on `claude/affectionate-brown-ko18b1` |
 | WP-02 Design-system foundation | Done on `claude/affectionate-brown-ko18b1` |
-| WP-03 onwards | Not started; each needs separate approval |
+| WP-03 Global layout | Done (report: 12-wp03-wp04-report.md) |
+| WP-04 Homepage | Done; awaiting acceptance |
+| WP-05 onwards | Not started; each needs separate approval |
 | WP-07 Lead processing, WP-09 Staging and production | Need separate authorisation |
