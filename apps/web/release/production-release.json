@@ -1,0 +1,8 @@
+{
+  "comment": "Production release authorisation (docs/18-production-deployment.md section 5). Set authorised to true only with the product owner's written approval of the exact commit. The deploy environment must also set BRIZNEX_RELEASE_COMMIT to approvedCommit.",
+  "authorised": false,
+  "approvedCommit": "",
+  "approvedBy": "",
+  "approvalReference": "",
+  "approvedOn": ""
+}

@@ -1,0 +1,17 @@
+// Production website Worker (ADR-022). Static assets only: no Worker script, no bindings,
+// no secrets, no scheduled jobs. Deploy ONLY through `pnpm release:production`, which builds,
+// verifies and authorises the export first (docs/18-production-deployment.md).
+// No workers.dev URL, no preview URLs and no routes: a deployment publishes nothing until a
+// custom domain is attached in WP-09 (DNS), which needs separate approval.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "briznex-website",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash",
+  },
+}

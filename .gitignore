@@ -25,3 +25,6 @@ test-results/
 *.sqlite
 *.sqlite3
 *.db
+
+# production release build manifests (never committed or uploaded)
+.release/
