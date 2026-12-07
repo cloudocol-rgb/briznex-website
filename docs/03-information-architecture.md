@@ -134,3 +134,13 @@ There is **no `/thank-you` page**. The success message appears on the same page 
 - JSON-LD for Organization and WebSite on `/` only
 
 **Milestone order:** M1 = `/`, `/early-access`, `/404` (+ legal page shells marked noindex until counsel text arrives). M2 = the rest.
+
+## Implemented routes (WP-05/WP-06, 2026-12-07)
+
+Published: `/`, `/features`, `/solutions`, `/about`, `/early-access` and the 404 page. Header: Features · Solutions · About + registration CTA (D109, D112). Footer: Product (Features, Solutions, Early access) · Company (About).
+
+Deferred (not built, not linked): `/contact`, `/privacy`, `/terms`, pricing (D121).
+
+Development-only (never built in production): `/design-system`, `/early-access/test-form` (D111).
+
+Full route inventory: `13-wp05-wp06-report.md` §2.

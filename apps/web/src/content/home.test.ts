@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isPublishable } from './claims.ts';
+import { aboutPage } from './about.ts';
+import { earlyAccessPage } from './early-access.ts';
+import { featuresPage } from './features.ts';
 import { about, earlyAccess, hero, homeBlocks, productDirection } from './home.ts';
+import { solutionsPage } from './solutions.ts';
 
 test('every homepage block relies only on publishable claims', () => {
   for (const block of homeBlocks) assert.ok(isPublishable(block.claims));
@@ -28,10 +32,34 @@ test('stock-level bars are disclosed as illustrative and carry no quantities (D9
 
 test('the early-access section states that registration is closed', () => {
   assert.match(earlyAccess.closed.title, /isn't open yet/);
+  assert.match(earlyAccess.closed.body, /opens later/);
   assert.match(earlyAccess.closed.body, /doesn't collect any personal details/);
 });
 
 test('about section contains no placeholder text', () => {
   for (const text of [about.title, about.attribution, about.body])
     assert.doesNotMatch(text, /pending|\[|TODO/i);
+});
+
+test('every page relies only on publishable claims', () => {
+  for (const block of [earlyAccessPage, featuresPage, solutionsPage, aboutPage])
+    assert.ok(isPublishable(block.claims));
+});
+
+test('features copy uses intent wording and states the product is not available', () => {
+  assert.match(featuresPage.intro, /not yet available/);
+  for (const item of featuresPage.modules) assert.match(item.intent, /^We're building Briznex to/);
+});
+
+test('each solutions segment has distinct content', () => {
+  const fields = ['situation', 'products', 'stock', 'start', 'learn'] as const;
+  for (const field of fields) {
+    const values = solutionsPage.segments.map((s) => s[field]);
+    assert.equal(new Set(values).size, values.length, `${field} differs per segment`);
+  }
+});
+
+test('about page publishes no unresolved company details', () => {
+  const text = JSON.stringify(aboutPage);
+  assert.doesNotMatch(text, /pending|\[Approved|registered office|street|our team|legal name/i);
 });

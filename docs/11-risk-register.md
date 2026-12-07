@@ -54,3 +54,14 @@ sources: All phases
 | R-17 | `@theme inline` / `@theme static` and `in-[…]` variants are Tailwind v4 features: behaviour could change in a minor release | L / M | Exact pins; contrast tests read tokens.css; visual check of the design-system preview on every upgrade | Engineering |
 | R-18 | Interim in-page nav targets could become stale when WP-06 adds pages | M / L | `navigation.test.ts` lists exported routes; update with WP-06 | Engineering |
 | R-19 | 200% root text at 320 px overflows (beyond 1.4.4 scope) | L / L | Re-check in WP-08 with real browser text-zoom | Engineering |
+
+## WP-05 and WP-06 updates (2026-12-07)
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-18 | *Closed.* Interim in-page nav targets became real routes (D112); `navigation.test.ts` checks every link against `publicRoutes` | — | — | — |
+| R-19 | *Closed.* 320 px + 200% text now has 0 overflow (D116); verified with real zoom, default font size and root override | — | — | — |
+| R-20 | Low advisory GHSA-3924-r96c-gp9w in `minimatch` 11.0.6–11.0.9, reached only through the ESLint toolchain (not shipped) | L / L | Not upgraded (no dependency changes authorised); resolve with the next approved toolchain update; `pnpm audit --prod` stays clean | Engineering |
+| R-21 | Someone enables registration or ships the test form before WP-07 is verified | L / H | Build-time isolation (ADR-019); production guard fails on open registration, forms, test markers and preview routes; negative tests recorded in doc 13 | Engineering |
+| R-22 | Test-form behaviour drifts from the WP-07 server contract | M / M | Shared `lib/registration.ts` rules with unit tests; reuse on the server in WP-07 | Engineering |
+| R-23 | Assistive-technology behaviour unverified (status announcements, route changes, names) | M / M | WP-08 screen-reader test log (NVDA, VoiceOver, TalkBack) and axe-core before go-live | Engineering + QA |

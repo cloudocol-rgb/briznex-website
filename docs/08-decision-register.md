@@ -209,3 +209,21 @@ D1–D27 stand as recorded unless changed below.
 | D106 | Outline colour set on interactive elements before focus (no fade from currentColor) | Implemented |
 | D107 | Post-build internal-link check (`scripts/check-links.ts`) is part of `pnpm build` | Implemented |
 | D108 | Homepage copy in `content/home.ts` with claim IDs; tests assert publishability | Implemented |
+
+## WP-05 and WP-06 (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D109 | One registration state (`config/registration.ts`). Closed: "Learn about early access" / "Early-access registration opens later." Open: "Get Early Access" / "Free to register. No obligation." Every CTA and status line reads it | Implemented (owner brief); supersedes the fixed "Get Early Access" label of D7 while closed |
+| D110 | `/early-access` in production renders the closed panel (`#register`) with no form, inputs or submit button | Implemented |
+| D111 | The registration form exists only as test-only UI at `/early-access/test-form`, isolated at build time (`*.preview.tsx`, ADR-019). The production output guard rejects forms, test markers, preview routes and open registration | Implemented |
+| D112 | Navigation: header Features · Solutions · About + registration CTA; footer Product (Features, Solutions, Early access) and Company (About); no Contact, Legal or Pricing links until approved | Implemented; supersedes D101–D103 interim anchors |
+| D113 | SEO: title template "%s \| Briznex"; per-page titles from 4.11 ("Early access" rather than "Get early access" while closed); canonical and Open Graph per page; sitemap lists public routes only; robots.txt references the sitemap in production only | Implemented |
+| D114 | Custom 404: noindex, follow; home action plus recovery links | Implemented |
+| D115 | `/features` reuses the concept cards as separate labelled figures (A/B/C); the inventory table uses fixed layout and never scrolls inside `role="img"` | Implemented |
+| D116 | Global wrapping: `body { overflow-wrap: break-word }`; grid children `min-width: 0` | Implemented (closes R-19) |
+| D117 | Choosing a mobile-menu link moves focus to `<main>` | Implemented |
+| D118 | Default meta description ends "Early-access registration opens later." | Implemented |
+| D119 | `/about` publishes only approved facts: vision, Cloudocol relationship, Nepal first, international vision, principles, pre-launch status | Implemented |
+| D120 | `/solutions` is one route; each segment has its own situation plus four labelled rows (product information, stock visibility, where Briznex starts, what we want to learn) | Implemented |
+| D121 | Contact, Privacy, Terms and Pricing pages stay deferred (B-01 to B-03) | Recorded |

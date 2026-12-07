@@ -135,3 +135,16 @@ sources: All phases
 | Registration closed | D77, D104 | `EarlyAccess` section | `navigation.test.ts`; no form in output |
 | FAQ single source | 8.5 | `faqFor('home')` | `faq.test.ts` |
 | WCAG 2.2 AA target | NFR-01 | All components | 12-wp03-wp04-report.md matrix |
+
+## WP-05 and WP-06 (2026-12-07)
+
+| Requirement | Specification | Implementation | Verification |
+|---|---|---|---|
+| One registration state across all CTAs | Owner brief; D109 | `config/registration.ts` | `navigation.test.ts`; doc 13 §1 |
+| Production closed: no form, no data collection | D77, D110 | `RegistrationStatus`; `app/early-access/page.tsx` | Output guard; browser check (0 forms or inputs) |
+| Test form excluded from production by build-time isolation | D111, ADR-019 | `*.preview.tsx`; `next.config.ts` | `check-output.ts` (+ tests); negative tests; 0 markers in production HTML/JS |
+| Form fields, consent, states, accessibility | D31, D57, D88, D89 | `EarlyAccessForm`, `lib/registration.ts` | `registration.test.ts`; browser state run (doc 13 §5, §10) |
+| Features, Solutions, About, 404 | 4.14–4.16; owner brief | `app/*/page.tsx`, `content/*.ts` | `home.test.ts` claims and content; screenshots |
+| Navigation and contextual links | D112 | `config/navigation.ts`, `HeaderShell`, `HomeSections` | `navigation.test.ts`, `check-links.ts` |
+| SEO metadata, sitemap, robots | 4.11; ADR-008; D113 | `lib/metadata.ts`, `sitemap.ts`, `robots.ts` | Production export inspection (doc 13 §7) |
+| WCAG 2.2 AA review | NFR-01 | All pages | doc 13 §10 (automated; AT pending) |

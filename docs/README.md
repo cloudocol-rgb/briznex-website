@@ -18,6 +18,7 @@ This folder is the source of truth for the Briznex marketing website from WP-01 
 | [10-development-roadmap.md](10-development-roadmap.md) | Phases, gates, current status |
 | [11-risk-register.md](11-risk-register.md) | Risks and mitigations |
 | [12-wp03-wp04-report.md](12-wp03-wp04-report.md) | WP-03/WP-04 implementation, deviations, responsive and WCAG results |
+| [13-wp05-wp06-report.md](13-wp05-wp06-report.md) | WP-05/WP-06: registration state, routes, test-form isolation, SEO, responsive and WCAG review, WP-07 proposal |
 | [adr/](adr/) | Architecture decision records |
 
 ## Rules of authority
