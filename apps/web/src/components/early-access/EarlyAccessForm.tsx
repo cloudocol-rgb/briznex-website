@@ -15,6 +15,7 @@ import {
   type RegistrationField,
   type RegistrationValues,
 } from '@/lib/registration';
+import { submitRegistration, toPayload, type SubmitOutcome } from '@/lib/registration-client';
 
 export type SimulatedOutcome = 'success' | 'duplicate' | 'failure' | 'network';
 
@@ -22,6 +23,13 @@ interface EarlyAccessFormProps {
   /** Synthetic result of a submission. Nothing is sent anywhere (WP-05 isolation, D111). */
   outcome: SimulatedOutcome;
   delayMs?: number;
+  /**
+   * WP-07A: when set, submissions go to the LOCAL registration service instead of being
+   * simulated. Synthetic data only; the endpoint is a local development URL.
+   */
+  endpoint?: string;
+  /** Supplies the spam-verification token (simulated locally; Turnstile from WP-07C). */
+  tokenFor?: () => string;
 }
 
 const ids: Record<RegistrationField, string> = {
@@ -41,13 +49,19 @@ type Status = 'idle' | 'submitting' | 'success' | 'failure' | 'network';
  * production builds never contain it. Submission is simulated in memory; no data is transmitted,
  * stored or logged.
  */
-export function EarlyAccessForm({ outcome, delayMs = 1200 }: EarlyAccessFormProps) {
+export function EarlyAccessForm({
+  outcome,
+  delayMs = 1200,
+  endpoint,
+  tokenFor,
+}: EarlyAccessFormProps) {
   const [errors, setErrors] = useState<RegistrationErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const [confirmation, setConfirmation] = useState<{ firstName: string; email: string } | null>(
     null,
   );
   const [announcement, setAnnouncement] = useState('');
+  const [bannerMessage, setBannerMessage] = useState<string | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDetailsElement>(null);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
@@ -83,10 +97,34 @@ export function EarlyAccessForm({ outcome, delayMs = 1200 }: EarlyAccessFormProp
     }
     setStatus('submitting');
     setAnnouncement('Registering…');
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
-    if (outcome === 'failure' || outcome === 'network') {
-      setStatus(outcome);
-      setAnnouncement('');
+    let result: SubmitOutcome;
+    if (endpoint) {
+      result = await submitRegistration(
+        endpoint,
+        toPayload(values, tokenFor?.() ?? '', '/early-access/test-form'),
+      );
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      result =
+        outcome === 'failure'
+          ? { kind: 'failure', message: '' }
+          : outcome === 'network'
+            ? { kind: 'network' }
+            : { kind: 'accepted' };
+    }
+    setAnnouncement('');
+    if (result.kind === 'field_errors') {
+      // Server-side validation uses the same messages, summary and focus as client validation.
+      setErrors(result.errors);
+      if ((result.errors.phone || result.errors.challenge) && moreRef.current)
+        moreRef.current.open = true;
+      setStatus('idle');
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    if (result.kind === 'failure' || result.kind === 'network') {
+      setBannerMessage(result.kind === 'failure' && result.message ? result.message : null);
+      setStatus(result.kind);
       requestAnimationFrame(() => bannerRef.current?.focus());
       return;
     }
@@ -180,6 +218,7 @@ export function EarlyAccessForm({ outcome, delayMs = 1200 }: EarlyAccessFormProp
           name="fullName"
           label="Full name"
           autoComplete="name"
+          maxLength={100}
           required
           error={errors.fullName}
         />
@@ -189,6 +228,7 @@ export function EarlyAccessForm({ outcome, delayMs = 1200 }: EarlyAccessFormProp
           type="email"
           label="Email address"
           autoComplete="email"
+          maxLength={254}
           hint="We'll use this to send updates about your registration."
           required
           error={errors.email}
@@ -198,6 +238,7 @@ export function EarlyAccessForm({ outcome, delayMs = 1200 }: EarlyAccessFormProp
           name="businessName"
           label="Business name"
           autoComplete="organization"
+          maxLength={150}
           required
           error={errors.businessName}
         />
@@ -262,7 +303,8 @@ export function EarlyAccessForm({ outcome, delayMs = 1200 }: EarlyAccessFormProp
             <AlertIcon className="mt-0.5 size-[18px] flex-none" />
             <span>
               {status === 'failure'
-                ? "Something went wrong on our side, and your registration wasn't saved. Please try again in a few minutes."
+                ? (bannerMessage ??
+                  "Something went wrong on our side, and your registration wasn't saved. Please try again in a few minutes.")
                 : "We couldn't send your registration. Check your connection and try again. Your details are still in the form."}
             </span>
           </div>

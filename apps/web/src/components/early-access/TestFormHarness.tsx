@@ -3,16 +3,26 @@
 import { useState } from 'react';
 import { EarlyAccessForm, type SimulatedOutcome } from './EarlyAccessForm';
 
-const outcomes: { value: SimulatedOutcome; label: string }[] = [
+type Mode = SimulatedOutcome | 'local-service';
+
+// Set only for local development builds (`NEXT_PUBLIC_REGISTRATION_API_URL`); production builds
+// fail if it is set (scripts/check-output.ts), and this page is never compiled in production.
+const localEndpoint = process.env.NEXT_PUBLIC_REGISTRATION_API_URL;
+
+const outcomes: { value: Mode; label: string }[] = [
   { value: 'success', label: 'Successful registration' },
   { value: 'duplicate', label: 'Duplicate registration (same confirmation)' },
   { value: 'failure', label: 'Submission failure' },
   { value: 'network', label: 'Network failure' },
+  ...(localEndpoint
+    ? [{ value: 'local-service' as const, label: 'Local registration service (synthetic data)' }]
+    : []),
 ];
 
 /** Development-only controls for exercising the form states with synthetic data. */
 export function TestFormHarness() {
-  const [outcome, setOutcome] = useState<SimulatedOutcome>('success');
+  const [outcome, setOutcome] = useState<Mode>(localEndpoint ? 'local-service' : 'success');
+  const live = outcome === 'local-service' && localEndpoint;
   const [run, setRun] = useState(0);
   return (
     <div className="grid gap-6">
@@ -23,7 +33,7 @@ export function TestFormHarness() {
             id="sim-outcome"
             value={outcome}
             onChange={(event) => {
-              setOutcome(event.target.value as SimulatedOutcome);
+              setOutcome(event.target.value as Mode);
               setRun((n) => n + 1);
             }}
             className="min-h-(--control-h) rounded-md border border-line-input bg-surface px-3 text-base font-normal"
@@ -43,7 +53,19 @@ export function TestFormHarness() {
           Reset form
         </button>
       </div>
-      <EarlyAccessForm key={`${outcome}-${run}`} outcome={outcome} />
+      {live && (
+        <p className="rounded-md border border-dashed border-line-input bg-canvas p-4 text-small text-fg-secondary">
+          Submitting to the <strong>local development service</strong> at {localEndpoint}. This
+          isn&apos;t live registration: use synthetic data only.
+        </p>
+      )}
+      <EarlyAccessForm
+        key={`${outcome}-${run}`}
+        outcome={outcome === 'local-service' ? 'success' : outcome}
+        {...(live
+          ? { endpoint: localEndpoint, tokenFor: () => `sim-pass:${crypto.randomUUID()}` }
+          : {})}
+      />
     </div>
   );
 }

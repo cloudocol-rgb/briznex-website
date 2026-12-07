@@ -22,8 +22,9 @@ export default function RegistrationFormTestPage() {
             Registration form test
           </h1>
           <p className="mt-4 text-fg-secondary">
-            Internal test page for the early-access form UI. Use synthetic data only: submissions
-            are simulated in the browser, and nothing is sent, stored or logged. This page
+            Internal test page for the early-access form UI. Use synthetic data only. Submissions
+            are simulated in the browser, or, in local development builds, sent to the local
+            registration service on this computer. Nothing reaches a live service, and this page
             doesn&apos;t exist in production builds.
           </p>
         </div>

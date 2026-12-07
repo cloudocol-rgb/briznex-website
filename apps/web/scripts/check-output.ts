@@ -28,6 +28,8 @@ export const TEST_ONLY_MARKERS = [
   'data-registration-form',
   'Simulated outcome',
   'Registration form test',
+  '/api/v1/early-access',
+  'sim-pass:',
 ];
 
 export function checkProductionIsolation(file: string, content: string): Finding[] {
@@ -99,6 +101,12 @@ function main() {
     return checkHtml(rel, readFileSync(file, 'utf8'), siteEnv);
   });
   if (siteEnv === 'production') {
+    // A local registration endpoint must never be compiled into a production build (WP-07A).
+    if (process.env.NEXT_PUBLIC_REGISTRATION_API_URL)
+      findings.push({
+        file: 'environment',
+        problem: 'NEXT_PUBLIC_REGISTRATION_API_URL is set in a production build',
+      });
     // Registration may only open once WP-07 (backend, consent, privacy review) is verified (D77, D109).
     if (site.registrationAvailability !== 'closed')
       findings.push({

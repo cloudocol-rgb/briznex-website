@@ -60,6 +60,7 @@ interface TextFieldProps extends ShellProps {
   inputMode?: 'text' | 'email' | 'tel';
   required?: boolean;
   defaultValue?: string;
+  maxLength?: number;
 }
 
 export function TextField(props: TextFieldProps) {
@@ -71,12 +72,14 @@ export function TextField(props: TextFieldProps) {
     inputMode,
     required,
     defaultValue,
+    maxLength,
     hint,
     error,
   } = props;
   return (
     <FieldShell {...props}>
       <input
+        maxLength={maxLength}
         id={id}
         name={name}
         type={type}
