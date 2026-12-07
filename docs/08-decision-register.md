@@ -227,3 +227,21 @@ D1–D27 stand as recorded unless changed below.
 | D119 | `/about` publishes only approved facts: vision, Cloudocol relationship, Nepal first, international vision, principles, pre-launch status | Implemented |
 | D120 | `/solutions` is one route; each segment has its own situation plus four labelled rows (product information, stock visibility, where Briznex starts, what we want to learn) | Implemented |
 | D121 | Contact, Privacy, Terms and Pricing pages stay deferred (B-01 to B-03) | Recorded |
+
+## WP-07A (2026-12-07)
+
+| ID | Decision | Status |
+|---|---|---|
+| D122 | Registration service is a separate workspace package (`apps/registration`): a Cloudflare Worker with D1, Turnstile and Rate Limiting bindings, and a Cron Trigger. WP-07 is split into 07A (local), 07B (remote infrastructure) and 07C (staging acceptance) | Implemented (07A); 07B/07C need approval |
+| D123 | Duplicate key = email trimmed, NFC-normalised and lower-cased. No dot or +tag stripping or other provider-alias rules. Enforced by a UNIQUE constraint plus ON CONFLICT DO NOTHING in one atomic batch | Implemented |
+| D124 | Repeat submissions are not logged or stored (supersedes the `repeat_submissions` table proposed in 8.6/D57). Response identical to a new registration | Implemented |
+| D125 | Notifications use a D1 transactional outbox, leased claims, capped exponential backoff with jitter, a `failed` state, a Cron retry every 5 minutes and an immediate `waitUntil` attempt. No separate queue at this volume. Minimal content | Implemented (simulated provider only) |
+| D126 | API contract v1 at `POST /api/v1/early-access/registrations`: 202 for new and repeat registrations; 400 / 403 / 404 / 405 / 413 / 415 / 429 / 503 as in doc 15 §3; closed registration answered as 403 before the body is read | Implemented |
+| D127 | Turnstile via a provider abstraction. Live adapter: Siteverify with idempotency key, hostname, action and age checks, 5 s timeout plus one retry, fail closed; the visitor IP is not sent. Simulated adapter: local only, refused elsewhere | Implemented |
+| D128 | Rate limiting: per-client binding (SHA-256 of IP, never raw) plus an endpoint ceiling. Approximate per location; Turnstile is the primary control; in-memory limiter for unit tests only | Implemented |
+| D129 | Retention purge (Cron) and erasure by email implemented with **provisional** periods; final values await the privacy review | Implemented (provisional) |
+| D130 | Environment isolation: separate databases, namespaces and origins; `check-config` refuses shared resources and placeholder IDs. Production fails closed until privacy decisions are approved and a real provider is configured | Implemented |
+| D131 | Tests run the real migrations on Node's built-in SQLite through a D1-compatible adapter, plus a workerd runtime smoke test with local D1. No test framework dependency added | Implemented |
+| D132 | Dependencies: wrangler 4.169.1 (dev only; ≥ 7 days old); esbuild and workerd install scripts approved (`allowBuilds`); override `miniflare>ws` 8.23.0 for GHSA-37g9-w4hg-h9qr (high, local only) | Implemented |
+| D133 | The test form may call the local service only when a development build sets `NEXT_PUBLIC_REGISTRATION_API_URL`; production builds fail if it is set | Implemented |
+| D134 | WCAG reporting uses evidence categories (Automated, Manual, Partial, Not Tested, Not Applicable, Failure) in `14-wcag-evidence-register.md`; earlier Pass totals are withdrawn | Implemented |

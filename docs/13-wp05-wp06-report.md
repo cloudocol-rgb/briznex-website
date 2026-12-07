@@ -328,3 +328,22 @@ The mobile menu is open at 320, 375 and 768 px, with 0 overflow and 0 contrast f
    - The output guard's "registration open" rule becomes "open only with the endpoint configured".
 6. **Security tests** (8.6 list), staging end-to-end test, privacy review sign-off, runbook.
 7. **Needs separate authorisation:** Cloudflare resources, Turnstile keys, email provider account, any cost. Staging deployment needs WP-09 authorisation.
+
+## Addendum (WP-07A, 2026-12-07)
+
+**Accessibility totals withdrawn.** The §10 totals (31 Pass / 24 NA) are superseded by `14-wcag-evidence-register.md`. That register separates Automated, Manual and Partial evidence and records what WP-08 must still test. No conformance is claimed.
+
+**Test form connected to the local registration service** (browser run against `wrangler dev` with local D1; synthetic data):
+
+| State | Result |
+|---|---|
+| Client validation | Error summary focused; 0 API calls |
+| Server validation (65-character local part) | Same summary and messages; field marked invalid |
+| Submitting | `aria-busy`, "Registering…" announced; a repeat click was ignored |
+| Success | Confirmation heading focused; 1 row; privacy and marketing consent events; outbox sent |
+| Duplicate (changed details, marketing unticked) | Identical confirmation; stored data unchanged |
+| Closed (service restarted with registration closed) | Alert focused: "Registration isn't open yet, so your details weren't saved."; values kept |
+| Network failure (service stopped) | Network alert focused; values kept |
+| Other checks | 0 reflow issues at 320 px with errors; 0 external requests; marketing and privacy unchecked by default |
+
+A regression run of the full WP-05/06 browser verification on the new builds found no issues.

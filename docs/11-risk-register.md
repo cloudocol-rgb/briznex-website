@@ -65,3 +65,17 @@ sources: All phases
 | R-21 | Someone enables registration or ships the test form before WP-07 is verified | L / H | Build-time isolation (ADR-019); production guard fails on open registration, forms, test markers and preview routes; negative tests recorded in doc 13 | Engineering |
 | R-22 | Test-form behaviour drifts from the WP-07 server contract | M / M | Shared `lib/registration.ts` rules with unit tests; reuse on the server in WP-07 | Engineering |
 | R-23 | Assistive-technology behaviour unverified (status announcements, route changes, names) | M / M | WP-08 screen-reader test log (NVDA, VoiceOver, TalkBack) and axe-core before go-live | Engineering + QA |
+
+## WP-07A updates (2026-12-07)
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-24 | Edge CPU per request exceeds the Workers Free 10 ms limit | M / M | Measure in WP-07C; Workers Paid ($5/month) needs approval | Engineering |
+| R-25 | IP-based rate limiting blocks people behind shared mobile-carrier NAT | M / M | Generous per-client limit; Turnstile primary; monitor 429s in staging | Engineering |
+| R-26 | Rate limits are approximate per location; a distributed flood can exceed them | M / L | Endpoint ceiling, Turnstile, optional WAF rule; Durable Objects only if needed | Engineering |
+| R-27 | At-least-once notification delivery can send a duplicate internal email | L / L | Lease plus idempotency key; content minimal | Engineering |
+| R-28 | Privacy decisions (legal basis, notice, consent wording, retention, processors, transfers) remain open | H / H | Production fails closed until `PRIVACY_DECISIONS_APPROVED`; values marked provisional | Product owner + counsel |
+| R-29 | Personal data persists outside D1 (provider mailboxes, D1 Time Travel up to 30 days) after purge or erasure | M / M | Minimal notification content; document in the Privacy Notice; runbook §5 | Operations |
+| R-30 | Simulated verification or failure injection reaches a deployed environment | L / H | `config.ts` refuses them outside local; tests | Engineering |
+| R-31 | wrangler pins miniflare/ws and other dev-only transitive dependencies with frequent releases | M / L | Exact pin, override, audit each update; not shipped to the website | Engineering |
+| R-20 | (Updated) `minimatch` low advisory remains; `ws` high advisory resolved by override | L / L | Unchanged | Engineering |

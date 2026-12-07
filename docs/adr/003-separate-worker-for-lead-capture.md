@@ -14,3 +14,7 @@ A separate `briznex-forms` Worker with Turnstile, D1 and a notification outbox; 
 ## Consequences
 
 Built only in WP-07, after separate approval and privacy review.
+
+## Update (WP-07A, 2026-12-07)
+
+Implemented locally as `apps/registration` (ADR-020, doc 15). Not deployed.

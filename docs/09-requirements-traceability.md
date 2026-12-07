@@ -148,3 +148,18 @@ sources: All phases
 | Navigation and contextual links | D112 | `config/navigation.ts`, `HeaderShell`, `HomeSections` | `navigation.test.ts`, `check-links.ts` |
 | SEO metadata, sitemap, robots | 4.11; ADR-008; D113 | `lib/metadata.ts`, `sitemap.ts`, `robots.ts` | Production export inspection (doc 13 §7) |
 | WCAG 2.2 AA review | NFR-01 | All pages | doc 13 §10 (automated; AT pending) |
+
+## WP-07A (2026-12-07)
+
+| Requirement | Specification | Implementation | Verification |
+|---|---|---|---|
+| Versioned API, strict validation, safe errors | Brief §5; D126 | `contract.ts`, `handler.ts` | `api.test.ts`; runtime smoke |
+| Minimal schema, migrations, parameterised SQL | Brief §6 | `migrations/0001_initial.sql`, `repository.ts` | All tests run the migration; runtime smoke |
+| Duplicate protection without overwrite or enumeration | D57, D123, D124 | `repository.ts` | `duplicates.test.ts`; runtime smoke |
+| Turnstile abstraction, fail closed | Brief §8; D127 | `verification.ts`, `config.ts` | `verification.test.ts`, `config.test.ts` |
+| Abuse protection | Brief §9; D128 | `rate-limit.ts`, `handler.ts` | `abuse.test.ts`; runtime smoke (429) |
+| Outbox, retries, recovery | Brief §10; D125 | `notifications.ts` | `notifications.test.ts`; runtime smoke (Cron) |
+| Retention and erasure (provisional) | Brief §11; D129 | `retention.ts` | `retention.test.ts` |
+| Configuration, secrets, isolation | Brief §12–13; D130 | `config.ts`, `wrangler.jsonc`, `check-config.ts` | `config.test.ts`; `pnpm check:config` |
+| Local frontend integration | Brief §14; D133 | `registration-client.ts`, `EarlyAccessForm`, harness | `registration-client.test.ts`; browser integration (doc 13 addendum) |
+| WCAG reporting correction | Brief §16; D134 | — | `14-wcag-evidence-register.md` |

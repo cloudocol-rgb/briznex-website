@@ -15,7 +15,9 @@ pnpm dev            # local development at http://localhost:3000
 pnpm build          # static export to apps/web/out, then the output guard
 pnpm lint
 pnpm typecheck
-pnpm test           # Node's built-in test runner
+pnpm test           # Node's built-in test runner (website and registration service)
+pnpm test:runtime   # registration Worker in workerd with a throwaway local D1
+pnpm check:config   # registration environment isolation
 pnpm format:check
 ```
 
@@ -34,9 +36,10 @@ apps/web/
   src/styles/         tokens.css (authoritative design tokens) and globals.css
   src/fonts/          Inter v4.1 variable (SIL OFL 1.1)
   scripts/            post-build output guard
+apps/registration/    early-access registration Worker + D1 (local development only; docs/15, docs/16)
 docs/                 requirements, architecture, design system, decisions, ADRs
 ```
 
 ## Status
 
-WP-01 (project foundation) and WP-02 (design-system foundation) are done. The homepage and other pages come in later work packages. Registration is closed until the lead-processing backend is built and verified. See `docs/10-development-roadmap.md`.
+WP-01 to WP-06 are done; WP-07A (local registration backend) is done. Registration stays closed on the public website: remote infrastructure (WP-07B), staging acceptance (WP-07C) and the privacy decisions still need approval. See `docs/10-development-roadmap.md`.
