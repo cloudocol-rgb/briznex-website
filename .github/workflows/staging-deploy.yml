@@ -1,15 +1,12 @@
-# Protected staging deployment (docs/21). Manual only: never runs on push or pull request.
+# Public staging preview deployment (docs/21, D178, ADR-024). Manual only: never runs on push
+# or pull request.
 #
-# Deploys ONLY briznex-registration-staging (no public URL) and briznex-web-staging (workers.dev,
-# protected by HTTP Basic authentication in its gateway; D171, ADR-023).
-# Token: Account · Workers Scripts · Edit and Account · D1 · Read.
+# Deploys ONLY briznex-web-staging: the static marketing site on workers.dev, as an assets-only
+# Worker (no Worker script, no bindings, no secrets, no sign-in). The private registration Worker
+# and D1 database are not touched by this workflow. Registration stays closed.
+# Token: Account · Workers Scripts · Edit.
 # It never runs `pnpm release:production`, never deploys briznex-website,
 # and its API token has no zone or DNS permissions, so it cannot change briznex.com routes or DNS.
-#
-# The staging credentials come from the `staging` environment secrets STAGING_AUTH_USERNAME and
-# STAGING_AUTH_PASSWORD. They are uploaded as Worker secrets in the same version as the code, so
-# no version of the website Worker is ever live without them, and the gateway answers 503 if they
-# are missing or weak. They are never written to vars, build output, the repository or logs.
 name: Staging deploy
 
 on:
@@ -20,7 +17,7 @@ on:
         required: true
         type: string
       confirm:
-        description: 'Type exactly: deploy protected staging'
+        description: 'Type exactly: deploy public staging preview'
         required: true
         type: string
 
@@ -57,7 +54,7 @@ jobs:
           [ "$REF" = "refs/heads/$SOURCE_BRANCH" ] || fail "run from $SOURCE_BRANCH only (got $REF)"
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]] || fail "expected_commit must be a full 40-character SHA"
           [ "$EXPECTED" = "$ACTUAL" ] || fail "branch head is $ACTUAL, not the approved $EXPECTED"
-          [ "$CONFIRM" = "deploy protected staging" ] || fail "confirmation text does not match"
+          [ "$CONFIRM" = "deploy public staging preview" ] || fail "confirmation text does not match"
 
       - name: Check out the exact commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,7 +108,7 @@ jobs:
     name: Deploy ${{ inputs.expected_commit }}
     needs: verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     # Environment secrets are released only after a required reviewer approves this job.
     environment:
       name: staging
@@ -159,106 +156,45 @@ jobs:
           [ "$(pnpm --filter @briznex/web exec wrangler --version | tail -1 | grep -o '[0-9.]*$')" = "$WRANGLER" ] \
             || { echo "::error::Wrangler is not the pinned $WRANGLER"; exit 1; }
           {
-            echo "### Protected staging (HTTP Basic authentication)"
+            echo "### Public staging preview"
             echo "- Source commit: \`$COMMIT\` ($SOURCE_BRANCH)"
             echo "- Node $(node --version), pnpm $(pnpm --version), Wrangler $WRANGLER"
-            echo "- Targets: briznex-registration-staging, briznex-web-staging (nothing else)"
+            echo "- Target: briznex-web-staging (static assets only; nothing else)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Check the staging credentials are present
+      - name: Check the Cloudflare credentials are present
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          STAGING_AUTH_USERNAME: ${{ secrets.STAGING_AUTH_USERNAME }}
-          STAGING_AUTH_PASSWORD: ${{ secrets.STAGING_AUTH_PASSWORD }}
         run: |
-          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURNSTILE_SECRET_KEY STAGING_AUTH_USERNAME STAGING_AUTH_PASSWORD; do
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
             [ -n "${!v}" ] || { echo "::error::$v is missing from the staging environment secrets"; exit 1; }
           done
 
-      - name: Verify the database ID belongs to briznex-leads-staging in this account
-        working-directory: apps/registration
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          STAGING_D1_DATABASE_ID: ${{ vars.STAGING_D1_DATABASE_ID }}
-        # Read-only (needs Account · D1 · Read on the deploy token). Lists the databases of the
-        # account the token and CLOUDFLARE_ACCOUNT_ID select, and requires exactly one database
-        # named briznex-leads-staging whose ID equals STAGING_D1_DATABASE_ID.
-        run: |
-          pnpm exec wrangler d1 list --json > "$RUNNER_TEMP/d1.json"
-          node -e '
-            const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-            const want = process.env.STAGING_D1_DATABASE_ID;
-            const named = list.filter((d) => d.name === "briznex-leads-staging");
-            const byId = list.find((d) => d.uuid === want);
-            const fail = (m) => { console.log(`::error::${m}`); process.exit(1); };
-            if (named.length !== 1) fail(`expected exactly one briznex-leads-staging database, found ${named.length}`);
-            if (!byId) fail("STAGING_D1_DATABASE_ID is not a database in this Cloudflare account");
-            if (byId.name !== "briznex-leads-staging") fail(`STAGING_D1_DATABASE_ID belongs to "${byId.name}", not briznex-leads-staging`);
-            console.log(`D1 verified: briznex-leads-staging ${byId.uuid}`);
-          ' "$RUNNER_TEMP/d1.json"
-          echo "- D1: STAGING_D1_DATABASE_ID verified as briznex-leads-staging in the selected account" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Apply staging identifiers in this runner only, and lock the targets
+      - name: Lock the target (briznex-web-staging, static assets only)
         working-directory: apps/web
-        env:
-          STAGING_D1_DATABASE_ID: ${{ vars.STAGING_D1_DATABASE_ID }}
-          STAGING_TURNSTILE_SITE_KEY: ${{ vars.STAGING_TURNSTILE_SITE_KEY }}
-        run: |
-          node scripts/staging/identifiers.ts --mode deploy
-          (cd ../registration && node scripts/check-config.ts --deploy staging)
-          git -C ../.. diff --stat
+        run: node scripts/staging/identifiers.ts --mode web
 
-      - name: Build the staging export
+      - name: Build the public staging preview
         env:
           NEXT_PUBLIC_SITE_ENV: staging
           NEXT_PUBLIC_SITE_URL: ${{ env.STAGING_URL }}
-          NEXT_PUBLIC_REGISTRATION_API_URL: /api/v1/early-access/registrations
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.STAGING_TURNSTILE_SITE_KEY }}
+          STAGING_BUILD: ${{ inputs.expected_commit }}
+        # No registration API URL and no Turnstile key: check-output fails the build if either is
+        # set, if registration is open, or if an internal route or the test form is in the output.
         run: pnpm build
 
-      - name: Write the Worker secrets to temporary files (validated, never printed)
-        working-directory: apps/web
-        env:
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          STAGING_AUTH_USERNAME: ${{ secrets.STAGING_AUTH_USERNAME }}
-          STAGING_AUTH_PASSWORD: ${{ secrets.STAGING_AUTH_PASSWORD }}
-        # Refuses a missing, short (< 32 characters) or non-random password, a password that
-        # contains the username, and Cloudflare's Turnstile test secrets. Files are mode 0600.
-        run: |
-          umask 077
-          node scripts/staging/write-secrets.ts turnstile "$RUNNER_TEMP/registration-secrets.json"
-          node scripts/staging/write-secrets.ts auth "$RUNNER_TEMP/web-secrets.json"
-
-      - name: Deploy briznex-registration-staging (no public URL)
-        working-directory: apps/registration
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy --env staging --secrets-file "$RUNNER_TEMP/registration-secrets.json"
-
-      - name: Deploy briznex-web-staging (gateway, assets and credentials in one version)
+      - name: Deploy briznex-web-staging (static assets only)
         working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          COMMIT: ${{ inputs.expected_commit }}
-        run: |
-          pnpm exec wrangler deploy -c wrangler.staging.json \
-            --secrets-file "$RUNNER_TEMP/web-secrets.json" --var "STAGING_BUILD:$COMMIT"
-
-      - name: Remove the temporary secrets files
-        if: always()
-        run: rm -f "$RUNNER_TEMP/registration-secrets.json" "$RUNNER_TEMP/web-secrets.json"
+        run: pnpm exec wrangler deploy -c wrangler.staging.json
 
       - name: Hosted acceptance checks (after a bounded wait for this build)
         env:
-          STAGING_AUTH_USERNAME: ${{ secrets.STAGING_AUTH_USERNAME }}
-          STAGING_AUTH_PASSWORD: ${{ secrets.STAGING_AUTH_PASSWORD }}
           STAGING_EXPECT_BUILD: ${{ inputs.expected_commit }}
-          # Up to 12 signed-in probes, 10 seconds apart, until the gateway reports this commit.
+          # Up to 12 probes, 10 seconds apart, until X-Staging-Build reports this commit.
           # The wait only decides when the checks start; each check runs once and must pass.
           STAGING_READY_ATTEMPTS: '12'
           STAGING_READY_DELAY_MS: '10000'
