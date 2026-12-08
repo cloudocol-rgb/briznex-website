@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkHtml, checkProductionIsolation } from './check-output.ts';
+import { checkHtml, checkNoCredentials, checkProductionIsolation } from './check-output.ts';
 
 const page = (body: string, robots = 'noindex, nofollow') =>
   `<html><head><meta name="robots" content="${robots}"/></head><body>${body}</body></html>`;
@@ -62,4 +62,10 @@ test('allows the approved "not included" statement on the features page', () => 
   const html =
     '<p>Billing, invoicing and accounting aren&#x27;t part of what we&#x27;re building first. We don&#x27;t make claims about these, or about regulatory compliance, until they&#x27;re confirmed.</p>';
   assert.deepEqual(checkHtml('features.html', page(html), 'staging'), []);
+});
+
+test('staging credential names are refused in every export', () => {
+  assert.deepEqual(checkNoCredentials('x.js', 'const a = 1;'), []);
+  for (const content of ['env.STAGING_AUTH_PASSWORD', 'STAGING_AUTH_USERNAME=', 'STAGING_AUTH_X'])
+    assert.equal(checkNoCredentials('x.js', content).length, 1, content);
 });

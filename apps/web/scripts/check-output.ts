@@ -32,6 +32,22 @@ export const TEST_ONLY_MARKERS = [
   'sim-pass:',
 ];
 
+/**
+ * Staging credential names must never reach any export, in any environment (D172): the
+ * credentials exist only as Worker secrets read by the gateway, never by the frontend.
+ */
+export const CREDENTIAL_MARKERS = [
+  'STAGING_AUTH_USERNAME',
+  'STAGING_AUTH_PASSWORD',
+  'STAGING_AUTH_',
+];
+
+export function checkNoCredentials(file: string, content: string): Finding[] {
+  return CREDENTIAL_MARKERS.some((marker) => content.includes(marker))
+    ? [{ file, problem: 'staging credential name in exported output' }]
+    : [];
+}
+
 export function checkProductionIsolation(file: string, content: string): Finding[] {
   const findings: Finding[] = [];
   if (file.endsWith('.html') && /<form[\s>]/i.test(content))
@@ -100,6 +116,9 @@ function main() {
         : [];
     return checkHtml(rel, readFileSync(file, 'utf8'), siteEnv);
   });
+  for (const file of filesWith(outDir, ['.html', '.js', '.txt', '.json', '.css', '_headers'])) {
+    findings.push(...checkNoCredentials(relative(outDir, file), readFileSync(file, 'utf8')));
+  }
   if (siteEnv === 'production') {
     // A local registration endpoint must never be compiled into a production build (WP-07A).
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)

@@ -1,27 +1,37 @@
-// Hosted acceptance checks for PROTECTED STAGING (WP-07C / WP-08 hosted), docs/20 §5.
-// Run on the operator's own computer (Node 24):
-//   node qa/staging-check.mjs
-//   STAGING_ACCESS_COOKIE=<CF_Authorization value> node qa/staging-check.mjs   # authenticated checks
-// The staging deploy workflow (.github/workflows/staging-deploy.yml) runs only the
-// unauthenticated part: STAGING_CHECK_SCOPE=unauthenticated, with STAGING_EXPECT=access (only an
-// Access login redirect or denial counts) or STAGING_EXPECT=bootstrap (only the fail-closed 503
-// counts). The authenticated part needs a person's own sign-in and never runs in CI.
-// The cookie comes from the operator's own signed-in browser session (DevTools → Application →
-// Cookies → CF_Authorization). It is used only in request headers and is never printed, logged
-// or written to disk. No registration data is stored: every API probe is rejected before storage.
+// Hosted acceptance checks for PROTECTED STAGING (WP-07C / WP-08 hosted), docs/21 §5–6.
+// Staging is protected by HTTP Basic authentication in the gateway Worker (D171, ADR-023).
+//
+// The staging deploy workflow runs this after every deployment, with the credentials from the
+// GitHub `staging` environment secrets. It can also run on any computer with Node 24:
+//   STAGING_AUTH_USERNAME=… STAGING_AUTH_PASSWORD=… node qa/staging-check.mjs
+// Without credentials only the unauthenticated checks run (and the run is marked incomplete).
+// Credentials are used only in request headers: they are never printed, logged or written.
+// STAGING_EXPECT_BUILD=<full commit SHA> first waits (bounded: STAGING_READY_ATTEMPTS × STAGING_READY_DELAY_MS,
+// default 12 × 10 s) until the gateway reports that build. The wait only decides when the checks
+// start; every check below runs once and must pass as written.
+// No registration data is stored: every API probe is rejected before storage.
+import { waitForBuild } from '../apps/web/scripts/staging/readiness.ts';
+
 const SITE = process.env.STAGING_URL ?? 'https://briznex-web-staging.cloudocol-4b6.workers.dev';
 const REGISTRATION_WORKERS_DEV =
   process.env.REGISTRATION_URL ?? 'https://briznex-registration-staging.cloudocol-4b6.workers.dev';
-const COOKIE = process.env.STAGING_ACCESS_COOKIE;
+const USERNAME = process.env.STAGING_AUTH_USERNAME ?? '';
+const PASSWORD = process.env.STAGING_AUTH_PASSWORD ?? '';
+const AUTH =
+  USERNAME && PASSWORD ? `Basic ${Buffer.from(`${USERNAME}:${PASSWORD}`).toString('base64')}` : '';
+const WRONG = `Basic ${Buffer.from(`${USERNAME || 'staging'}:not-the-password-${Date.now()}`).toString('base64')}`;
+const EXPECT_BUILD = process.env.STAGING_EXPECT_BUILD ?? '';
 const API = '/api/v1/early-access/registrations';
+const REALM = 'Basic realm="Briznex staging", charset="UTF-8"';
 const results = [];
 const record = (area, check, pass, detail = '') =>
   results.push({ area, check, result: pass ? 'PASS' : 'FAIL', detail });
-const UA = { 'User-Agent': 'briznex-staging-check/1.0 (+https://briznex.com)' };
+const UA = { 'User-Agent': 'briznex-staging-check/2.0 (+https://briznex.com)' };
 
-async function get(path, { auth = false, method = 'GET', headers = {}, body } = {}) {
+async function get(path, { auth = false, credentials, method = 'GET', headers = {}, body } = {}) {
   const h = { ...UA, ...headers };
-  if (auth) h.Cookie = `CF_Authorization=${COOKIE}`;
+  if (auth) h.Authorization = AUTH;
+  if (credentials) h.Authorization = credentials;
   try {
     const r = await fetch(path.startsWith('http') ? path : SITE + path, {
       method,
@@ -35,58 +45,105 @@ async function get(path, { auth = false, method = 'GET', headers = {}, body } = 
   }
 }
 
-const EXPECT = process.env.STAGING_EXPECT ?? 'either'; // access | bootstrap | either
-const SCOPE = process.env.STAGING_CHECK_SCOPE ?? 'all'; // all | unauthenticated
-if (
-  !['access', 'bootstrap', 'either'].includes(EXPECT) ||
-  !['all', 'unauthenticated'].includes(SCOPE)
-)
-  throw new Error(
-    'STAGING_EXPECT must be access|bootstrap|either; STAGING_CHECK_SCOPE all|unauthenticated',
-  );
-const accessDenied = (r) =>
-  (r.status >= 300 &&
-    r.status < 400 &&
-    /cloudflareaccess\.com/.test(r.headers.get('location') ?? '')) ||
-  r.status === 401 ||
-  r.status === 403;
-const bootstrapClosed = (r) => r.status === 503 && /Staging is not configured/.test(r.text);
-const deniedOrLogin = (r) =>
-  (EXPECT !== 'bootstrap' && accessDenied(r)) || (EXPECT !== 'access' && bootstrapClosed(r));
-const leaks = (r) =>
-  /Clear control of your products|data-registration-form|briznex-registration/i.test(r.text);
+const finish = () => {
+  console.table(results);
+  const failed = results.filter((r) => r.result === 'FAIL').length;
+  console.log(`${results.length - failed} passed, ${failed} failed`);
+  process.exitCode = failed ? 1 : 0;
+};
 
-// 1. Unauthenticated: every path must be denied or redirected to Access login, with no content.
-for (const path of [
+// 0. Bounded wait for the new deployment (only when a build is expected and credentials exist).
+if (EXPECT_BUILD) {
+  if (!AUTH) {
+    record('readiness', 'expected build needs credentials', false, 'set STAGING_AUTH_*');
+    finish();
+    process.exit();
+  }
+  const ready = await waitForBuild({
+    expected: EXPECT_BUILD,
+    attempts: Number(process.env.STAGING_READY_ATTEMPTS ?? 12),
+    delayMs: Number(process.env.STAGING_READY_DELAY_MS ?? 10_000),
+    probe: async () => {
+      const r = await get('/', { auth: true, method: 'HEAD' });
+      return { status: r.status, build: r.headers.get('x-staging-build') };
+    },
+    log: (line) => console.log(line),
+  });
+  record(
+    'readiness',
+    'deployed build is live',
+    ready.ready,
+    `${ready.attempts} attempt(s); ${ready.ready ? 'ready' : ready.last}`,
+  );
+  if (!ready.ready) {
+    finish();
+    process.exit();
+  }
+}
+
+const challenged = (r) =>
+  r.status === 401 &&
+  r.headers.get('www-authenticate') === REALM &&
+  /noindex/.test(r.headers.get('x-robots-tag') ?? '') &&
+  r.headers.get('x-content-type-options') === 'nosniff' &&
+  /no-store/.test(r.headers.get('cache-control') ?? '') &&
+  !r.headers.get('x-staging-build');
+const leaks = (r) =>
+  /Clear control of your products|data-registration-form|briznex-registration|_next\/static/i.test(
+    r.text,
+  );
+
+// 1. Unauthenticated and wrong credentials: every path is challenged, with no content.
+const home = AUTH ? await get('/', { auth: true }) : { text: '' };
+const realAsset = home.text.match(/\/_next\/static\/chunks\/[^"]+\.js/)?.[0];
+const realFont = home.text.match(/\/_next\/static\/media\/[^")]+\.woff2/)?.[0];
+const unauthPaths = [
   '/',
   '/features',
   '/early-access/test-form',
   '/design-system',
   '/_next/static/chunks/x.js',
+  '/favicon.ico',
   '/no-such-page',
   '/robots.txt',
-]) {
+  ...(realAsset ? [realAsset] : []),
+  ...(realFont ? [realFont] : []),
+];
+for (const path of unauthPaths) {
   const r = await get(path);
-  record(
-    'access',
-    `unauthenticated GET ${path}`,
-    deniedOrLogin(r) && !leaks(r),
-    `status ${r.status}`,
-  );
+  record('auth', `no credentials: GET ${path}`, challenged(r) && !leaks(r), `status ${r.status}`);
 }
+if (AUTH && !realAsset) record('auth', 'a real asset URL was found to probe', false);
 {
+  const r = await get('/', { credentials: WRONG });
+  record('auth', 'wrong password: GET /', challenged(r) && !leaks(r), `status ${r.status}`);
+}
+for (const credentials of [undefined, WRONG]) {
   const r = await get(API, {
+    credentials,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: SITE },
     body: '{}',
   });
   record(
-    'access',
-    'unauthenticated POST to the registration API',
-    deniedOrLogin(r) && !leaks(r),
+    'auth',
+    `${credentials ? 'wrong password' : 'no credentials'}: POST to the registration API`,
+    challenged(r) && !leaks(r),
     `status ${r.status}`,
   );
 }
+{
+  const r = await get(SITE.replace(/^https:/, 'http:') + '/features');
+  const location = r.headers.get('location') ?? '';
+  record(
+    'auth',
+    'plain HTTP redirects to HTTPS without content',
+    r.status >= 301 && r.status <= 308 && location.startsWith('https://') && !leaks(r),
+    `status ${r.status}`,
+  );
+}
+
+// 2. The registration Worker has no public URL of its own.
 {
   const r = await get(REGISTRATION_WORKERS_DEV + API, {
     method: 'POST',
@@ -101,8 +158,14 @@ for (const path of [
   );
 }
 
-// 2. Authenticated (only with the operator's own Access cookie).
-if (COOKIE && SCOPE !== 'unauthenticated') {
+// 3. Authenticated (with the staging credentials).
+if (AUTH) {
+  if (EXPECT_BUILD)
+    record(
+      'pages',
+      'X-Staging-Build matches the deployed commit',
+      home.headers.get('x-staging-build') === EXPECT_BUILD,
+    );
   for (const path of [
     '/',
     '/features',
@@ -139,7 +202,6 @@ if (COOKIE && SCOPE !== 'unauthenticated') {
       r.headers.get('content-encoding') ?? 'none (may be applied after the Worker)',
     );
   }
-  const home = await get('/', { auth: true });
   const asset = home.text.match(/\/_next\/static\/chunks\/[^"]+\.js/)?.[0];
   if (asset) {
     const r = await get(asset, { auth: true, headers: { 'Accept-Encoding': 'br, gzip' } });
@@ -234,11 +296,13 @@ if (COOKIE && SCOPE !== 'unauthenticated') {
     statuses.includes(429),
     statuses.join(','),
   );
-} else if (SCOPE !== 'unauthenticated') {
-  record('pages', 'authenticated checks', false, 'skipped: set STAGING_ACCESS_COOKIE to run them');
+} else {
+  record(
+    'pages',
+    'authenticated checks',
+    false,
+    'skipped: set STAGING_AUTH_USERNAME and STAGING_AUTH_PASSWORD',
+  );
 }
 
-console.table(results);
-const failed = results.filter((r) => r.result === 'FAIL').length;
-console.log(`${results.length - failed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+finish();

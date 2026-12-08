@@ -6,10 +6,9 @@
  * (non-secret identifiers), so the deployed configuration is: the verified source commit + these
  * identifiers, both recorded in the run summary. Nothing here is written back to the repository.
  *
- * Usage (from apps/web): node scripts/staging/identifiers.ts --mode database|bootstrap|protected
+ * Usage (from apps/web): node scripts/staging/identifiers.ts --mode database|deploy
  *   database   D1 database ID only (provisioning workflow: migrations)
- *   bootstrap  D1 ID + Turnstile site key; Access stays unconfigured, so the gateway answers 503
- *   protected  D1 ID + Turnstile site key + Access team domain and AUD tag
+ *   deploy     D1 database ID + Turnstile site key, and the target guard for both Workers
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,21 +18,17 @@ export const STAGING_URL = `https://${STAGING_HOST}`;
 export const WEB_STAGING_WORKER = 'briznex-web-staging';
 export const REGISTRATION_STAGING_WORKER = 'briznex-registration-staging';
 export const STAGING_DATABASE = 'briznex-leads-staging';
+export const AUTH_SECRETS = ['STAGING_AUTH_USERNAME', 'STAGING_AUTH_PASSWORD'] as const;
 /** Workers that the staging workflows must never touch. */
 export const FORBIDDEN_WORKERS = ['briznex-website', 'briznex-registration'];
 
-export type Mode = 'database' | 'bootstrap' | 'protected';
+export type Mode = 'database' | 'deploy';
 export type Identifiers = {
   databaseId?: string | undefined;
   turnstileSiteKey?: string | undefined;
-  accessTeamDomain?: string | undefined;
-  accessAud?: string | undefined;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-// Same patterns the gateway enforces at runtime (worker/gateway.ts).
-const TEAM_DOMAIN = /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/;
-const AUD = /^[a-f0-9]{32,128}$/;
 const SITE_KEY = /^0x[0-9A-Za-z_-]{10,64}$/;
 // Cloudflare's documented always-pass/always-fail test site keys are not allowed in staging.
 const TEST_SITE_KEY = /^[123]x0{20,}/;
@@ -49,19 +44,6 @@ export function validateIdentifiers(ids: Identifiers, mode: Mode): string[] {
   need(ids.turnstileSiteKey, 'STAGING_TURNSTILE_SITE_KEY', SITE_KEY, 'a Turnstile site key');
   if (ids.turnstileSiteKey && TEST_SITE_KEY.test(ids.turnstileSiteKey))
     problems.push('STAGING_TURNSTILE_SITE_KEY is a Cloudflare test key, not the staging widget');
-  if (mode === 'protected') {
-    need(
-      ids.accessTeamDomain,
-      'STAGING_ACCESS_TEAM_DOMAIN',
-      TEAM_DOMAIN,
-      'https://<team>.cloudflareaccess.com',
-    );
-    need(ids.accessAud, 'STAGING_ACCESS_AUD', AUD, 'an Access application AUD tag (hex)');
-  } else if (ids.accessTeamDomain || ids.accessAud) {
-    problems.push(
-      'bootstrap mode must not configure Access; clear STAGING_ACCESS_* or use protected mode',
-    );
-  }
   return problems;
 }
 
@@ -96,13 +78,6 @@ export function applyToRegistration(jsonc: string, ids: Identifiers): string {
   return before + filled + after;
 }
 
-export function applyToWeb(json: string, ids: Identifiers, mode: Mode): string {
-  if (mode !== 'protected') return json; // bootstrap: placeholders stay, the gateway fails closed
-  let out = fill(json, 'ACCESS_TEAM_DOMAIN', /REPLACE_WITH_/, ids.accessTeamDomain ?? '');
-  out = fill(out, 'ACCESS_AUD', /^REPLACE_WITH_/, ids.accessAud ?? '');
-  return out;
-}
-
 type WebStaging = {
   name?: string;
   workers_dev?: boolean;
@@ -111,10 +86,13 @@ type WebStaging = {
   route?: unknown;
   services?: { binding: string; service: string }[];
   vars?: Record<string, string>;
+  secrets?: { required?: string[] };
+  ratelimits?: { name: string; namespace_id: string; simple?: { limit: number; period: number } }[];
+  assets?: { run_worker_first?: boolean };
 };
 
 /** Hard guard: the staging workflows may only ever deploy the two staging Workers. */
-export function checkTargets(webJson: string, registrationJsonc: string, mode: Mode): string[] {
+export function checkTargets(webJson: string, registrationJsonc: string): string[] {
   const problems: string[] = [];
   const web = JSON.parse(webJson) as WebStaging;
   if (web.name !== WEB_STAGING_WORKER)
@@ -123,19 +101,31 @@ export function checkTargets(webJson: string, registrationJsonc: string, mode: M
     problems.push('web staging config must not define routes or custom domains');
   if (web.workers_dev !== true || web.preview_urls !== false)
     problems.push('web staging config must use workers.dev only, without preview URLs');
+  if (web.assets?.run_worker_first !== true)
+    problems.push('every request, including assets, must pass the gateway (run_worker_first)');
   if (web.vars?.ENVIRONMENT !== 'staging') problems.push('web staging ENVIRONMENT must be staging');
   const service = web.services?.find((s) => s.binding === 'REGISTRATION')?.service;
   if (service !== REGISTRATION_STAGING_WORKER)
     problems.push(
       `REGISTRATION binding points to "${service}", not ${REGISTRATION_STAGING_WORKER}`,
     );
-  const accessSet =
-    !/REPLACE_WITH_/.test(web.vars?.ACCESS_TEAM_DOMAIN ?? 'REPLACE_WITH_') &&
-    !/REPLACE_WITH_/.test(web.vars?.ACCESS_AUD ?? 'REPLACE_WITH_');
-  if (mode === 'bootstrap' && accessSet)
-    problems.push('bootstrap mode found Access configured; use protected mode');
-  if (mode === 'protected' && !accessSet)
-    problems.push('protected mode requires the Access team domain and AUD tag');
+  for (const key of Object.keys(web.vars ?? {}))
+    if (/AUTH|PASS|SECRET|TOKEN|ACCESS_/i.test(key))
+      problems.push(`${key} must not be a plain var: credentials are Worker secrets only`);
+  const required = web.secrets?.required ?? [];
+  for (const name of AUTH_SECRETS)
+    if (!required.includes(name)) problems.push(`secrets.required must list ${name}`);
+  const auth = web.ratelimits?.find((r) => r.name === 'AUTH_RATE_LIMITER');
+  if (!auth) problems.push('the AUTH_RATE_LIMITER binding is required');
+  else {
+    const registrationNamespaces = [
+      ...registrationJsonc.matchAll(/"namespace_id":\s*"(\d+)"/g),
+    ].map((m) => m[1]);
+    if (registrationNamespaces.includes(auth.namespace_id))
+      problems.push('AUTH_RATE_LIMITER must not share a namespace with the registration Worker');
+    if (!auth.simple || auth.simple.limit > 300 || auth.simple.period !== 60)
+      problems.push('AUTH_RATE_LIMITER must allow at most 300 requests per 60 seconds');
+  }
 
   // The registration Worker name is "<name>-<env>"; deploys always pass --env staging.
   const name = /^\s*"name"\s*:\s*"([^"]+)"/m.exec(registrationJsonc)?.[1];
@@ -151,41 +141,19 @@ export function checkTargets(webJson: string, registrationJsonc: string, mode: M
   return problems;
 }
 
-/** True when an unauthenticated response is Cloudflare Access sending us to this team's login. */
-export function isAccessLogin(
-  status: number,
-  location: string | null,
-  ids: Pick<Identifiers, 'accessTeamDomain' | 'accessAud'>,
-): boolean {
-  if (status < 300 || status >= 400 || !location || !ids.accessTeamDomain) return false;
-  let url: URL;
-  try {
-    url = new URL(location);
-  } catch {
-    return false;
-  }
-  const team = new URL(ids.accessTeamDomain);
-  if (url.protocol !== 'https:' || url.host !== team.host) return false;
-  if (!url.pathname.startsWith('/cdn-cgi/access/login')) return false;
-  const kid = url.searchParams.get('kid');
-  return kid === null || kid === ids.accessAud; // when present, kid names the Access application
-}
-
-export function identifiersFromEnv(env: NodeJS.ProcessEnv): Identifiers {
+export function identifiersFromEnv(env: Readonly<Record<string, string | undefined>>): Identifiers {
   const v = (k: string) => env[k]?.trim() || undefined;
   return {
     databaseId: v('STAGING_D1_DATABASE_ID'),
     turnstileSiteKey: v('STAGING_TURNSTILE_SITE_KEY'),
-    accessTeamDomain: v('STAGING_ACCESS_TEAM_DOMAIN'),
-    accessAud: v('STAGING_ACCESS_AUD'),
   };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--mode');
   const mode = process.argv[i + 1] as Mode;
-  if (i < 0 || !['database', 'bootstrap', 'protected'].includes(mode)) {
-    console.error('identifiers: --mode database|bootstrap|protected is required');
+  if (i < 0 || !['database', 'deploy'].includes(mode)) {
+    console.error('identifiers: --mode database|deploy is required');
     process.exit(1);
   }
   const webPath = new URL('../../wrangler.staging.json', import.meta.url);
@@ -198,14 +166,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   try {
     const reg = applyToRegistration(readFileSync(regPath, 'utf8'), ids);
-    const web = applyToWeb(readFileSync(webPath, 'utf8'), ids, mode);
-    const targets = mode === 'database' ? [] : checkTargets(web, reg, mode);
+    const targets = mode === 'database' ? [] : checkTargets(readFileSync(webPath, 'utf8'), reg);
     if (targets.length) {
       for (const p of targets) console.error(`identifiers: ${p}`);
       process.exit(1);
     }
     writeFileSync(regPath, reg);
-    writeFileSync(webPath, web);
   } catch (error) {
     console.error(`identifiers: ${(error as Error).message}`);
     process.exit(1);

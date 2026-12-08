@@ -8,6 +8,8 @@ last_reviewed: 2026-12-08
 
 # Protected staging deployment and WP-07C acceptance
 
+> **Since D171 (2026-12-08):** staging uses HTTP Basic authentication in the gateway, not Cloudflare Access. Every Access step below (§4.4, the bootstrap path, `STAGING_ACCESS_COOKIE` in §5.1) is superseded by [doc 21](21-github-actions-staging.md) §2–5 and ADR-023.
+>
 > **Primary route since D166:** run §4 through the manual GitHub Actions workflows in [doc 21](21-github-actions-staging.md). The commands below remain the manual fallback and the reference for what the workflows do; §5 (hosted acceptance) and §6 (recovery) apply to both.
 
 ## 1. Status
