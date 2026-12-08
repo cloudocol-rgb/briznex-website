@@ -20,7 +20,39 @@ export const faq: readonly FaqItem[] = [
     answer:
       "Business management software for trading businesses, developed by Cloudocol Technologies. We're starting with product catalogue, inventory and stock-level visibility.",
     claims: ['CL-01', 'CL-04', 'CL-05', 'CL-06', 'CL-09'],
-    pages: ['early-access'],
+    pages: ['home', 'early-access'],
+  },
+  {
+    id: 'designed-for',
+    question: 'Who is Briznex designed for?',
+    answer:
+      "Traders, wholesalers and distributors, beginning with trading businesses in Nepal. We're also learning how Briznex could serve retailers, importers and exporters.",
+    claims: ['CL-02', 'CL-10'],
+    pages: ['home'],
+  },
+  {
+    id: 'available',
+    question: 'Is Briznex available yet?',
+    answer:
+      "Not yet. Briznex is in development, and we haven't announced a launch date or pricing.",
+    claims: ['CL-03'],
+    pages: ['home'],
+  },
+  {
+    id: 'capabilities',
+    question: 'What capabilities are currently being developed?',
+    answer:
+      'Two come first. A product catalogue, to keep names, SKUs, categories, units and descriptions in one consistent record. And stock visibility, to show quantities on hand and the products running low or out of stock.',
+    claims: ['CL-03', 'CL-04', 'CL-06'],
+    pages: ['home'],
+  },
+  {
+    id: 'registration-opens',
+    question: 'When will early-access registration open?',
+    answer:
+      "Registration opens later, and we haven't set a date. Until it opens, this site doesn't collect any personal details.",
+    claims: ['CL-03', 'CL-08'],
+    pages: ['home'],
   },
   {
     id: 'now',
@@ -28,7 +60,7 @@ export const faq: readonly FaqItem[] = [
     answer:
       'Not yet. Briznex is in development. Register for early access to receive availability updates.',
     claims: ['CL-03', 'CL-08'],
-    pages: ['home', 'early-access'],
+    pages: ['early-access'],
   },
   {
     id: 'who',
@@ -52,7 +84,7 @@ export const faq: readonly FaqItem[] = [
     answer:
       "Not in what we're building first. We'll share information about other areas only once it's confirmed.",
     claims: ['CL-03'],
-    pages: ['home', 'early-access'],
+    pages: ['early-access'],
   },
   {
     id: 'ird',
@@ -74,7 +106,7 @@ export const faq: readonly FaqItem[] = [
     question: 'Will Briznex be free?',
     answer: "No. Briznex will be offered as a paid subscription. Pricing hasn't been announced.",
     claims: ['CL-07'],
-    pages: ['home', 'early-access'],
+    pages: ['early-access'],
   },
   {
     id: 'beta',
@@ -90,7 +122,7 @@ export const faq: readonly FaqItem[] = [
     answer:
       "We haven't announced a launch date. Registered businesses will receive availability updates.",
     claims: ['CL-03'],
-    pages: ['home', 'early-access'],
+    pages: ['early-access'],
   },
   {
     id: 'nepal',
@@ -98,7 +130,7 @@ export const faq: readonly FaqItem[] = [
     answer:
       "No. We're starting with businesses in Nepal and building Briznex for trading businesses internationally.",
     claims: ['CL-10'],
-    pages: ['home', 'early-access'],
+    pages: ['early-access'],
   },
   {
     id: 'data',

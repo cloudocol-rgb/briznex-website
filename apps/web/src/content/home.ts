@@ -1,9 +1,9 @@
 import type { ClaimId } from './claims.ts';
-import { closedPanel, offer } from './early-access.ts';
 
 /**
- * Approved homepage copy (docs/04-content-strategy.md 4.13; D91, D96, D97).
- * Every block lists the claims it relies on; tests check they are publishable.
+ * Homepage copy, V3 redesign (approved 2026-12-08). Journey: product understanding → business
+ * relevance → capability exploration → trust → early access. Every block lists the claims it
+ * relies on; tests check they are publishable. Capabilities use intent wording (CL-04, CL-06).
  */
 export interface Block {
   claims: readonly ClaimId[];
@@ -12,7 +12,8 @@ export interface Block {
 export const hero = {
   claims: ['CL-01', 'CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06'],
   title: 'Clear control of your products and stock.',
-  lede: 'Briznex is business management software being built to help traders, wholesalers and distributors manage products, organise inventory and understand stock levels in one place.',
+  lede: 'Briznex is being built to help traders, wholesalers and distributors organise product information, manage inventory and understand stock levels from one connected workspace.',
+  status: 'Currently in development',
   illustrationLabel:
     'Illustrative concept: product cards (A), a shelf of stocked boxes (B) and stock-level bars (C), linked together. Not the final product.',
   legend: [
@@ -23,97 +24,185 @@ export const hero = {
   caption: 'Illustrative concept. Not the final product.',
 } as const satisfies Block & Record<string, unknown>;
 
-export const challenges = {
-  claims: [],
-  title: 'When records disagree, every decision takes longer.',
-  items: [
-    {
-      title: 'Product details in too many places',
-      body: 'If names, codes and prices differ between files and people, mistakes follow.',
-    },
-    {
-      title: "Stock you can't see at a glance",
-      body: "If checking what's available means a phone call or a walk to the warehouse, decisions wait.",
-    },
-    {
-      title: 'Time spent reconciling',
-      body: "If your team spends hours matching records, that's time not spent serving customers.",
-    },
-  ],
-} as const satisfies Block & Record<string, unknown>;
-
-export const productDirection = {
-  claims: ['CL-03', 'CL-04', 'CL-05', 'CL-06'],
-  title: 'Starting with the foundation.',
-  intro:
-    "Every trading business depends on knowing what it sells and what it holds. That's where Briznex begins. Briznex is in development: these describe what we're building, not features available today.",
-  items: [
-    {
-      key: 'A',
-      title: 'Product catalogue',
-      body: 'An organised, consistent record of the products you sell, so everyone works from the same information.',
-    },
-    {
-      key: 'B',
-      title: 'Inventory management',
-      body: 'A structured way to manage the stock your business holds.',
-    },
-    {
-      key: 'C',
-      title: 'Stock-level visibility',
-      body: "Your stock levels in one place, so you can see what's available before you buy or sell.",
-    },
-  ],
-  concept: {
-    tag: 'Illustrative concept · sample content',
-    label:
-      "Illustrative concept with sample content: A, a product record for 'Basmati rice 25 kg' in the Grains category; C, stock levels for four sample products drawn as illustrative bars that represent no real data; B, an inventory table of three sample products. Not the final product.",
-    record: {
-      name: 'Basmati rice 25 kg',
-      category: 'Grains',
-      description: 'Long-grain rice, 25 kg bag',
-    },
-    // Bar widths are decoration only: they are not quantities and carry no data (D93).
-    levels: [
-      { product: 'Basmati rice 25 kg', category: 'Grains', bar: 74, highlight: true },
-      { product: 'Sunflower oil 1 L', category: 'Oils', bar: 22, highlight: false },
-      { product: 'Black tea 500 g', category: 'Beverages', bar: 56, highlight: false },
-      { product: 'Washing powder 1 kg', category: 'Household', bar: 40, highlight: false },
-    ],
-    levelsNote: 'Bars are illustrative only, not stock data.',
-    caption: 'Illustrative concept. Not the final product.',
-  },
-} as const satisfies Block & Record<string, unknown>;
-
-export const segments = {
+export const audience = {
   claims: ['CL-02'],
-  title: 'Built around the work of trading businesses.',
-  intro:
-    'No two trading businesses work exactly alike. Early-access conversations help us understand how yours works.',
+  title: 'Built around the everyday work of trading businesses.',
+  items: [
+    { id: 'wholesalers', title: 'Wholesalers', body: 'Large ranges, sold in volume' },
+    { id: 'distributors', title: 'Distributors', body: 'Stock moved to many customers' },
+    { id: 'traders', title: 'General traders', body: 'Varied ranges, small teams' },
+  ],
+} as const satisfies Block & Record<string, unknown>;
+
+/** The statement is split so the meaningful phrases can carry the indigo emphasis. */
+export const statement = {
+  claims: ['CL-03'],
+  parts: [
+    { text: 'Knowing what you sell and what you have in stock', emphasis: true },
+    {
+      text: ' should not require searching through multiple records. We’re building Briznex to ',
+      emphasis: false,
+    },
+    { text: 'bring these essentials together.', emphasis: true },
+  ],
+} as const satisfies Block & Record<string, unknown>;
+
+export const capabilities = {
+  claims: ['CL-03', 'CL-04', 'CL-06'],
+  title: 'The essentials of managing',
+  accent: 'your products and inventory.',
+  intro: 'Two capabilities come first. Both are in development; previews use sample data.',
+  status: 'In development',
   items: [
     {
-      id: 'traders',
-      title: 'Traders',
-      body: 'If product and stock knowledge sits with one or two people, everyone else has to ask.',
+      id: 'catalogue',
+      title: 'Product catalogue',
+      body: 'Keep product names, SKUs, categories, units and descriptions organised within one consistent product record.',
+      figure:
+        'Illustrative close-up with sample data: the product record for Basmati rice 25 kg, with SKU GRN-RIC-025, category Grains, unit Bag, pack size 25 kg and description Long-grain rice.',
     },
+    {
+      id: 'stock',
+      title: 'Stock visibility',
+      body: 'Understand quantities on hand and identify products that are running low or out of stock.',
+      figure:
+        'Illustrative close-up with sample data: three products need attention. Sunflower oil 1 L, 36 bottles, low stock; Washing powder 1 kg, 0 packs, out of stock; Turmeric powder 200 g, 22 packs, low stock.',
+    },
+  ],
+} as const satisfies Block & Record<string, unknown>;
+
+export const showcase = {
+  claims: ['CL-03', 'CL-04', 'CL-06'],
+  title: 'See what you sell.',
+  accent: 'Know what you hold.',
+  lede: 'An illustrative preview of the workspace we’re building, shown with sample data for a trading business.',
+  tabs: [
+    {
+      id: 'catalogue',
+      label: 'Product catalogue',
+      note: 'Every product keeps one name, code, category and unit, so the whole team works from the same record.',
+    },
+    {
+      id: 'stock',
+      label: 'Stock visibility',
+      note: 'Quantities sit beside each product, so low and out-of-stock items stand out before you buy or sell.',
+    },
+  ],
+} as const satisfies Block & Record<string, unknown>;
+
+export const trade = {
+  claims: ['CL-02', 'CL-12'],
+  title: 'Built for the business of trade.',
+  note: 'Illustrations of trading environments, not Briznex customers.',
+  items: [
     {
       id: 'wholesalers',
+      scene: 'wholesale',
       title: 'Wholesalers',
-      body: 'If you sell in volume across many products, small record errors grow quickly.',
+      body: 'Keep information about large product ranges organised and consistent.',
+      label: 'Line drawing of warehouse racking with cartons on three levels.',
     },
     {
       id: 'distributors',
+      scene: 'distribution',
       title: 'Distributors',
-      body: "If you move stock for brands, you need to know what's on hand before you commit.",
+      body: 'Understand stock availability before committing to customer requirements.',
+      label: 'Line drawing of a loading bay with a stacked pallet and a delivery van.',
     },
     {
-      id: 'growing',
-      title: 'Growing trading businesses',
-      body: 'If spreadsheets worked when you were smaller but now slow you down, you need a firmer foundation.',
+      id: 'traders',
+      scene: 'trading',
+      title: 'General traders',
+      body: 'Reduce dependence on scattered spreadsheets and individual product knowledge.',
+      label: 'Line drawing of a shopfront with stocked shelves and a counter.',
     },
   ],
 } as const satisfies Block & Record<string, unknown>;
 
+/** Workflow and connected information, consolidated into one section (approved refinement). */
+export const foundation = {
+  claims: ['CL-03', 'CL-04', 'CL-06'],
+  title: 'A simpler foundation for everyday operations.',
+  lede: 'Your products and stock, connected by design. How we intend Briznex to work.',
+  label:
+    'Diagram with sample data. Step 1, organise your products: product information becomes one catalogue record, Basmati rice 25 kg, code GRN-RIC-025, unit Bag. Step 2, understand your inventory: the record carries its stock level, 184 bags on hand, in stock. Step 3, make informed decisions: check the same record before buying or selling.',
+  steps: [
+    {
+      key: '01',
+      title: 'Organise your products',
+      body: 'Maintain consistent names, product codes, categories and units.',
+      node: 'Product catalogue',
+      rows: [
+        ['Name', 'Basmati rice 25 kg'],
+        ['Code', 'GRN-RIC-025'],
+        ['Unit', 'Bag'],
+      ],
+    },
+    {
+      key: '02',
+      title: 'Understand your inventory',
+      body: 'Keep track of product quantities and availability.',
+      node: 'Stock levels',
+      rows: [
+        ['On hand', '184 bags'],
+        ['Status', 'In stock'],
+      ],
+    },
+    {
+      key: '03',
+      title: 'Make informed decisions',
+      body: 'Refer to organised product and stock information before buying or selling.',
+      node: 'Before you commit',
+      rows: [
+        ['Check', 'One record'],
+        ['Then', 'Buy or sell'],
+      ],
+    },
+  ],
+} as const satisfies Block & Record<string, unknown>;
+
+export const about = {
+  claims: ['CL-03', 'CL-09', 'CL-10'],
+  title: 'Built around real business needs.',
+  body: [
+    'Briznex is being developed by Cloudocol Technologies, beginning with the needs of trading businesses in Nepal.',
+    'Our focus is on practical software that makes everyday product and inventory information easier to organise and understand.',
+  ],
+  facts: [
+    { term: 'Developed by', value: 'Cloudocol Technologies' },
+    { term: 'Starting with', value: 'Trading businesses in Nepal' },
+    { term: 'Status', value: 'In development' },
+  ],
+} as const satisfies Block & Record<string, unknown>;
+
+export const faqSection = {
+  claims: [],
+  title: 'Questions,',
+  accent: 'answered plainly.',
+  intro: 'Briznex is in development. Here’s what we can say today.',
+} as const satisfies Block & Record<string, unknown>;
+
+export const closing = {
+  claims: ['CL-03', 'CL-02'],
+  title: 'Better organised business starts',
+  accent: 'with clearer information.',
+  lede: 'Discover what we’re building for traders, wholesalers and distributors.',
+} as const satisfies Block & Record<string, unknown>;
+
+export const homeBlocks: readonly Block[] = [
+  hero,
+  audience,
+  statement,
+  capabilities,
+  showcase,
+  trade,
+  foundation,
+  about,
+  faqSection,
+  closing,
+];
+
+/** Principles, shown on /about (4.5 brand personality). */
 export const approach = {
   claims: ['CL-12'],
   title: 'What guides our work.',
@@ -126,35 +215,3 @@ export const approach = {
     { title: 'Simple to adopt', body: 'Designed for the people who run the business every day.' },
   ],
 } as const satisfies Block & Record<string, unknown>;
-
-export const about = {
-  claims: ['CL-09', 'CL-10', 'CL-03'],
-  title: 'From Cloudocol Technologies.',
-  attribution: 'Briznex is developed by Cloudocol Technologies.',
-  body: "We're beginning with businesses in Nepal and building Briznex to a standard that works for trading businesses anywhere. We haven't announced a launch date or pricing.",
-} as const satisfies Block & Record<string, unknown>;
-
-export const faqSection = {
-  claims: [],
-  title: 'Questions before you register.',
-} as const satisfies Block & Record<string, unknown>;
-
-export const earlyAccess = {
-  claims: ['CL-07', 'CL-08', 'CL-03'],
-  title: 'Help shape Briznex.',
-  intro:
-    "Early access is how we'll invite businesses to follow Briznex as we build it. When registration opens, this is what it will mean:",
-  offer,
-  closed: closedPanel,
-} as const satisfies Block & Record<string, unknown>;
-
-export const homeBlocks: readonly Block[] = [
-  hero,
-  challenges,
-  productDirection,
-  segments,
-  approach,
-  about,
-  faqSection,
-  earlyAccess,
-];

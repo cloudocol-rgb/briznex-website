@@ -1,243 +1,382 @@
+import { Fragment } from 'react';
+import { Band, Frame, Heading, Status } from '@/components/marketing/Band';
+import {
+  AttentionList,
+  PreviewFigure,
+  RecordFields,
+  Workspace,
+  workspaceLabel,
+} from '@/components/marketing/ProductPreview';
+import { Tabs } from '@/components/marketing/Tabs';
+import { TradeScene, type SceneKind } from '@/components/marketing/TradeScene';
 import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
 import { Disclosure } from '@/components/ui/Disclosure';
-import { Section } from '@/components/ui/Section';
-import { OfferList } from '@/components/early-access/OfferList';
-import { RegistrationStatus } from '@/components/early-access/RegistrationStatus';
 import { TextLink } from '@/components/ui/TextLink';
 import { registration } from '@/config/registration';
 import { site } from '@/config/site';
 import { faqFor } from '@/content/faq';
 import {
   about,
-  approach,
-  challenges,
-  earlyAccess,
+  audience,
+  capabilities,
+  closing,
   faqSection,
+  foundation,
   hero,
-  productDirection,
-  segments,
+  showcase,
+  statement,
+  trade,
 } from '@/content/home';
-import { ConceptBoard } from './ConceptBoard';
+import { cx } from '@/lib/cx';
 import { HeroIllustration } from './HeroIllustration';
-import { KeyChip } from './KeyChip';
-import { SegmentGlyph } from './SegmentGlyph';
 
-const marker =
-  'relative border-t pt-[18px] before:absolute before:-top-0.5 before:left-0 before:h-[3px] before:w-7 before:rounded-sm';
-const h3 = 'text-subheading lg:text-[1.25rem]';
-
+/* 01 · Product understanding */
 export function Hero() {
   return (
-    <Section labelledBy="hero-title" spacing="hero">
-      <Container className="grid gap-9 lg:grid-cols-12 lg:items-center lg:gap-x-6">
-        <div className="lg:col-span-6">
-          <h1 id="hero-title" className="max-w-[15ch] text-display text-balance">
+    <Band labelledBy="hero-title" tone="canvas" first>
+      <Frame className="grid items-center gap-10 !pt-12 md:!pt-16 lg:grid-cols-12 lg:gap-x-10 lg:!pt-20 lg:!pb-20">
+        <div className="lg:col-span-5">
+          <h1
+            id="hero-title"
+            className="max-w-[14ch] text-[clamp(2.5rem,1.7rem+3.4vw,4rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-balance"
+          >
             {hero.title}
           </h1>
-          <p className="mt-5 max-w-[50ch] text-lede text-neutral-700 md:text-[1.125rem]">
+          <p className="mt-6 max-w-[34rem] text-lede text-fg-secondary md:text-[1.1875rem]">
             {hero.lede}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button href={registration.href} size="lg" className="max-[29.99rem]:w-full">
-              {registration.ctaLabel}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href={site.secondaryCta.href} size="lg" className="max-[29.99rem]:w-full">
+              {site.secondaryCta.label}
             </Button>
             <Button
-              href={site.secondaryCta.href}
+              href={registration.href}
               variant="secondary"
               size="lg"
               className="max-[29.99rem]:w-full"
             >
-              {site.secondaryCta.label}
+              {registration.ctaLabel}
             </Button>
           </div>
-          <p className="mt-4 flex items-center gap-2 text-small text-fg-secondary">
-            <span aria-hidden="true" className="size-2 flex-none rounded-full bg-indigo-600" />
-            {registration.status}
-          </p>
+          <Status className="mt-6">{hero.status}</Status>
         </div>
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-7">
           <HeroIllustration />
         </div>
-      </Container>
-    </Section>
+      </Frame>
+    </Band>
   );
 }
 
-export function BusinessChallenges() {
+/* 02 · Business relevance */
+export function Audience() {
   return (
-    <Section labelledBy="challenges-title" divider>
-      <Container>
-        <h2 id="challenges-title" className="max-w-[21ch] text-heading text-balance">
-          {challenges.title}
-        </h2>
-        <ul className="mt-6 grid gap-[22px] md:mt-8 md:grid-cols-3 md:gap-8">
-          {challenges.items.map((item) => (
-            <li key={item.title} className={`${marker} border-line before:bg-indigo-600`}>
-              <h3 className={h3}>{item.title}</h3>
-              <p className="mt-2 text-fg-secondary">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </Section>
-  );
-}
-
-export function ProductDirection() {
-  return (
-    <Section id="product" labelledBy="product-title" tone="canvas">
-      <Container className="grid gap-7 lg:grid-cols-12 lg:gap-x-6">
-        <div className="lg:col-span-5">
-          <h2 id="product-title" className="text-heading text-balance">
-            {productDirection.title}
+    <Band labelledBy="audience-title">
+      <Frame pad="none" className="grid lg:grid-cols-[3fr_9fr]">
+        <div className="py-8 lg:py-9 lg:pr-8">
+          <h2
+            id="audience-title"
+            className="max-w-[22ch] text-base leading-[1.45] font-semibold text-balance"
+          >
+            {audience.title}
           </h2>
-          <p className="mt-3.5 text-fg-secondary">{productDirection.intro}</p>
-          <ul className="mt-5">
-            {productDirection.items.map((item) => (
-              <li
-                key={item.key}
-                className="grid grid-cols-[24px_minmax(0,1fr)] gap-3.5 border-t border-line py-4 last:border-b"
-              >
-                <KeyChip className="mt-0.5 size-6 text-caption">{item.key}</KeyChip>
-                <div>
-                  <h3 className={h3}>{item.title}</h3>
-                  <p className="mt-2 text-fg-secondary">{item.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3">
-            <TextLink href="/features">See what we&apos;re building first</TextLink>
-          </p>
+          <TextLink href="/solutions" className="mt-1 text-label">
+            See solutions
+          </TextLink>
         </div>
-        <div className="lg:sticky lg:top-24 lg:col-span-7 lg:self-start">
-          <ConceptBoard />
-        </div>
-      </Container>
-    </Section>
-  );
-}
-
-export function Segments() {
-  return (
-    <Section id="solutions" labelledBy="segments-title">
-      <Container>
-        <div className="grid gap-2.5 lg:grid-cols-2 lg:items-end lg:gap-x-6">
-          <h2 id="segments-title" className="text-heading text-balance">
-            {segments.title}
-          </h2>
-          <div>
-            <p className="text-fg-secondary">{segments.intro}</p>
-            <p className="mt-1">
-              <TextLink href="/solutions">See who Briznex is for</TextLink>
-            </p>
-          </div>
-        </div>
-        <ul className="mt-7 grid border-line max-lg:border-b sm:grid-cols-2 sm:gap-x-7 lg:mt-9 lg:grid-cols-4 lg:gap-x-0 lg:border-t">
-          {segments.items.map((item) => (
+        <ul className="grid border-t border-line sm:grid-cols-3 lg:-mr-(--gutter-lg) lg:border-t-0">
+          {audience.items.map((item, index) => (
             <li
               key={item.id}
-              className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5 border-t border-line py-[18px] lg:block lg:border-t-0 lg:border-l lg:px-6 lg:pt-6 lg:pb-1 lg:first:border-l-0 lg:first:pl-0"
+              className={cx(
+                'grid content-center gap-1 border-line py-6 sm:py-9 sm:pr-6',
+                index > 0 && 'border-t sm:border-t-0 sm:border-l sm:pl-6',
+                'lg:border-l lg:pl-7',
+              )}
             >
-              <SegmentGlyph id={item.id} />
-              <div>
-                <h3 className={h3}>{item.title}</h3>
-                <p className="mt-2 text-fg-secondary">{item.body}</p>
-              </div>
+              <h3 className="text-[1.25rem] font-semibold tracking-[-0.018em]">{item.title}</h3>
+              <p className="text-small text-fg-muted">{item.body}</p>
             </li>
           ))}
         </ul>
-      </Container>
-    </Section>
+      </Frame>
+    </Band>
   );
 }
 
-export function Approach() {
+export function Statement() {
   return (
-    <Section labelledBy="approach-title" tone="dark">
-      <Container>
-        <h2 id="approach-title" className="text-heading text-balance">
-          {approach.title}
-        </h2>
-        <ul className="mt-6 grid gap-[22px] md:mt-8 md:grid-cols-3 md:gap-8">
-          {approach.items.map((item) => (
-            <li key={item.title} className={`${marker} border-line-inverse before:bg-indigo-300`}>
-              <h3 className={h3}>{item.title}</h3>
-              <p className="mt-2 text-fg-inverse-muted">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </Section>
+    <Band label="Why Briznex">
+      <Frame className="!py-20 md:!py-28 lg:!py-32">
+        <p className="mx-auto max-w-[31ch] text-center text-[clamp(1.625rem,1.2rem+1.8vw,2.5rem)] leading-[1.22] font-medium tracking-[-0.025em] text-balance">
+          {statement.parts.map((part) =>
+            part.emphasis ? (
+              <span key={part.text} className="text-fg-brand">
+                {part.text}
+              </span>
+            ) : (
+              part.text
+            ),
+          )}
+        </p>
+      </Frame>
+    </Band>
   );
 }
 
-export function AboutBriznex() {
+/* 03 · Capability exploration */
+export function Capabilities() {
+  const figures = { catalogue: <RecordFields />, stock: <AttentionList /> };
   return (
-    <Section id="about" labelledBy="about-title" spacing="tight">
-      <Container className="grid gap-4 lg:grid-cols-12 lg:gap-x-6">
-        <h2 id="about-title" className="text-heading text-balance lg:col-span-4">
-          {about.title}
-        </h2>
-        <div className="lg:col-span-8">
-          <p className="text-lede text-neutral-700 md:text-[1.125rem]">
-            {about.attribution}
-            {/* The approved company description is added only once it exists (B-01). */}
-            {site.companyDescription && ` ${site.companyDescription}`}
-          </p>
-          <p className="mt-3 text-fg-secondary">{about.body}</p>
-          <p className="mt-1">
-            <TextLink href="/about">About us</TextLink>
+    <Band labelledBy="capabilities-title">
+      <Frame>
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-x-10">
+          <Heading id="capabilities-title" accent={capabilities.accent} className="lg:col-span-7">
+            {capabilities.title}
+          </Heading>
+          <p className="max-w-[26rem] text-fg-secondary lg:col-span-5 lg:justify-self-end">
+            {capabilities.intro}
           </p>
         </div>
-      </Container>
-    </Section>
+        <div className="mt-10 grid border-t border-line lg:mt-14 lg:grid-cols-2">
+          {capabilities.items.map((item, index) => (
+            <article
+              key={item.id}
+              aria-labelledby={`cap-${item.id}`}
+              className={cx(
+                'pt-8 lg:pt-10',
+                index === 0
+                  ? 'pb-10 lg:border-r lg:border-line lg:pr-10 lg:pb-0'
+                  : 'border-t border-line lg:border-t-0 lg:pl-10',
+              )}
+            >
+              <Status>{capabilities.status}</Status>
+              <h3
+                id={`cap-${item.id}`}
+                className="mt-3 text-[1.5rem] font-semibold tracking-[-0.02em]"
+              >
+                {item.title}
+              </h3>
+              <p className="mt-2 max-w-[30rem] text-fg-secondary">{item.body}</p>
+              <PreviewFigure label={item.figure} className="mt-7">
+                {figures[item.id]}
+              </PreviewFigure>
+            </article>
+          ))}
+        </div>
+      </Frame>
+    </Band>
   );
 }
 
+export function Showcase() {
+  return (
+    <Band labelledBy="showcase-title" tone="night">
+      <Frame night>
+        <div className="text-center">
+          <Heading id="showcase-title" accent={showcase.accent} className="text-white">
+            {showcase.title}
+          </Heading>
+          <p className="mx-auto mt-5 max-w-[36rem] text-lede text-fg-inverse-muted">
+            {showcase.lede}
+          </p>
+        </div>
+        <Tabs
+          label="Product preview"
+          items={showcase.tabs.map((tab) => ({
+            id: tab.id,
+            label: tab.label,
+            panel: (
+              <>
+                <PreviewFigure label={workspaceLabel[tab.id]}>
+                  <div className="mk-stage px-3 py-5 sm:px-8 sm:py-10 lg:px-16 lg:py-16">
+                    <Workspace view={tab.id} />
+                  </div>
+                </PreviewFigure>
+                <p className="mx-auto mt-6 max-w-[40rem] text-center text-fg-inverse-muted">
+                  {tab.note}
+                </p>
+              </>
+            ),
+          }))}
+        />
+      </Frame>
+    </Band>
+  );
+}
+
+/* 04 · Business relevance, in context */
+export function Trade() {
+  return (
+    <Band labelledBy="trade-title">
+      <Frame>
+        <div className="grid gap-3 lg:grid-cols-12 lg:items-end">
+          <Heading id="trade-title" className="lg:col-span-7">
+            {trade.title}
+          </Heading>
+          <p className="text-caption text-fg-muted lg:col-span-5 lg:justify-self-end">
+            {trade.note}
+          </p>
+        </div>
+        <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-6 lg:mt-14">
+          {trade.items.map((item) => (
+            <article key={item.id} aria-labelledby={`trade-${item.id}`}>
+              <TradeScene kind={item.scene as SceneKind} label={item.label} />
+              <h3 id={`trade-${item.id}`} className="mt-5 text-[1.125rem] font-semibold">
+                {item.title}
+              </h3>
+              <p className="mt-1.5 text-[0.9375rem] text-fg-secondary">{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </Frame>
+    </Band>
+  );
+}
+
+export function Foundation() {
+  const cols = ['lg:col-start-1', 'lg:col-start-3', 'lg:col-start-5'];
+  return (
+    <Band labelledBy="foundation-title" tone="canvas">
+      <Frame>
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-x-10">
+          <Heading id="foundation-title" className="lg:col-span-7">
+            {foundation.title}
+          </Heading>
+          <p className="max-w-[26rem] text-fg-secondary lg:col-span-5 lg:justify-self-end">
+            {foundation.lede}
+          </p>
+        </div>
+        <p className="sr-only">{foundation.label}</p>
+        <div className="mt-10 grid lg:mt-14 lg:grid-cols-[1fr_3.5rem_1fr_3.5rem_1fr] lg:gap-y-6">
+          {foundation.steps.map((step, i) => (
+            <Fragment key={step.key}>
+              <div className={cx('lg:row-start-1', cols[i])}>
+                <span className="text-small font-semibold text-fg-brand tabular-nums">
+                  {step.key}
+                </span>
+                <h3 className="mt-1 text-[1.125rem] font-semibold">{step.title}</h3>
+                <p className="mt-1 text-[0.9375rem] text-fg-secondary">{step.body}</p>
+              </div>
+              <div
+                aria-hidden="true"
+                className={cx(
+                  'mk-ui mt-5 self-start !text-[13px] lg:row-start-2 lg:mt-0',
+                  cols[i],
+                  i === 0 && 'border-indigo-600',
+                )}
+              >
+                <div className="mk-ui-h">
+                  <b>{step.node}</b>
+                  {i === 0 && <span className="mk-sku">Sample</span>}
+                </div>
+                <dl className="mk-kv">
+                  {step.rows.map(([term, value]) => (
+                    <div key={term} className="contents">
+                      <dt>{term}</dt>
+                      <dd className={term === 'Code' ? 'mk-sku !text-[12px]' : undefined}>
+                        {term === 'Status' ? (
+                          <span className="mk-st mk-st-ok">{value}</span>
+                        ) : (
+                          value
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              {i < foundation.steps.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    'mk-link my-5 self-start lg:row-start-2 lg:my-0 lg:mt-[22px]',
+                    i === 0 ? 'lg:col-start-2' : 'lg:col-start-4',
+                  )}
+                />
+              )}
+            </Fragment>
+          ))}
+        </div>
+      </Frame>
+    </Band>
+  );
+}
+
+/* 05 · Trust */
+export function AboutBriznex() {
+  return (
+    <Band labelledBy="about-title">
+      <Frame className="grid gap-10 lg:grid-cols-12 lg:gap-x-10">
+        <div className="lg:col-span-6">
+          <Heading id="about-title">{about.title}</Heading>
+          {about.body.map((paragraph) => (
+            <p key={paragraph} className="mt-4 max-w-[34rem] text-fg-secondary first-of-type:mt-6">
+              {paragraph}
+            </p>
+          ))}
+          <TextLink href="/about" className="mt-3">
+            About Briznex
+          </TextLink>
+        </div>
+        <dl className="self-end border-t border-line lg:col-span-5 lg:col-start-8">
+          {about.facts.map((fact) => (
+            <div
+              key={fact.term}
+              className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-4 border-b border-line py-4"
+            >
+              <dt className="text-small text-fg-muted">{fact.term}</dt>
+              <dd className="font-medium">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Frame>
+    </Band>
+  );
+}
+
+/* 06 · Early access */
 export function HomeFaq() {
   const items = faqFor('home', { contactEmail: site.contactEmail });
   return (
-    <Section id="faq" labelledBy="faq-title" divider>
-      <Container className="grid gap-4 lg:grid-cols-12 lg:gap-x-6">
-        <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-          <h2 id="faq-title" className="text-heading text-balance">
-            {faqSection.title}
-          </h2>
-          <p className="mt-1">
-            <TextLink href="/early-access#faq">More questions</TextLink>
-          </p>
+    <Band labelledBy="faq-title">
+      <Frame pad="none" className="grid lg:grid-cols-12">
+        <div className="pt-14 md:pt-18 lg:col-span-5 lg:py-24 lg:pr-14">
+          <Heading id="faq-title">
+            {faqSection.title} {faqSection.accent}
+          </Heading>
+          <p className="mt-4 max-w-[26rem] text-fg-secondary">{faqSection.intro}</p>
         </div>
-        <div className="lg:col-span-8">
+        <div className="pt-8 pb-14 md:pb-18 lg:col-span-7 lg:border-l lg:border-line lg:py-24 lg:pl-14">
           {items.map((item) => (
             <Disclosure key={item.id} summary={item.question}>
               {item.answer}
             </Disclosure>
           ))}
         </div>
-      </Container>
-    </Section>
+      </Frame>
+    </Band>
   );
 }
 
-export function EarlyAccess() {
+export function Closing() {
   return (
-    <Section id="early-access" labelledBy="early-access-title" tone="canvas">
-      <Container className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-6">
-        <div className="lg:col-span-5">
-          <h2 id="early-access-title" className="text-heading text-balance">
-            {earlyAccess.title}
-          </h2>
-          <p className="mt-3.5 text-fg-secondary">{earlyAccess.intro}</p>
-          <OfferList />
-          <p className="mt-4">
-            <TextLink href={registration.href}>{registration.ctaLabel}</TextLink>
-          </p>
+    <Band labelledBy="closing-title">
+      <Frame className="!py-20 text-center md:!py-28 lg:!py-32">
+        <Heading
+          id="closing-title"
+          accent={closing.accent}
+          className="mx-auto max-w-[22ch] !text-[clamp(2rem,1.5rem+2.2vw,3.25rem)]"
+        >
+          {closing.title}
+        </Heading>
+        <p className="mx-auto mt-5 max-w-[34rem] text-lede text-fg-secondary">{closing.lede}</p>
+        <div className="mt-8 flex justify-center">
+          <Button href={registration.href} size="lg">
+            {registration.ctaLabel}
+          </Button>
         </div>
-        {/* Registration is closed until WP-07 is verified (D77): no form, no button, no data collection. */}
-        <RegistrationStatus className="lg:col-span-6 lg:col-start-7" />
-      </Container>
-    </Section>
+        <Status className="mt-5">{registration.status}</Status>
+      </Frame>
+    </Band>
   );
 }

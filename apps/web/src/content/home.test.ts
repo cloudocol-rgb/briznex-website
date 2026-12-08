@@ -2,42 +2,64 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isPublishable } from './claims.ts';
 import { aboutPage } from './about.ts';
-import { earlyAccessPage } from './early-access.ts';
+import { closedPanel, earlyAccessPage } from './early-access.ts';
 import { featuresPage } from './features.ts';
-import { about, earlyAccess, hero, homeBlocks, productDirection } from './home.ts';
+import { about, capabilities, foundation, hero, homeBlocks, showcase, statement } from './home.ts';
+import { sampleProducts, stockStatus } from './sample-data.ts';
 import { solutionsPage } from './solutions.ts';
 
 test('every homepage block relies only on publishable claims', () => {
   for (const block of homeBlocks) assert.ok(isPublishable(block.claims));
 });
 
-test('approved hero copy (D91) is used verbatim', () => {
+test('approved V3 hero copy is used verbatim', () => {
   assert.equal(hero.title, 'Clear control of your products and stock.');
   assert.equal(
     hero.lede,
-    'Briznex is business management software being built to help traders, wholesalers and distributors manage products, organise inventory and understand stock levels in one place.',
+    'Briznex is being built to help traders, wholesalers and distributors organise product information, manage inventory and understand stock levels from one connected workspace.',
+  );
+  assert.equal(hero.status, 'Currently in development');
+});
+
+test('the statement reads as the approved sentence', () => {
+  assert.equal(
+    statement.parts.map((p) => p.text).join(''),
+    'Knowing what you sell and what you have in stock should not require searching through multiple records. We’re building Briznex to bring these essentials together.',
   );
 });
 
-test('stock-level bars are disclosed as illustrative and carry no quantities (D93)', () => {
-  assert.match(productDirection.concept.levelsNote, /illustrative only, not stock data/);
-  assert.match(productDirection.concept.label, /illustrative bars that represent no real data/);
-  const text = JSON.stringify(productDirection.concept.levels.map((l) => [l.product, l.category]));
-  assert.doesNotMatch(
-    text.replace(/\d+\s?(kg|g|L)\b/g, ''),
-    /\d/,
-    'only pack sizes in product names, no quantities',
+test('both capabilities keep their in-development status', () => {
+  assert.equal(capabilities.status, 'In development');
+  assert.deepEqual(
+    capabilities.items.map((i) => i.title),
+    ['Product catalogue', 'Stock visibility'],
   );
 });
 
-test('the early-access section states that registration is closed', () => {
-  assert.match(earlyAccess.closed.title, /isn't open yet/);
-  assert.match(earlyAccess.closed.body, /opens later/);
-  assert.match(earlyAccess.closed.body, /doesn't collect any personal details/);
+test('product previews are disclosed as illustrative with sample data', () => {
+  assert.match(showcase.lede, /illustrative preview/i);
+  assert.match(showcase.lede, /sample data/);
+  assert.match(capabilities.intro, /sample data/);
+  for (const item of capabilities.items) assert.match(item.figure, /sample data/);
+  assert.match(foundation.label, /sample data/);
 });
 
-test('about section contains no placeholder text', () => {
-  for (const text of [about.title, about.attribution, about.body])
+test('sample data follows the stated status rule and covers every status', () => {
+  const statuses = new Set(sampleProducts.map((p) => stockStatus(p.onHand)));
+  assert.deepEqual([...statuses].sort(), ['low', 'ok', 'out']);
+  assert.equal(stockStatus(0), 'out');
+  assert.equal(stockStatus(39), 'low');
+  assert.equal(stockStatus(40), 'ok');
+});
+
+test('registration stays closed in the shared panel', () => {
+  assert.match(closedPanel.title, /isn't open yet/);
+  assert.match(closedPanel.body, /opens later/);
+  assert.match(closedPanel.body, /doesn't collect any personal details/);
+});
+
+test('about content contains no placeholder or unapproved company details', () => {
+  for (const text of [about.title, ...about.body, ...about.facts.map((f) => f.value)])
     assert.doesNotMatch(text, /pending|\[|TODO/i);
 });
 

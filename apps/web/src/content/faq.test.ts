@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { faq, faqFor } from './faq.ts';
 
-test('homepage shows the five approved questions', () => {
+test('homepage shows the five approved V3 questions', () => {
   assert.deepEqual(
     faqFor('home', { contactEmail: null }).map((i) => i.id),
-    ['now', 'billing', 'free-product', 'launch', 'nepal'],
+    ['what', 'designed-for', 'available', 'capabilities', 'registration-opens'],
   );
 });
 

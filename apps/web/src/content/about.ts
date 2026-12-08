@@ -10,6 +10,13 @@ export const aboutPage = {
     'Trading businesses buy, hold and sell goods every day, often across many products, suppliers and customers. When product details live in one place, stock counts in another and the rest in someone’s memory, simple questions become hard to answer: what do we have, where is it, and what should we order next?',
     "We're building Briznex to make those questions easy to answer. We're starting with the foundation every trading business relies on: an organised product catalogue and a clear view of stock. We'll build outward from there, guided by the businesses that use it.",
   ],
+  /** The three questions from the story, set as the page's pull quote. */
+  questions: ['What do we have?', 'Where is it?', 'What should we order next?'],
+  facts: [
+    { term: 'Developed by', value: 'Cloudocol Technologies' },
+    { term: 'Starting with', value: 'Trading businesses in Nepal' },
+    { term: 'Status', value: 'In development' },
+  ],
   whoTitle: 'From Cloudocol Technologies',
   who: 'Briznex is a product of Cloudocol Technologies.',
   principlesTitle: 'What guides our work',

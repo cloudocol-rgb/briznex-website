@@ -38,6 +38,7 @@
   --color-neutral-700: #344054;
   --color-neutral-800: #1f2537;
   --color-neutral-900: #151a2d;
+  --color-neutral-925: #171b2e;
   --color-neutral-950: #0e1120;
 
   /* Primitive: status */
@@ -118,6 +119,8 @@
   --color-surface-subtle: var(--color-neutral-25);
   --color-surface-dark: var(--color-neutral-900);
   --color-surface-brand-subtle: var(--color-indigo-50);
+  --color-surface-night: var(--color-neutral-950); /* showcase band (V3) */
+  --color-surface-night-raised: var(--color-neutral-925);
 
   /* Semantic: lines */
   --color-line: var(--color-neutral-200); /* decorative hairlines only */
@@ -127,6 +130,7 @@
   ); /* control boundaries: 3.51:1 surface, 3.31:1 canvas */
   --color-line-strong: var(--color-neutral-700);
   --color-line-inverse: #2c3348;
+  --color-line-night: rgb(255 255 255 / 0.12); /* hairlines on the night band */
 
   /* Semantic: actions and states */
   --color-action: var(--color-indigo-600);

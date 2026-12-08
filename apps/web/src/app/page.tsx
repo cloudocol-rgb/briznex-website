@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import {
   AboutBriznex,
-  Approach,
-  BusinessChallenges,
-  EarlyAccess,
+  Audience,
+  Capabilities,
+  Closing,
+  Foundation,
   Hero,
   HomeFaq,
-  ProductDirection,
-  Segments,
+  Showcase,
+  Statement,
+  Trade,
 } from '@/components/home/HomeSections';
 import { site } from '@/config/site';
 
@@ -24,18 +26,23 @@ export const metadata: Metadata = {
   },
 };
 
-/** Approved eight-section homepage (WP-04, D53). */
+/**
+ * V3 homepage (approved 2026-12-08): product understanding → business relevance → capability
+ * exploration → trust → early access.
+ */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <BusinessChallenges />
-      <ProductDirection />
-      <Segments />
-      <Approach />
+      <Audience />
+      <Statement />
+      <Capabilities />
+      <Showcase />
+      <Trade />
+      <Foundation />
       <AboutBriznex />
       <HomeFaq />
-      <EarlyAccess />
+      <Closing />
     </>
   );
 }
