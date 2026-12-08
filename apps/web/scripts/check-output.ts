@@ -33,8 +33,8 @@ export const TEST_ONLY_MARKERS = [
 ];
 
 /**
- * Staging credential names must never reach any export, in any environment (D172): the
- * credentials exist only as Worker secrets read by the gateway, never by the frontend.
+ * Credential names must never reach any export, in any environment (D172 safeguard, kept after
+ * D178 removed staging authentication).
  */
 export const CREDENTIAL_MARKERS = [
   'STAGING_AUTH_USERNAME',
@@ -101,41 +101,45 @@ function filesWith(dir: string, extensions: string[]): string[] {
   });
 }
 
+/** Builds that are published to a public URL (D178). */
+export const PUBLIC_ENVS = ['staging', 'production'];
+
 const isPreview = (rel: string) => previewRoutes.some((route) => rel.startsWith(route.slice(1)));
 
 function main() {
   const outDir = fileURLToPath(new URL('../out', import.meta.url));
   const siteEnv = process.env.NEXT_PUBLIC_SITE_ENV ?? 'development';
+  // Public builds (the public staging preview and production, D178) must contain no internal
+  // route, registration form, registration API or Turnstile; registration stays closed.
+  const isPublic = PUBLIC_ENVS.includes(siteEnv);
   const files = filesWith(outDir, ['.html']);
   const findings = files.flatMap((file) => {
     const rel = relative(outDir, file);
-    // Development-only preview routes are skipped here; in production they must not exist at all.
+    // Internal preview routes are skipped here; in public builds they must not exist at all.
     if (isPreview(rel))
-      return siteEnv === 'production'
-        ? [{ file: rel, problem: 'development-only route in production output' }]
-        : [];
+      return isPublic ? [{ file: rel, problem: `internal route in ${siteEnv} output` }] : [];
     return checkHtml(rel, readFileSync(file, 'utf8'), siteEnv);
   });
   for (const file of filesWith(outDir, ['.html', '.js', '.txt', '.json', '.css', '_headers'])) {
     findings.push(...checkNoCredentials(relative(outDir, file), readFileSync(file, 'utf8')));
   }
-  if (siteEnv === 'production') {
-    // A local registration endpoint must never be compiled into a production build (WP-07A).
+  if (isPublic) {
+    // A registration endpoint must never be compiled into a public build (WP-07A, D178).
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
       findings.push({
         file: 'environment',
-        problem: 'NEXT_PUBLIC_TURNSTILE_SITE_KEY is set in a production build',
+        problem: `NEXT_PUBLIC_TURNSTILE_SITE_KEY is set in a ${siteEnv} build`,
       });
     if (process.env.NEXT_PUBLIC_REGISTRATION_API_URL)
       findings.push({
         file: 'environment',
-        problem: 'NEXT_PUBLIC_REGISTRATION_API_URL is set in a production build',
+        problem: `NEXT_PUBLIC_REGISTRATION_API_URL is set in a ${siteEnv} build`,
       });
     // Registration may only open once WP-07 (backend, consent, privacy review) is verified (D77, D109).
     if (site.registrationAvailability !== 'closed')
       findings.push({
         file: 'config/site.ts',
-        problem: 'registration is open in a production build',
+        problem: `registration is open in a ${siteEnv} build`,
       });
     // Every exported document and script is scanned for the test-only registration UI.
     for (const file of filesWith(outDir, ['.html', '.js', '.txt'])) {

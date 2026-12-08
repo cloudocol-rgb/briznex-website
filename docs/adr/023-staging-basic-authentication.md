@@ -1,6 +1,6 @@
 # ADR-023: Protected staging with HTTP Basic authentication in the gateway Worker
 
-- **Status:** Accepted (D171–D176); supersedes the Access parts of ADR-021
+- **Status:** Superseded by [ADR-024](024-public-staging-preview.md) (D178): staging is a public preview with no authentication. Kept for the record
 - **Date:** 2026-12-08
 
 ## Context

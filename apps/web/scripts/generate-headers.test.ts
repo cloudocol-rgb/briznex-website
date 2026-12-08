@@ -23,9 +23,19 @@ test('production headers: strict CSP, no noindex; other environments add noindex
   assert.match(prod, /\/_next\/static\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
   assert.doesNotMatch(prod, /challenges\.cloudflare\.com/);
   assert.match(prod, /frame-src 'none'/);
-  const staging = buildHeaders([], 'staging');
+  const dev = buildHeaders([], 'development');
+  assert.match(dev, /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
+  assert.match(dev, /frame-src https:\/\/challenges\.cloudflare\.com/);
+  const staging = buildHeaders([], 'staging', 'c'.repeat(40));
   assert.match(staging, /X-Robots-Tag: noindex, nofollow/);
-  assert.match(staging, /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
-  assert.match(staging, /frame-src https:\/\/challenges\.cloudflare\.com/);
+  assert.doesNotMatch(
+    staging,
+    /challenges\.cloudflare\.com/,
+    'public staging never loads Turnstile',
+  );
+  assert.match(staging, /frame-src 'none'/);
+  assert.match(staging, new RegExp(`X-Staging-Build: ${'c'.repeat(40)}`));
+  assert.doesNotMatch(buildHeaders([], 'staging', 'not-a-sha'), /X-Staging-Build/);
+  assert.doesNotMatch(buildHeaders([], 'production', 'c'.repeat(40)), /X-Staging-Build/);
   assert.doesNotMatch(staging, /'unsafe-inline'|'unsafe-eval'/);
 });

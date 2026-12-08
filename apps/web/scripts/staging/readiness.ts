@@ -2,8 +2,8 @@
  * Bounded wait for a staging deployment to propagate (docs/21 §5).
  *
  * Right after `wrangler deploy`, Cloudflare may still serve the previous version, or a new
- * workers.dev hostname may not resolve yet. This polls one signed-in probe until the gateway
- * reports the expected source commit (X-Staging-Build), up to a fixed number of attempts.
+ * workers.dev hostname may not resolve yet. This polls one probe until the deployed `_headers`
+ * report the expected source commit (X-Staging-Build), up to a fixed number of attempts.
  * It only decides WHEN the acceptance checks start; it never retries or relaxes the checks.
  */
 export type Probe = () => Promise<{ status: number; build: string | null }>;

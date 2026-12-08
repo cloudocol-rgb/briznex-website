@@ -236,8 +236,7 @@ test('11–12: the registration and staging Worker configurations are rejected',
   assert.match(r, /has "env"/);
   const s = checkWranglerConfig(staging, productionConfig).join('\n');
   assert.match(s, /Worker name is "briznex-web-staging"/);
-  assert.match(s, /has "services"/);
-  assert.match(s, /run_worker_first|assets\.binding/);
+  assert.match(s, /workers_dev must be false/, 'the public staging preview lives on workers.dev');
 });
 
 test('a tampered production configuration is rejected', () => {
@@ -388,7 +387,8 @@ test('production rejects any Turnstile configuration (site key, CSP allowance, s
   add(
     dir,
     '_headers',
-    buildHeaders([page('/')], 'staging').replace(/\n {2}X-Robots-Tag[^\n]*/, ''),
+    // Only internal development builds allow Turnstile (D178); production must refuse it.
+    buildHeaders([page('/')], 'development').replace(/\n {2}X-Robots-Tag[^\n]*/, ''),
   );
   assert.match(verifyExport(dir).join('\n'), /allows Turnstile/);
   rmSync(dir, { recursive: true });

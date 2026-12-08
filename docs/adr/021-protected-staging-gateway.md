@@ -1,6 +1,6 @@
 # ADR-021: Protected staging with an Access-verifying gateway and a private API Worker
 
-- **Status:** Superseded in part by [ADR-023](023-staging-basic-authentication.md) (D171): staging authentication is HTTP Basic in the gateway, not Cloudflare Access. The private registration Worker, service binding and noindex/no-store design below still apply
+- **Status:** Superseded by [ADR-024](024-public-staging-preview.md) (D178). The staging gateway and service binding are removed; the private registration Worker (no public URL) is kept for future backend testing
 - **Date:** 2026-12-07
 
 ## Context

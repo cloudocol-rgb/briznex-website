@@ -7,7 +7,7 @@
     "build": "next build && node scripts/generate-headers.ts && node scripts/check-output.ts && node scripts/check-links.ts",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\" \"worker/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "release:build": "node scripts/release/build-production.ts",
     "release:verify": "node scripts/release/verify-export.ts",
     "release:check": "node scripts/release/readiness.ts",

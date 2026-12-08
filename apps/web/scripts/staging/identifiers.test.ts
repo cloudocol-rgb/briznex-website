@@ -1,124 +1,53 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { applyToRegistration, checkTargets, validateIdentifiers } from './identifiers.ts';
+import { applyToRegistration, checkWebTarget, validateIdentifiers } from './identifiers.ts';
 import { waitForBuild } from './readiness.ts';
-import { buildSecrets } from './write-secrets.ts';
 
 const web = readFileSync(new URL('../../wrangler.staging.json', import.meta.url), 'utf8');
 const reg = readFileSync(new URL('../../../registration/wrangler.jsonc', import.meta.url), 'utf8');
-// Synthetic identifiers and credentials in the documented formats; none belongs to a real resource.
-const ids = {
-  databaseId: '00000000-1111-4222-8333-444444444444',
-  turnstileSiteKey: '0x4AAAAAAAsyntheticKey01',
-};
-const PASS = 'Zq7-synthetic-test-password-Hk3m9Pw2';
+// Synthetic identifier in the documented format; it belongs to no real resource.
+const ids = { databaseId: '00000000-1111-4222-8333-444444444444' };
 
-test('identifier formats are enforced per mode', () => {
-  assert.deepEqual(validateIdentifiers(ids, 'deploy'), []);
-  assert.deepEqual(validateIdentifiers({ databaseId: ids.databaseId }, 'database'), []);
-  assert.match(validateIdentifiers({}, 'database').join(), /STAGING_D1_DATABASE_ID is not set/);
+test('the D1 database identifier format is enforced (provisioning)', () => {
+  assert.deepEqual(validateIdentifiers(ids), []);
+  assert.match(validateIdentifiers({}).join(), /STAGING_D1_DATABASE_ID is not set/);
   assert.match(
-    validateIdentifiers(
-      { ...ids, databaseId: 'REPLACE_WITH_STAGING_DATABASE_ID' },
-      'database',
-    ).join(),
+    validateIdentifiers({ databaseId: 'REPLACE_WITH_STAGING_DATABASE_ID' }).join(),
     /UUID/,
-  );
-  assert.match(validateIdentifiers({ databaseId: ids.databaseId }, 'deploy').join(), /SITE_KEY/);
-  assert.match(
-    validateIdentifiers({ ...ids, turnstileSiteKey: '1x00000000000000000000AA' }, 'deploy').join(),
-    /test key/,
   );
 });
 
-test('identifiers fill placeholders only, and refuse a conflicting committed value', () => {
+test('the database ID fills the staging placeholder only, and refuses a conflicting value', () => {
   const r = applyToRegistration(reg, ids);
   assert.match(r, new RegExp(`"database_id": "${ids.databaseId}"`));
   assert.doesNotMatch(r, /REPLACE_WITH_STAGING_DATABASE_ID/);
   assert.equal(applyToRegistration(r, ids), r); // idempotent
-  assert.throws(() =>
-    applyToRegistration(r, { ...ids, databaseId: ids.databaseId.replace('0', '9') }),
-  );
+  assert.throws(() => applyToRegistration(r, { databaseId: ids.databaseId.replace('0', '9') }));
 });
 
-test('only the two staging Workers can be targeted, with credentials as secrets only', () => {
-  const r = applyToRegistration(reg, ids);
+test('the public staging preview is briznex-web-staging, static assets only', () => {
   const edit = (patch: Record<string, unknown>) => JSON.stringify({ ...JSON.parse(web), ...patch });
-  assert.deepEqual(checkTargets(web, r), []);
-  assert.match(checkTargets(edit({ name: 'briznex-website' }), r).join(), /refusing to deploy/);
-  assert.match(checkTargets(edit({ routes: [{ pattern: 'briznex.com/*' }] }), r).join(), /routes/);
+  assert.deepEqual(checkWebTarget(web), []);
+  assert.match(checkWebTarget(edit({ name: 'briznex-website' })).join(), /refusing to deploy/);
+  assert.match(checkWebTarget(edit({ main: 'worker/gateway.ts' })).join(), /"main" is not allowed/);
   assert.match(
-    checkTargets(
-      edit({ services: [{ binding: 'REGISTRATION', service: 'briznex-registration-production' }] }),
-      r,
+    checkWebTarget(
+      edit({ services: [{ binding: 'REGISTRATION', service: 'briznex-registration-staging' }] }),
     ).join(),
-    /REGISTRATION binding/,
+    /"services" is not allowed/,
   );
+  assert.match(checkWebTarget(edit({ routes: [{ pattern: 'briznex.com/*' }] })).join(), /routes/);
+  assert.match(checkWebTarget(edit({ vars: { A: 'b' } })).join(), /"vars" is not allowed/);
+  assert.match(checkWebTarget(edit({ secrets: { required: ['X'] } })).join(), /"secrets"/);
+  assert.match(checkWebTarget(edit({ ratelimits: [] })).join(), /"ratelimits"/);
+  assert.match(checkWebTarget(edit({ preview_urls: true })).join(), /preview URLs/);
+  const assets = JSON.parse(web).assets as Record<string, unknown>;
   assert.match(
-    checkTargets(edit({ vars: { ENVIRONMENT: 'staging', STAGING_AUTH_PASSWORD: 'x' } }), r).join(),
-    /must not be a plain var/,
+    checkWebTarget(edit({ assets: { ...assets, run_worker_first: true } })).join(),
+    /no Worker script/,
   );
-  assert.match(
-    checkTargets(edit({ vars: { ENVIRONMENT: 'staging', ACCESS_AUD: 'x' } }), r).join(),
-    /must not be a plain var/,
-  );
-  assert.match(checkTargets(edit({ secrets: { required: [] } }), r).join(), /secrets.required/);
-  assert.match(checkTargets(edit({ ratelimits: [] }), r).join(), /AUTH_RATE_LIMITER/);
-  assert.match(
-    checkTargets(
-      edit({
-        ratelimits: [
-          { name: 'AUTH_RATE_LIMITER', namespace_id: '1101', simple: { limit: 120, period: 60 } },
-        ],
-      }),
-      r,
-    ).join(),
-    /share a namespace/,
-  );
-  assert.match(
-    checkTargets(
-      edit({ assets: { ...JSON.parse(web).assets, run_worker_first: false } }),
-      r,
-    ).join(),
-    /run_worker_first/,
-  );
-  assert.match(
-    checkTargets(
-      web,
-      r.replace('"name": "briznex-registration"', '"name": "briznex-website"'),
-    ).join(),
-    /registration staging Worker/,
-  );
-});
-
-test('secrets files are validated and never accept weak or test values', () => {
-  const ok = buildSecrets('auth', { STAGING_AUTH_USERNAME: 'tester', STAGING_AUTH_PASSWORD: PASS });
-  assert.deepEqual(ok.problems, []);
-  assert.deepEqual(Object.keys(ok.secrets), ['STAGING_AUTH_USERNAME', 'STAGING_AUTH_PASSWORD']);
-  assert.match(buildSecrets('auth', {}).problems.join(), /USERNAME.*missing.*PASSWORD.*missing/);
-  assert.match(
-    buildSecrets('auth', {
-      STAGING_AUTH_USERNAME: 'tester',
-      STAGING_AUTH_PASSWORD: 'short',
-    }).problems.join(),
-    /32/,
-  );
-  assert.match(
-    buildSecrets('auth', {
-      STAGING_AUTH_USERNAME: 'synthetic',
-      STAGING_AUTH_PASSWORD: PASS,
-    }).problems.join(),
-    /must not contain the username/,
-  );
-  assert.deepEqual(buildSecrets('turnstile', { TURNSTILE_SECRET_KEY: '0xsynthetic' }).problems, []);
-  assert.match(buildSecrets('turnstile', {}).problems.join(), /missing/);
-  assert.match(
-    buildSecrets('turnstile', {
-      TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
-    }).problems.join(),
-    /test secret/,
-  );
+  assert.match(checkWebTarget(edit({ assets: { ...assets, directory: '.' } })).join(), /\.\/out/);
 });
 
 test('readiness waits a bounded number of times for the expected build, and no longer', async () => {
