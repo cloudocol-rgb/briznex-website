@@ -21,5 +21,11 @@ test('production headers: strict CSP, no noindex; other environments add noindex
   assert.match(prod, /frame-ancestors 'none'/);
   assert.doesNotMatch(prod, /'unsafe-inline'|'unsafe-eval'|X-Robots-Tag/);
   assert.match(prod, /\/_next\/static\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
-  assert.match(buildHeaders([], 'staging'), /X-Robots-Tag: noindex, nofollow/);
+  assert.doesNotMatch(prod, /challenges\.cloudflare\.com/);
+  assert.match(prod, /frame-src 'none'/);
+  const staging = buildHeaders([], 'staging');
+  assert.match(staging, /X-Robots-Tag: noindex, nofollow/);
+  assert.match(staging, /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
+  assert.match(staging, /frame-src https:\/\/challenges\.cloudflare\.com/);
+  assert.doesNotMatch(staging, /'unsafe-inline'|'unsafe-eval'/);
 });

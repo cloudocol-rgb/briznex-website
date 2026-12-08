@@ -146,24 +146,44 @@ test('wrangler.jsonc keeps environments isolated and is not deployable with plac
   assert.ok(checkConfig(opened).some((p) => p.includes('closed')));
 });
 
-test('the committed production and staging variables would fail closed today', () => {
+test('production stays closed and fails closed; staging opens only behind Access', () => {
   const config = readWranglerConfig();
-  for (const name of ['staging', 'production'] as const) {
-    const vars = config.env[name]!.vars!;
-    const r = parseConfig(
-      deployed({ ...vars, TURNSTILE_SECRET_KEY: 'placeholder-secret' } as Partial<Env>),
-    );
-    if (name === 'production') assert.equal(r.ok, false);
-    assert.equal(vars.REGISTRATION_OPEN, 'false');
-  }
+  const production = config.env.production!.vars!;
+  assert.equal(production.REGISTRATION_OPEN, 'false');
+  const p = parseConfig(
+    deployed({ ...production, TURNSTILE_SECRET_KEY: 'real-looking' } as Partial<Env>),
+  );
+  assert.equal(p.ok, false, 'production config fails closed (privacy decisions, provider)');
+  // Staging is open for WP-07C with synthetic data, and valid once its secret is supplied.
+  const staging = config.env.staging!.vars!;
+  assert.equal(staging.REGISTRATION_OPEN, 'true');
+  const s = parseConfig(
+    deployed({
+      ...staging,
+      TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+    } as Partial<Env>),
+  );
+  assert.equal(s.ok, true, JSON.stringify(s));
 });
 
 test('placeholder values fail closed and block deployment', () => {
   const r = parseConfig(localEnv(createTestDb(), { NOTIFY_RECIPIENT: 'REPLACE_WITH_RECIPIENT' }));
   assert.ok(!r.ok && r.problems.includes('placeholder_value'));
   const config = readWranglerConfig();
-  const staging = checkConfig(config, 'staging');
-  assert.ok(staging.some((p) => p.includes('REPLACE_WITH_ placeholders')));
+  // The staging database ID is still a placeholder until the D1 database exists.
+  assert.ok(checkConfig(config, 'staging').some((p) => p.includes('database_id is a placeholder')));
+  const withVarPlaceholder = structuredClone(config);
+  withVarPlaceholder.env.staging!.vars!.ALLOWED_ORIGINS = 'https://REPLACE_WITH_X.workers.dev';
+  assert.ok(
+    checkConfig(withVarPlaceholder, 'staging').some((p) =>
+      p.includes('REPLACE_WITH_ placeholders'),
+    ),
+  );
+  // Staging is tied to the account's workers.dev subdomain supplied by the product owner.
+  assert.equal(
+    config.env.staging!.vars!.ALLOWED_ORIGINS,
+    'https://briznex-web-staging.cloudocol-4b6.workers.dev',
+  );
   assert.ok(checkConfig(config, 'production').some((p) => p.includes('not authorised')));
 });
 

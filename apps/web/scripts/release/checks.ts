@@ -30,6 +30,7 @@ export const BACKEND_MARKERS = [
   'challenges.cloudflare.com/turnstile/v0/siteverify',
   'briznex-registration',
   'briznex-leads',
+  'challenges.cloudflare.com',
 ];
 
 const FORBIDDEN_PATH =
@@ -54,6 +55,10 @@ export function checkEnvironment(env: Env): string[] {
   if (env.NEXT_PUBLIC_REGISTRATION_API_URL)
     problems.push(
       'NEXT_PUBLIC_REGISTRATION_API_URL is set; production must not configure a registration API',
+    );
+  if (env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+    problems.push(
+      'NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; production has no form and must not load Turnstile',
     );
   return problems;
 }
@@ -228,6 +233,8 @@ export function verifyExport(outDir: string): string[] {
       problems.push("_headers CSP must not allow 'unsafe-inline' or 'unsafe-eval'");
     if (!csp.includes("frame-ancestors 'none'"))
       problems.push("_headers CSP must include frame-ancestors 'none'");
+    if (csp.includes('challenges.cloudflare.com'))
+      problems.push('_headers CSP allows Turnstile; production has no form');
     for (const header of [
       'X-Content-Type-Options: nosniff',
       'Referrer-Policy:',

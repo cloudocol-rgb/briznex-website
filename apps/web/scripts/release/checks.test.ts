@@ -375,3 +375,29 @@ test('security headers: missing, weakened or out-of-date CSPs are rejected', () 
     rmSync(dir, { recursive: true });
   }
 });
+
+test('production rejects any Turnstile configuration (site key, CSP allowance, script reference)', () => {
+  assert.match(
+    checkEnvironment({
+      ...good,
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    }).join(),
+    /TURNSTILE_SITE_KEY/,
+  );
+  const dir = fixture();
+  add(
+    dir,
+    '_headers',
+    buildHeaders([page('/')], 'staging').replace(/\n {2}X-Robots-Tag[^\n]*/, ''),
+  );
+  assert.match(verifyExport(dir).join('\n'), /allows Turnstile/);
+  rmSync(dir, { recursive: true });
+  const dir2 = fixture();
+  add(
+    dir2,
+    '_next/static/chunks/t.js',
+    'load("https://challenges.cloudflare.com/turnstile/v0/api.js")',
+  );
+  assert.match(verifyExport(dir2).join('\n'), /challenges\.cloudflare\.com/);
+  rmSync(dir2, { recursive: true });
+});

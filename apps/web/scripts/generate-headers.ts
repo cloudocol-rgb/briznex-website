@@ -4,7 +4,8 @@
  * every inline style attribute gets a SHA-256 hash, so neither 'unsafe-inline' nor
  * 'unsafe-eval' is needed. Run after `next build` (part of `pnpm build`).
  * Future Turnstile: the page that renders the widget will need https://challenges.cloudflare.com
- * in script-src and frame-src (docs/18 §11); the current site has no form and no third parties.
+ * in script-src and frame-src (docs/18 §11). Non-production builds (staging, where the test form
+ * renders the real widget) already allow it; production has no form and no third parties.
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -32,7 +33,11 @@ export function inlineHashes(html: string): { scripts: string[]; styles: string[
   return { scripts, styles };
 }
 
+export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
+
 export function buildHeaders(htmls: string[], siteEnv: string): string {
+  // Turnstile (script + iframe) is allowed only outside production (WP-07C staging test form).
+  const turnstile = siteEnv === 'production' ? '' : ` ${TURNSTILE_ORIGIN}`;
   const scripts = new Set<string>();
   const styles = new Set<string>();
   for (const html of htmls) {
@@ -42,13 +47,13 @@ export function buildHeaders(htmls: string[], siteEnv: string): string {
   }
   const csp = [
     "default-src 'self'",
-    `script-src 'self' ${[...scripts].sort().join(' ')}`.trim(),
+    `script-src 'self'${turnstile} ${[...scripts].sort().join(' ')}`.trim(),
     `style-src 'self'${styles.size ? ` 'unsafe-hashes' ${[...styles].sort().join(' ')}` : ''}`,
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
     "manifest-src 'self'",
-    "frame-src 'none'",
+    turnstile ? `frame-src${turnstile}` : "frame-src 'none'",
     "worker-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",

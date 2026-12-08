@@ -102,6 +102,11 @@ function main() {
   });
   if (siteEnv === 'production') {
     // A local registration endpoint must never be compiled into a production build (WP-07A).
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+      findings.push({
+        file: 'environment',
+        problem: 'NEXT_PUBLIC_TURNSTILE_SITE_KEY is set in a production build',
+      });
     if (process.env.NEXT_PUBLIC_REGISTRATION_API_URL)
       findings.push({
         file: 'environment',

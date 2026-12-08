@@ -26,15 +26,34 @@ export interface GatewayEnv {
 const API_PREFIX = '/api/v1/early-access/';
 const TEAM_DOMAIN = /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/;
 
+/** Gateway-generated responses carry no content that needs scripts, styles or frames. */
 function plain(status: number, text: string): Response {
-  return new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return new Response(text, {
+    status,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    },
+  });
 }
 
+/**
+ * Baseline headers on EVERY response (assets, API, 403/404/503), whether or not the asset
+ * layer applied `_headers`. A CSP from `_headers` or the API is kept; the gateway never
+ * replaces it with a weaker one.
+ */
 function protect(response: Response): Response {
   const out = new Response(response.body, response);
   out.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   out.headers.set('Cache-Control', 'private, no-store');
   out.headers.set('Referrer-Policy', 'no-referrer');
+  out.headers.set('X-Content-Type-Options', 'nosniff');
+  out.headers.set('X-Frame-Options', 'DENY');
+  if (!out.headers.has('Permissions-Policy'))
+    out.headers.set(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+    );
   return out;
 }
 

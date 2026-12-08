@@ -159,3 +159,30 @@ test('the committed staging configuration is protected and still fails closed', 
   assert.match(cfg.vars.ACCESS_AUD, /REPLACE_WITH_/);
   assert.equal(cfg.routes, undefined, 'no custom domain routes before DNS approval');
 });
+
+test('every gateway response carries baseline security headers; asset and API CSPs are kept', async () => {
+  const { go, env } = setup();
+  env.ASSETS = {
+    fetch: async () =>
+      new Response('<html>', { headers: { 'Content-Security-Policy': "default-src 'self'" } }),
+  };
+  const jwt = await token();
+  const page = await go('/features', jwt);
+  assert.equal(page.headers.get('Content-Security-Policy'), "default-src 'self'");
+  for (const res of [
+    page,
+    await go('/api/v1/early-access/registrations', jwt),
+    await go('/api/x', jwt),
+    await go('/', null),
+  ]) {
+    assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(res.headers.get('X-Frame-Options'), 'DENY');
+    assert.equal(res.headers.get('Referrer-Policy'), 'no-referrer');
+    assert.ok(res.headers.get('Permissions-Policy'));
+  }
+  const denied = await go('/', null);
+  assert.equal(
+    denied.headers.get('Content-Security-Policy'),
+    "default-src 'none'; frame-ancestors 'none'",
+  );
+});
