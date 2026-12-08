@@ -111,3 +111,12 @@ sources: All phases
 | R-45 | Future inline scripts or styles break under the hash-based CSP | L / M | Hashes generated per build; release verification checks coverage; CSP violations monitored in QA | Engineering |
 | R-46 | A missing glyph in the font subset falls back to a system font | L / L | Coverage check over the export and source text; extend the ranges when content changes | Engineering |
 | R-19 | *(Still closed)* | — | — | — |
+
+## Protected staging preparation (2026-12-08)
+
+| ID | Risk | Likelihood / impact | Mitigation | Owner |
+|---|---|---|---|---|
+| R-47 | `_headers` may not apply to assets fetched through the gateway's `ASSETS` binding, leaving HTML without the hashed CSP in staging | M / M | The gateway sets baseline headers anyway; `qa/staging-check.mjs` checks the CSP at the edge; if it is missing, add the CSP in the gateway | Engineering |
+| R-48 | Staging `REGISTRATION_OPEN=true` stores data if Access fails | L / H | Gateway Access-token check fails closed; synthetic data only; staging retention 30 days; erasure SQL | Engineering |
+| R-49 | *Explained, closed:* `pnpm -r test` stops all packages at the first failure; a registration test failure sent SIGTERM to the website suite, which reported its in-flight files as failed or cancelled. Not a flaky test | — | Read the first failing package's output | — |
+| R-34 | (Still open) Account ownership not confirmed to the engineering session | M / H | Operator procedure (doc 20 §4) | Product owner |

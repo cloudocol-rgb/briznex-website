@@ -289,3 +289,15 @@ D1–D27 stand as recorded unless changed below.
 | D156 | Inventory concept table hides the category column below 640 px | Implemented |
 | D157 | QA tooling (Lighthouse, axe-core, fonttools) is not added to the repository; `qa/wp08a-audit.mjs` documents the reproducible audit | Recorded |
 | D158 | The `minimatch` 11.0.10 override is deferred until it passes the 7-day policy (from 2026-12-07 19:39 UTC) | Recorded |
+
+## Protected staging deployment preparation (2026-12-08)
+
+| ID | Decision | Status |
+|---|---|---|
+| D159 | Staging is tied to `briznex-web-staging.cloudocol-4b6.workers.dev` (subdomain supplied by the product owner; not verifiable from this environment) | Configured |
+| D160 | Registration open in protected staging only, for WP-07C with synthetic data; production stays closed (`check-config`) | Configured |
+| D161 | Real Turnstile widget in the staging test form, only when a non-production build sets `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; single-use tokens reset after each submission | Implemented; locally verified with a stand-in script |
+| D162 | Non-production CSP allows `https://challenges.cloudflare.com` (script and frame); production CSP unchanged, and production builds and releases fail on any Turnstile key, allowance or reference | Implemented |
+| D163 | Gateway sets baseline security headers on every response; its own responses use `default-src 'none'` | Implemented |
+| D164 | The first registration deploy uploads the Turnstile secret with `wrangler deploy --secrets-file` (temporary file outside the repository, deleted afterwards) instead of a separately deploying `secret put` | Recorded |
+| D165 | Remote staging operations run on the product owner's computer (doc 20 §4) because this environment cannot reach Cloudflare | Recorded |
