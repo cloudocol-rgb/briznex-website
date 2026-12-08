@@ -1,7 +1,11 @@
 // Hosted acceptance checks for PROTECTED STAGING (WP-07C / WP-08 hosted), docs/20 §5.
-// Run on the operator's own computer (Node 24), never in CI:
+// Run on the operator's own computer (Node 24):
 //   node qa/staging-check.mjs
 //   STAGING_ACCESS_COOKIE=<CF_Authorization value> node qa/staging-check.mjs   # authenticated checks
+// The staging deploy workflow (.github/workflows/staging-deploy.yml) runs only the
+// unauthenticated part: STAGING_CHECK_SCOPE=unauthenticated, with STAGING_EXPECT=access (only an
+// Access login redirect or denial counts) or STAGING_EXPECT=bootstrap (only the fail-closed 503
+// counts). The authenticated part needs a person's own sign-in and never runs in CI.
 // The cookie comes from the operator's own signed-in browser session (DevTools → Application →
 // Cookies → CF_Authorization). It is used only in request headers and is never printed, logged
 // or written to disk. No registration data is stored: every API probe is rejected before storage.
@@ -31,13 +35,24 @@ async function get(path, { auth = false, method = 'GET', headers = {}, body } = 
   }
 }
 
-const deniedOrLogin = (r) =>
+const EXPECT = process.env.STAGING_EXPECT ?? 'either'; // access | bootstrap | either
+const SCOPE = process.env.STAGING_CHECK_SCOPE ?? 'all'; // all | unauthenticated
+if (
+  !['access', 'bootstrap', 'either'].includes(EXPECT) ||
+  !['all', 'unauthenticated'].includes(SCOPE)
+)
+  throw new Error(
+    'STAGING_EXPECT must be access|bootstrap|either; STAGING_CHECK_SCOPE all|unauthenticated',
+  );
+const accessDenied = (r) =>
   (r.status >= 300 &&
     r.status < 400 &&
     /cloudflareaccess\.com/.test(r.headers.get('location') ?? '')) ||
   r.status === 401 ||
-  r.status === 403 ||
-  (r.status === 503 && /Staging is not configured/.test(r.text)); // fail-closed bootstrap
+  r.status === 403;
+const bootstrapClosed = (r) => r.status === 503 && /Staging is not configured/.test(r.text);
+const deniedOrLogin = (r) =>
+  (EXPECT !== 'bootstrap' && accessDenied(r)) || (EXPECT !== 'access' && bootstrapClosed(r));
 const leaks = (r) =>
   /Clear control of your products|data-registration-form|briznex-registration/i.test(r.text);
 
@@ -87,7 +102,7 @@ for (const path of [
 }
 
 // 2. Authenticated (only with the operator's own Access cookie).
-if (COOKIE) {
+if (COOKIE && SCOPE !== 'unauthenticated') {
   for (const path of [
     '/',
     '/features',
@@ -219,7 +234,7 @@ if (COOKIE) {
     statuses.includes(429),
     statuses.join(','),
   );
-} else {
+} else if (SCOPE !== 'unauthenticated') {
   record('pages', 'authenticated checks', false, 'skipped: set STAGING_ACCESS_COOKIE to run them');
 }
 

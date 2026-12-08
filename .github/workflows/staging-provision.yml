@@ -1,0 +1,170 @@
+# Protected staging: D1 resource provisioning (docs/21). Manual only: never runs on push or PR.
+#
+# Creates and migrates ONLY the briznex-leads-staging D1 database. The name is fixed here and is
+# not an input, so this workflow cannot create or touch a production database. Turnstile and
+# Cloudflare Access are created by a person in the Cloudflare dashboard (docs/21 §3), so the API
+# token used here needs D1 permissions only: no Workers, Access, Turnstile, zone or DNS rights.
+name: Staging provision (D1)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'inspect (read-only) · create-database · migrate-and-verify'
+        required: true
+        type: choice
+        options: [inspect, create-database, migrate-and-verify]
+      confirm:
+        description: 'Type exactly: briznex-leads-staging'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: briznex-staging
+  cancel-in-progress: false
+
+env:
+  SOURCE_BRANCH: feat/briznex-deployment-readiness
+  DATABASE: briznex-leads-staging
+  WRANGLER_SEND_METRICS: 'false'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  provision:
+    name: ${{ inputs.action }} ${{ github.sha }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Environment secrets are released only after a required reviewer approves this job.
+    environment: staging-provision
+    steps:
+      - name: Guard the trigger, branch and confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          GUARD: ${{ vars.BRIZNEX_ENVIRONMENT_GUARD }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$EVENT" = workflow_dispatch ] || fail "manual dispatch only"
+          [ "$REF" = "refs/heads/$SOURCE_BRANCH" ] || fail "run from $SOURCE_BRANCH only (got $REF)"
+          [ "$CONFIRM" = "$DATABASE" ] || fail "confirmation text does not match"
+          # Set only on the staging-provision environment: proves environment protection applies.
+          [ "$GUARD" = briznex-staging-provision ] || fail "environment guard variable missing"
+
+      - name: Check out the exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify the checked-out commit
+        env:
+          EXPECTED: ${{ github.sha }}
+        run: |
+          [ "$(git rev-parse HEAD)" = "$EXPECTED" ] || { echo "::error::HEAD is not $EXPECTED"; exit 1; }
+          echo "Source commit: $EXPECTED ($SOURCE_BRANCH)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Node.js (pinned by .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pinned pnpm and dependencies (frozen lockfile)
+        run: |
+          PNPM=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          npm install --global --no-audit --no-fund "pnpm@$PNPM"
+          [ "$(node --version)" = "v$(cat .nvmrc)" ] || { echo "::error::Node is not $(cat .nvmrc)"; exit 1; }
+          [ "$(pnpm --version)" = "$PNPM" ] || { echo "::error::pnpm is not $PNPM"; exit 1; }
+          pnpm install --frozen-lockfile
+          echo "Node $(node --version), pnpm $(pnpm --version), Wrangler $(pnpm --filter @briznex/registration exec wrangler --version | tail -1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Configuration isolation check
+        run: pnpm check:config
+
+      - name: Check the Cloudflare credentials are present
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] \
+            || { echo "::error::CLOUDFLARE_D1_TOKEN and CLOUDFLARE_ACCOUNT_ID must be staging-provision environment secrets"; exit 1; }
+
+      - name: Inspect existing D1 databases (read-only)
+        id: inspect
+        working-directory: apps/registration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm exec wrangler d1 list --json > "$RUNNER_TEMP/d1.json"
+          node -e '
+            const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const mine = list.filter((d) => d.name.startsWith("briznex"));
+            for (const d of mine) console.log(`${d.name}  ${d.uuid}`);
+            const s = list.find((d) => d.name === process.env.DATABASE);
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `uuid=${s ? s.uuid : ""}\n`);
+          ' "$RUNNER_TEMP/d1.json"
+
+      - name: Create briznex-leads-staging
+        if: inputs.action == 'create-database'
+        working-directory: apps/registration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          EXISTING: ${{ steps.inspect.outputs.uuid }}
+        run: |
+          [ -z "$EXISTING" ] || { echo "::error::$DATABASE already exists ($EXISTING); nothing created"; exit 1; }
+          # No jurisdiction: the staging choice does not decide production (docs/17 §6).
+          pnpm exec wrangler d1 create "$DATABASE" --location apac
+          pnpm exec wrangler d1 info "$DATABASE" --json > "$RUNNER_TEMP/info.json"
+          UUID=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).uuid' "$RUNNER_TEMP/info.json")
+          {
+            echo "### Created $DATABASE"
+            echo "Database ID: \`$UUID\`"
+            echo
+            echo "Next: set the **staging** and **staging-provision** environment variable"
+            echo "\`STAGING_D1_DATABASE_ID\` to this value, then run migrate-and-verify."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apply the database ID in this runner only
+        if: inputs.action == 'migrate-and-verify'
+        working-directory: apps/web
+        env:
+          STAGING_D1_DATABASE_ID: ${{ vars.STAGING_D1_DATABASE_ID }}
+          EXISTING: ${{ steps.inspect.outputs.uuid }}
+        run: |
+          [ -n "$EXISTING" ] || { echo "::error::$DATABASE does not exist; run create-database first"; exit 1; }
+          [ "$EXISTING" = "$STAGING_D1_DATABASE_ID" ] \
+            || { echo "::error::STAGING_D1_DATABASE_ID does not match the $DATABASE database in this account"; exit 1; }
+          node scripts/staging/identifiers.ts --mode database
+
+      - name: Apply migrations and run the synthetic constraint checks
+        if: inputs.action == 'migrate-and-verify'
+        working-directory: apps/registration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          W="pnpm exec wrangler d1"
+          X="execute DB --env staging --remote --yes"
+          $W migrations list DB --env staging --remote
+          $W migrations apply DB --env staging --remote
+          $W $X --command "SELECT type, name FROM sqlite_master ORDER BY type, name"
+          # Synthetic rows only (@example.invalid); the script removes what it inserts.
+          $W $X --file scripts/staging-constraint-check.sql
+          # This one MUST fail with a UNIQUE constraint error.
+          if $W $X --file scripts/staging-unique-violation.sql > "$RUNNER_TEMP/unique.log" 2>&1; then
+            echo "::error::duplicate email was accepted: the UNIQUE constraint is missing"; exit 1
+          fi
+          grep -q "UNIQUE constraint failed" "$RUNNER_TEMP/unique.log" \
+            || { cat "$RUNNER_TEMP/unique.log"; echo "::error::unexpected failure (not a UNIQUE violation)"; exit 1; }
+          # Belt and braces: remove any synthetic check rows before counting.
+          $W $X --command "DELETE FROM registrations WHERE id LIKE 'synthetic-check-%'"
+          COUNT=$($W $X --json --command "SELECT count(*) AS n FROM registrations" \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results[0].n))')
+          [ "$COUNT" = 0 ] || { echo "::error::registrations is not empty ($COUNT rows)"; exit 1; }
+          echo "Migrations applied; UNIQUE constraint verified; registrations empty." >> "$GITHUB_STEP_SUMMARY"
