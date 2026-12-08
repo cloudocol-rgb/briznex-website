@@ -9,6 +9,10 @@ name: Staging provision (D1)
 on:
   workflow_dispatch:
     inputs:
+      expected_commit:
+        description: 'Full 40-character commit SHA you approve (must be the branch head)'
+        required: true
+        type: string
       action:
         description: 'inspect (read-only) · create-database · migrate-and-verify'
         required: true
@@ -33,36 +37,89 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
+  verify:
+    name: Verify ${{ inputs.expected_commit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # No environment and no secrets: configuration is verified before credentials can be released.
+    steps:
+      - name: Guard the trigger, branch, commit and confirmation
+        env:
+          EXPECTED: ${{ inputs.expected_commit }}
+          ACTUAL: ${{ github.sha }}
+          CONFIRM: ${{ inputs.confirm }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$EVENT" = workflow_dispatch ] || fail "manual dispatch only"
+          [ "$REF" = "refs/heads/$SOURCE_BRANCH" ] || fail "run from $SOURCE_BRANCH only (got $REF)"
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]] || fail "expected_commit must be a full 40-character SHA"
+          [ "$EXPECTED" = "$ACTUAL" ] || fail "branch head is $ACTUAL, not the approved $EXPECTED"
+          [ "$CONFIRM" = "$DATABASE" ] || fail "confirmation text does not match"
+
+      - name: Check out the exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.expected_commit }}
+          persist-credentials: false
+
+      - name: Verify the checked-out commit
+        env:
+          EXPECTED: ${{ inputs.expected_commit }}
+        run: '[ "$(git rev-parse HEAD)" = "$EXPECTED" ] || { echo "::error::HEAD is not $EXPECTED"; exit 1; }'
+
+      - name: Set up Node.js (pinned by .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pinned pnpm and dependencies (frozen lockfile)
+        run: |
+          PNPM=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          npm install --global --no-audit --no-fund "pnpm@$PNPM"
+          [ "$(node --version)" = "v$(cat .nvmrc)" ] || { echo "::error::Node is not $(cat .nvmrc)"; exit 1; }
+          [ "$(pnpm --version)" = "$PNPM" ] || { echo "::error::pnpm is not $PNPM"; exit 1; }
+          pnpm install --frozen-lockfile
+
+      - name: Provisioning configuration checks
+        run: |
+          pnpm check:config
+          pnpm --filter @briznex/registration exec node --test test/config.test.ts
+          pnpm --filter @briznex/web exec node --test scripts/staging/identifiers.test.ts
+
   provision:
-    name: ${{ inputs.action }} ${{ github.sha }}
+    name: ${{ inputs.action }} ${{ inputs.expected_commit }}
+    needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Environment secrets are released only after a required reviewer approves this job.
     environment: staging-provision
     steps:
-      - name: Guard the trigger, branch and confirmation
+      - name: Guard the branch, commit and environment configuration
         env:
-          CONFIRM: ${{ inputs.confirm }}
-          EVENT: ${{ github.event_name }}
+          EXPECTED: ${{ inputs.expected_commit }}
+          ACTUAL: ${{ github.sha }}
           REF: ${{ github.ref }}
           GUARD: ${{ vars.BRIZNEX_ENVIRONMENT_GUARD }}
         run: |
           fail() { echo "::error::$1"; exit 1; }
-          [ "$EVENT" = workflow_dispatch ] || fail "manual dispatch only"
-          [ "$REF" = "refs/heads/$SOURCE_BRANCH" ] || fail "run from $SOURCE_BRANCH only (got $REF)"
-          [ "$CONFIRM" = "$DATABASE" ] || fail "confirmation text does not match"
-          # Set only on the staging-provision environment: proves environment protection applies.
+          [ "$REF" = "refs/heads/$SOURCE_BRANCH" ] || fail "run from $SOURCE_BRANCH only"
+          [ "$EXPECTED" = "$ACTUAL" ] || fail "commit changed between verification and provisioning"
+          # Configuration check only: this variable exists only on the staging-provision
+          # environment, so a missing or misnamed environment stops the run. It does NOT prove that
+          # required reviewers or the deployment-branch rule are enabled; check those in Settings.
           [ "$GUARD" = briznex-staging-provision ] || fail "environment guard variable missing"
 
       - name: Check out the exact commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.expected_commit }}
           persist-credentials: false
 
       - name: Verify the checked-out commit
         env:
-          EXPECTED: ${{ github.sha }}
+          EXPECTED: ${{ inputs.expected_commit }}
         run: |
           [ "$(git rev-parse HEAD)" = "$EXPECTED" ] || { echo "::error::HEAD is not $EXPECTED"; exit 1; }
           echo "Source commit: $EXPECTED ($SOURCE_BRANCH)" >> "$GITHUB_STEP_SUMMARY"
@@ -80,9 +137,6 @@ jobs:
           [ "$(pnpm --version)" = "$PNPM" ] || { echo "::error::pnpm is not $PNPM"; exit 1; }
           pnpm install --frozen-lockfile
           echo "Node $(node --version), pnpm $(pnpm --version), Wrangler $(pnpm --filter @briznex/registration exec wrangler --version | tail -1)" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Configuration isolation check
-        run: pnpm check:config
 
       - name: Check the Cloudflare credentials are present
         env:
@@ -119,8 +173,8 @@ jobs:
           [ -z "$EXISTING" ] || { echo "::error::$DATABASE already exists ($EXISTING); nothing created"; exit 1; }
           # No jurisdiction: the staging choice does not decide production (docs/17 §6).
           pnpm exec wrangler d1 create "$DATABASE" --location apac
-          pnpm exec wrangler d1 info "$DATABASE" --json > "$RUNNER_TEMP/info.json"
-          UUID=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).uuid' "$RUNNER_TEMP/info.json")
+          pnpm exec wrangler d1 list --json > "$RUNNER_TEMP/d1-after.json"
+          UUID=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).find((d) => d.name === process.env.DATABASE).uuid' "$RUNNER_TEMP/d1-after.json")
           {
             echo "### Created $DATABASE"
             echo "Database ID: \`$UUID\`"

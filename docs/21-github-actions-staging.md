@@ -1,6 +1,6 @@
 ---
 status: Prepared. NOT run. Workflows exist only on feat/briznex-deployment-readiness; nothing is deployed or created in Cloudflare
-version: 1.0
+version: 1.1
 owner: Engineering / product owner (operator)
 approval_gate: Protected staging deployment (authorised), via GitHub Actions; product-owner approval of each run
 last_reviewed: 2026-12-08
@@ -29,19 +29,21 @@ The Turnstile widget and the Access application are still created **by you in th
 | Requirement | How it is enforced |
 |---|---|
 | Manual trigger only | The only trigger is `workflow_dispatch`: no `push`, `pull_request` or `schedule` |
-| Exact source commit | You type the full 40-character SHA. The run stops unless it equals the head of `feat/briznex-deployment-readiness`, and unless the checked-out `HEAD` equals it in both jobs |
+| Exact source commit | Both workflows take `expected_commit`: you type the full 40-character SHA. The run stops unless it equals the head of `feat/briznex-deployment-readiness`, and unless the checked-out `HEAD` equals it in every job |
 | Branch | The run stops unless it was started from `feat/briznex-deployment-readiness`. The GitHub environments also release secrets only to that branch (§4) |
 | Pinned tools | Node comes from `.nvmrc` (24.23.0) and pnpm from `packageManager` (12.25.1), both checked. Wrangler is the lockfile version (4.169.1), checked against `package.json`. `pnpm install --frozen-lockfile` |
+| Checks before credentials (provisioning) | The provisioning `verify` job has no environment and no secrets. It runs `check:config`, the registration configuration tests and the staging guard tests. The privileged `provision` job runs only if they pass |
 | Tests before deployment | The `verify` job has no secrets and runs, in order: <ul><li>format, lint and typecheck</li><li>both unit suites, run one after the other</li><li>the runtime smoke test</li><li>`check:config`</li><li>a production build plus `release:verify`. This proves production isolation; the build is never deployed</li></ul>`deploy` runs only if all of these pass |
 | Secrets | GitHub **environment** secrets, released only after a required reviewer approves the run. The Turnstile secret goes in a `0600` temporary file, which is deleted even if the step fails |
-| Provisioning separate from deployment | Two workflows, two GitHub environments and two API tokens. The provisioning token has D1 rights only; the deploy token has Workers rights only |
+| Provisioning separate from deployment | Two workflows, two GitHub environments and two API tokens. The provisioning token has D1 Edit only. The deploy token has Workers Scripts Edit plus D1 **Read**, which it uses only for the database check below |
+| Deployed database belongs to staging | Before deploying, the workflow lists the D1 databases in the account selected by the token and `CLOUDFLARE_ACCOUNT_ID`. It requires exactly one database named `briznex-leads-staging`, whose ID equals `STAGING_D1_DATABASE_ID`. A wrong account, a missing database, or an ID that belongs to another database stops the run |
 | Access before content | `protected` mode probes staging **before** anything is uploaded. It continues only if every probe redirects to `https://<your team>.cloudflareaccess.com/cdn-cgi/access/login…`, and, where Cloudflare includes the application ID (`kid`), only if that ID is your AUD. It repeats the probe after deployment |
 | Fail-closed bootstrap | `bootstrap` mode refuses any Access values, so the gateway answers every request with a generic 503 and no content. Afterwards it checks that every path gives exactly that 503 |
 | Never production | The target guard refuses: <ul><li>any Worker name except `briznex-web-staging` and `briznex-registration-staging`</li><li>any route or custom domain</li><li>a service binding to anything but the staging registration Worker</li></ul>No step runs `release:production`, and `briznex-website` is never named as a target |
 | No DNS or production database | Neither token has zone or DNS permissions. The database name is fixed in the workflow, not an input. `check-config --deploy staging` still refuses production |
 | Production registration stays closed | `check:config` enforces `REGISTRATION_OPEN=false` for production. Registration is open only in protected staging, behind Access |
 | Synthetic data only | The workflows submit no registrations. The only SQL inserts are `@example.invalid` rows, and the run deletes them and checks the table is empty |
-| Environment protection really applies | Each job checks a guard variable that exists **only** on its GitHub environment. If the environment were missing or ignored, the run would stop |
+| Environment configured (configuration check only) | Each privileged job checks a guard variable that exists **only** on its GitHub environment, so a missing or misnamed environment stops the run. **This doesn't prove that required reviewers or the deployment-branch rule are enabled.** Only Settings → Environments shows that. Check it yourself (§4.3) before the first run |
 
 **Residual risk (R-50).** A Cloudflare token with *Workers Scripts: Edit* can technically change **any** Worker in the account, including `briznex-website`. Cloudflare doesn't offer per-Worker scoping. Four things limit this:
 - the code guards above
@@ -53,7 +55,7 @@ Delete the deploy token after acceptance.
 
 ## 3. GitHub plan check (verified 2026-12-08 against GitHub's documentation)
 
-`cloudocol-rgb/briznex-website` is a **public** repository owned by a **personal** account. GitHub documents environments, environment secrets and variables, required reviewers and deployment-branch rules as **available for public repositories on every plan, including Free**. On GitHub Free those features are **not** available for **private** repositories: if the repository were made private, GitHub would ignore its protection rules and environment secrets. The guard variables (§2) then make every run fail rather than run unprotected.
+`cloudocol-rgb/briznex-website` is a **public** repository owned by a **personal** account. GitHub documents environments, environment secrets and variables, required reviewers and deployment-branch rules as **available for public repositories on every plan, including Free**. On GitHub Free those features are **not** available for **private** repositories: if the repository were made private, GitHub would ignore its protection rules and environment secrets. Environment variables would also stop being available, so the guard check (§2) would most likely fail. Treat that as a configuration check, not a guarantee: re-check Settings → Environments after any visibility change.
 
 **Consequences of a public repository:**
 - **Logs and summaries are public.** Secrets are masked automatically, and the account ID is stored as a secret so it's masked too. The run summary shows the commit, the tool versions and the D1 database ID; none of these is secret. Access probe lines print only the status and the login host.
@@ -81,12 +83,12 @@ Delete the deploy token after acceptance.
    | Setting | Value |
    |---|---|
    | Name | `briznex-staging-deploy` |
-   | Permissions | **Account** · **Workers Scripts** · **Edit** (one row only) |
+   | Permissions | **Account** · **Workers Scripts** · **Edit**, and **Account** · **D1** · **Read** (two rows) |
    | Account Resources | **Include** · *the company account* |
    | Client IP Address Filtering | empty |
    | TTL | about 30 days |
 
-   **No Zone permissions on either token.** If the first deploy fails with a permission error naming D1, add **Account · D1 · Read** to this token, and nothing else.
+   **No Zone permissions on either token.** The D1 **Read** row lets the deploy workflow confirm that the database ID belongs to `briznex-leads-staging` in this account. It can't create, change or query databases.
 6. Never paste a token or secret into chat, an issue, a commit or a screenshot.
 
 ### 4.2 Turnstile and Access (dashboard)
@@ -97,7 +99,9 @@ Delete the deploy token after acceptance.
 In the repository: **Settings** → **Environments** → **New environment**.
 
 **Environment `staging-provision`:**
-1. Tick **Required reviewers** and add yourself. Leave *Prevent self-review* off: as the only maintainer, you'd otherwise block yourself.
+1. Tick **Required reviewers** and add yourself.
+   - **Leave *Prevent self-review* unticked.** You'll be both the person who starts each run and the only reviewer. With self-review prevented, nobody could approve your runs, and every run would wait until it expired.
+   - Turn it on only after a second reviewer is added, and only if that person will approve your runs.
 2. Optionally, leave **Allow administrators to bypass configured protection rules** unticked.
 3. **Deployment branches and tags** → *Selected branches and tags* → **Add deployment branch or tag rule** → `feat/briznex-deployment-readiness`.
 4. Add these **environment secrets**:
@@ -115,7 +119,7 @@ In the repository: **Settings** → **Environments** → **New environment**.
    | `STAGING_D1_DATABASE_ID` | added after `create-database` |
 
 **Environment `staging`:**
-1. Set the same **Required reviewers** and **Deployment branches** rules as above.
+1. Set the same **Required reviewers** (with *Prevent self-review* **unticked**, for the same reason) and **Deployment branches** rules as above.
 2. Add these **environment secrets**:
 
    | Secret | Value |
@@ -133,6 +137,8 @@ In the repository: **Settings** → **Environments** → **New environment**.
    | `STAGING_TURNSTILE_SITE_KEY` | `0x…` |
    | `STAGING_ACCESS_TEAM_DOMAIN` | `https://<team>.cloudflareaccess.com`, added after Access |
    | `STAGING_ACCESS_AUD` | the AUD tag, added after Access |
+
+**Before the first run, confirm on each environment's page** that *Required reviewers* lists you and *Deployment branches* shows `feat/briznex-deployment-readiness`. The workflows can't check this for you.
 
 **Don't** create any of these as *repository* secrets or variables (Settings → Secrets and variables → Actions). Environment-level values are what make approval and the branch rule apply.
 
@@ -182,11 +188,11 @@ Every run is started the same way:
 
 | # | Workflow and inputs | Result | Then |
 |---|---|---|---|
-| 1 | *Staging provision* · `inspect` · confirm `briznex-leads-staging` | Lists `briznex*` databases (read-only) | **Stop** if `briznex-leads-staging` already exists unexpectedly |
-| 2 | *Staging provision* · `create-database` | The run summary shows the new database ID | Set `STAGING_D1_DATABASE_ID` in **both** environments |
-| 3 | *Staging provision* · `migrate-and-verify` | Migrations applied; duplicate email rejected; table empty | — |
+| 1 | *Staging provision* · `expected_commit` = branch head · `inspect` · confirm `briznex-leads-staging` | Lists `briznex*` databases (read-only) | **Stop** if `briznex-leads-staging` already exists unexpectedly |
+| 2 | *Staging provision* · same commit · `create-database` | The run summary shows the new database ID | Set `STAGING_D1_DATABASE_ID` in **both** environments |
+| 3 | *Staging provision* · same commit · `migrate-and-verify` | Migrations applied; duplicate email rejected; table empty | — |
 | 4 | Dashboard: Turnstile widget (§4.2) | Site key and secret | Set `STAGING_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` |
-| 5 | *Staging deploy* · `expected_commit` = branch head · `bootstrap` · confirm `deploy protected staging` | Both Workers deployed; every path gives the generic 503; the registration Worker is unreachable | — |
+| 5 | *Staging deploy* · `expected_commit` = branch head · `bootstrap` · confirm `deploy protected staging` | Database ID verified as `briznex-leads-staging`; both Workers deployed; every path gives the generic 503; the registration Worker is unreachable | — |
 | 6 | Dashboard: enable Access on `briznex-web-staging` (§4.2) | Team domain and AUD | Set `STAGING_ACCESS_TEAM_DOMAIN` and `STAGING_ACCESS_AUD` in `staging` |
 | 7 | *Staging deploy* · same commit · `protected` | Access verified **before** upload, deployed, verified again, unauthenticated checks pass | Hosted acceptance (§6) |
 
