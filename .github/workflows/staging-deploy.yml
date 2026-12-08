@@ -1,15 +1,15 @@
 # Protected staging deployment (docs/21). Manual only: never runs on push or pull request.
 #
 # Deploys ONLY briznex-registration-staging (no public URL) and briznex-web-staging (workers.dev,
-# Access-protected). Token: Account · Workers Scripts · Edit and Account · D1 · Read.
+# protected by HTTP Basic authentication in its gateway; D171, ADR-023).
+# Token: Account · Workers Scripts · Edit and Account · D1 · Read.
 # It never runs `pnpm release:production`, never deploys briznex-website,
 # and its API token has no zone or DNS permissions, so it cannot change briznex.com routes or DNS.
 #
-# Modes:
-#   bootstrap  Access is not configured yet. The gateway answers every request with a generic 503
-#              and no content (fail-closed), so the Worker can exist before Access protects it.
-#   protected  Access must ALREADY redirect every probe to this team's login BEFORE anything is
-#              uploaded; the run stops otherwise. Checked again after deployment.
+# The staging credentials come from the `staging` environment secrets STAGING_AUTH_USERNAME and
+# STAGING_AUTH_PASSWORD. They are uploaded as Worker secrets in the same version as the code, so
+# no version of the website Worker is ever live without them, and the gateway answers 503 if they
+# are missing or weak. They are never written to vars, build output, the repository or logs.
 name: Staging deploy
 
 on:
@@ -19,11 +19,6 @@ on:
         description: 'Full 40-character commit SHA you approve for deployment (must be the branch head)'
         required: true
         type: string
-      mode:
-        description: 'bootstrap (fail-closed 503) or protected (requires verified Access)'
-        required: true
-        type: choice
-        options: [bootstrap, protected]
       confirm:
         description: 'Type exactly: deploy protected staging'
         required: true
@@ -113,7 +108,7 @@ jobs:
           pnpm release:verify
 
   deploy:
-    name: Deploy ${{ inputs.mode }} ${{ inputs.expected_commit }}
+    name: Deploy ${{ inputs.expected_commit }}
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -156,7 +151,6 @@ jobs:
       - name: Install pinned pnpm and dependencies (frozen lockfile)
         env:
           COMMIT: ${{ inputs.expected_commit }}
-          MODE: ${{ inputs.mode }}
         run: |
           PNPM=$(node -p "require('./package.json').packageManager.split('@')[1]")
           npm install --global --no-audit --no-fund "pnpm@$PNPM"
@@ -165,7 +159,7 @@ jobs:
           [ "$(pnpm --filter @briznex/web exec wrangler --version | tail -1 | grep -o '[0-9.]*$')" = "$WRANGLER" ] \
             || { echo "::error::Wrangler is not the pinned $WRANGLER"; exit 1; }
           {
-            echo "### Protected staging: $MODE"
+            echo "### Protected staging (HTTP Basic authentication)"
             echo "- Source commit: \`$COMMIT\` ($SOURCE_BRANCH)"
             echo "- Node $(node --version), pnpm $(pnpm --version), Wrangler $WRANGLER"
             echo "- Targets: briznex-registration-staging, briznex-web-staging (nothing else)"
@@ -176,8 +170,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          STAGING_AUTH_USERNAME: ${{ secrets.STAGING_AUTH_USERNAME }}
+          STAGING_AUTH_PASSWORD: ${{ secrets.STAGING_AUTH_PASSWORD }}
         run: |
-          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURNSTILE_SECRET_KEY; do
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURNSTILE_SECRET_KEY STAGING_AUTH_USERNAME STAGING_AUTH_PASSWORD; do
             [ -n "${!v}" ] || { echo "::error::$v is missing from the staging environment secrets"; exit 1; }
           done
 
@@ -210,21 +206,10 @@ jobs:
         env:
           STAGING_D1_DATABASE_ID: ${{ vars.STAGING_D1_DATABASE_ID }}
           STAGING_TURNSTILE_SITE_KEY: ${{ vars.STAGING_TURNSTILE_SITE_KEY }}
-          STAGING_ACCESS_TEAM_DOMAIN: ${{ inputs.mode == 'protected' && vars.STAGING_ACCESS_TEAM_DOMAIN || '' }}
-          STAGING_ACCESS_AUD: ${{ inputs.mode == 'protected' && vars.STAGING_ACCESS_AUD || '' }}
-          MODE: ${{ inputs.mode }}
         run: |
-          node scripts/staging/identifiers.ts --mode "$MODE"
+          node scripts/staging/identifiers.ts --mode deploy
           (cd ../registration && node scripts/check-config.ts --deploy staging)
           git -C ../.. diff --stat
-
-      - name: Require verified Access protection BEFORE uploading content
-        if: inputs.mode == 'protected'
-        working-directory: apps/web
-        env:
-          STAGING_ACCESS_TEAM_DOMAIN: ${{ vars.STAGING_ACCESS_TEAM_DOMAIN }}
-          STAGING_ACCESS_AUD: ${{ vars.STAGING_ACCESS_AUD }}
-        run: node scripts/staging/verify-access.ts
 
       - name: Build the staging export
         env:
@@ -234,44 +219,49 @@ jobs:
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.STAGING_TURNSTILE_SITE_KEY }}
         run: pnpm build
 
-      - name: Write the Turnstile secret to a temporary file
+      - name: Write the Worker secrets to temporary files (validated, never printed)
+        working-directory: apps/web
         env:
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          STAGING_AUTH_USERNAME: ${{ secrets.STAGING_AUTH_USERNAME }}
+          STAGING_AUTH_PASSWORD: ${{ secrets.STAGING_AUTH_PASSWORD }}
+        # Refuses a missing, short (< 32 characters) or non-random password, a password that
+        # contains the username, and Cloudflare's Turnstile test secrets. Files are mode 0600.
         run: |
           umask 077
-          node -e 'require("fs").writeFileSync(process.argv[1], JSON.stringify({ TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY }))' \
-            "$RUNNER_TEMP/staging-secrets.json"
+          node scripts/staging/write-secrets.ts turnstile "$RUNNER_TEMP/registration-secrets.json"
+          node scripts/staging/write-secrets.ts auth "$RUNNER_TEMP/web-secrets.json"
 
       - name: Deploy briznex-registration-staging (no public URL)
         working-directory: apps/registration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy --env staging --secrets-file "$RUNNER_TEMP/staging-secrets.json"
+        run: pnpm exec wrangler deploy --env staging --secrets-file "$RUNNER_TEMP/registration-secrets.json"
 
-      - name: Remove the temporary secrets file
-        if: always()
-        run: rm -f "$RUNNER_TEMP/staging-secrets.json"
-
-      - name: Deploy briznex-web-staging (gateway and assets)
+      - name: Deploy briznex-web-staging (gateway, assets and credentials in one version)
         working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy -c wrangler.staging.json
+          COMMIT: ${{ inputs.expected_commit }}
+        run: |
+          pnpm exec wrangler deploy -c wrangler.staging.json \
+            --secrets-file "$RUNNER_TEMP/web-secrets.json" --var "STAGING_BUILD:$COMMIT"
 
-      - name: Post-deployment Access check
-        if: inputs.mode == 'protected'
-        working-directory: apps/web
-        env:
-          STAGING_ACCESS_TEAM_DOMAIN: ${{ vars.STAGING_ACCESS_TEAM_DOMAIN }}
-          STAGING_ACCESS_AUD: ${{ vars.STAGING_ACCESS_AUD }}
-        run: node scripts/staging/verify-access.ts
+      - name: Remove the temporary secrets files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/registration-secrets.json" "$RUNNER_TEMP/web-secrets.json"
 
-      - name: Unauthenticated hosted checks (no content exposed, registration Worker unreachable)
+      - name: Hosted acceptance checks (after a bounded wait for this build)
         env:
-          STAGING_CHECK_SCOPE: unauthenticated
-          STAGING_EXPECT: ${{ inputs.mode == 'protected' && 'access' || 'bootstrap' }}
+          STAGING_AUTH_USERNAME: ${{ secrets.STAGING_AUTH_USERNAME }}
+          STAGING_AUTH_PASSWORD: ${{ secrets.STAGING_AUTH_PASSWORD }}
+          STAGING_EXPECT_BUILD: ${{ inputs.expected_commit }}
+          # Up to 12 signed-in probes, 10 seconds apart, until the gateway reports this commit.
+          # The wait only decides when the checks start; each check runs once and must pass.
+          STAGING_READY_ATTEMPTS: '12'
+          STAGING_READY_DELAY_MS: '10000'
         run: |
           node qa/staging-check.mjs
-          echo "- Unauthenticated hosted checks passed (expectation: $STAGING_EXPECT)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Hosted acceptance checks passed for this commit" >> "$GITHUB_STEP_SUMMARY"
