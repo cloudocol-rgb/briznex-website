@@ -88,6 +88,9 @@ sources: All phases
 | R-32 | One unexplained failure of the workerd runtime smoke test (later runs passed); output not captured | L / L | Capture logs on failure; re-check in CI | Engineering |
 | R-33 | Staging exposed if the Access application is missing or wrong at first deployment | L / H | Create Access before deploying; gateway verifies the Access token and fails closed without team and AUD; preview URLs off; registration Worker has no URL | Engineering + product owner |
 | R-34 | Account ownership unclear (personal vs company Cloudflare account) | M / H | Provisioning blocked until confirmed (doc 17 §3) | Product owner |
+| R-50 | The staging deploy token (*Workers Scripts: Edit*) can technically modify any Worker in the account, including `briznex-website` | L / H | Target guard in code and tests; required reviewer; deployment-branch rule; 30-day expiry; delete after acceptance | Product owner |
+| R-51 | Public repository: Actions logs and summaries are public | M / L | Secrets masked (account ID stored as a secret); only identifiers, versions and statuses printed; no personal data in workflows | Engineering |
+| R-52 | Making the repository private on GitHub Free silently drops environment protection | L / H | Guard variables exist only on the environments, so runs fail closed; re-plan before any visibility change | Product owner |
 | R-35 | Gateway runs before every asset: free-plan request limit reached → 429 in staging | L / L | Staging volume small; measure | Engineering |
 | R-36 | Access signing keys rotate (6 weeks); certs endpoint unavailable → staging denies everyone | L / L | Keys fetched and cached 10 minutes; fail closed by design | Engineering |
 | R-37 | Email provider choice drives cross-border processing and duplicate behaviour | M / M | Options and considerations in doc 17 §10; decision needs privacy review | Product owner + counsel |

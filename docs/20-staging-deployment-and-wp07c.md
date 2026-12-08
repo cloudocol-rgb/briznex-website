@@ -8,6 +8,8 @@ last_reviewed: 2026-12-08
 
 # Protected staging deployment and WP-07C acceptance
 
+> **Primary route since D166:** run §4 through the manual GitHub Actions workflows in [doc 21](21-github-actions-staging.md). The commands below remain the manual fallback and the reference for what the workflows do; §5 (hosted acceptance) and §6 (recovery) apply to both.
+
 ## 1. Status
 
 **Nothing was created or deployed in Cloudflare by this work.** The session that prepared this document has no Cloudflare credentials, and its network proxy blocks:

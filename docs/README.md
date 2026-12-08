@@ -26,6 +26,7 @@ This folder is the source of truth for the Briznex marketing website from WP-01 
 | [18-production-deployment.md](18-production-deployment.md) | Production website hosting, release scripts, safeguards, release authorisation, dashboard settings, rollback, launch blockers |
 | [19-wp08a-qa-report.md](19-wp08a-qa-report.md) | WP-08A local QA: accessibility, browsers, Lighthouse, SEO, security headers, release authorisation, launch checklist |
 | [20-staging-deployment-and-wp07c.md](20-staging-deployment-and-wp07c.md) | Protected staging: exact operator procedure, hosted acceptance (WP-07C, WP-08 hosted), recovery |
+| [21-github-actions-staging.md](21-github-actions-staging.md) | Protected staging through manual GitHub Actions: workflows, safeguards, token permissions, secrets and variables, browser instructions |
 | [adr/](adr/) | Architecture decision records |
 
 ## Rules of authority
