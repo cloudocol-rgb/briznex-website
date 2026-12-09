@@ -2,23 +2,23 @@ import type { Metadata } from 'next';
 import {
   AboutBriznex,
   Audience,
-  Capabilities,
   Closing,
-  Foundation,
+  Control,
   Hero,
   HomeFaq,
+  Pillars,
   Showcase,
   Statement,
-  Trade,
+  Workflow,
 } from '@/components/home/HomeSections';
 import { site } from '@/config/site';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
-    title: `${site.name} | Business management software for trading businesses`,
+    title: `${site.name} | Trade operations software for import, export and B2B trade`,
     description:
-      'Business management software in development for traders, wholesalers and distributors, starting with products and stock.',
+      'Trade operations software in development for importers, exporters and B2B traders: proforma invoices, deliveries, payments, bank matching and VAT records.',
     url: '/',
     type: 'website',
     siteName: site.name,
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * V3 homepage (approved 2026-12-08): product understanding → business relevance → capability
- * exploration → trust → early access.
+ * Homepage (V3 design, content alignment 2026-12-09): what Briznex is → who it is for → what it
+ * covers → how it works → who sees what → who builds it → questions → early access.
  */
 export default function HomePage() {
   return (
@@ -36,10 +36,10 @@ export default function HomePage() {
       <Hero />
       <Audience />
       <Statement />
-      <Capabilities />
+      <Pillars />
       <Showcase />
-      <Trade />
-      <Foundation />
+      <Workflow />
+      <Control />
       <AboutBriznex />
       <HomeFaq />
       <Closing />

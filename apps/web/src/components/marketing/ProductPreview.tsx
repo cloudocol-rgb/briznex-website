@@ -1,23 +1,31 @@
 import type { ReactNode } from 'react';
 import {
-  sampleProducts,
-  sampleSummary,
-  statusLabel,
-  stockStatus,
-  unitsLabel,
-  type SampleProduct,
+  dealAdvance,
+  dealBalance,
+  dealSubtotal,
+  dealTotal,
+  dealVat,
+  npr,
+  purchaseVat,
+  sampleCheques,
+  sampleDeal,
+  sampleDeals,
+  samplePayments,
+  sampleStatement,
+  sampleVat,
 } from '@/content/sample-data';
 import { cx } from '@/lib/cx';
 
 /*
- * Illustrative product previews. Each is wrapped in a figure with role="img" and a full text
- * description; the visual parts are aria-hidden so the sample interface is never announced or
- * operated as a real control.
+ * Illustrative product previews built from one synthetic sample deal (content/sample-data.ts).
+ * Each is wrapped in a figure whose role="img" carries a full text description; the visual parts
+ * are aria-hidden, so the sample interface is never announced or operated as a real control.
  */
 
-export function StockMark({ onHand }: { onHand: number }) {
-  const s = stockStatus(onHand);
-  return <span className={`mk-st mk-st-${s}`}>{statusLabel[s]}</span>;
+type Tone = 'ok' | 'low' | 'out' | 'brand' | 'neutral';
+
+export function Mark({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return <span className={`mk-st mk-st-${tone}`}>{children}</span>;
 }
 
 export function PreviewFigure({
@@ -25,13 +33,11 @@ export function PreviewFigure({
   caption,
   children,
   className,
-  captionClassName,
 }: {
   label: string;
   caption?: string;
   children: ReactNode;
   className?: string;
-  captionClassName?: string;
 }) {
   return (
     <figure className={className}>
@@ -39,12 +45,7 @@ export function PreviewFigure({
         <div aria-hidden="true">{children}</div>
       </div>
       {caption && (
-        <figcaption
-          className={cx(
-            'mt-3 text-caption text-fg-muted in-[.tone-dark]:text-fg-inverse-muted',
-            captionClassName,
-          )}
-        >
+        <figcaption className="mt-3 text-caption text-fg-muted in-[.tone-dark]:text-fg-inverse-muted">
           {caption}
         </figcaption>
       )}
@@ -52,194 +53,418 @@ export function PreviewFigure({
   );
 }
 
-const product = (sku: string) => sampleProducts.find((p) => p.sku === sku) as SampleProduct;
-
-/** Capability close-up: one product record, field by field. */
-export function RecordFields({ sku = 'GRN-RIC-025' }: { sku?: string }) {
-  const p = product(sku);
+/** Quote → Finalised → Production → Delivered, with the current stage marked. */
+function StageTrack({ compact }: { compact?: boolean }) {
   return (
-    <div className="mk-zoom rounded-sm border border-line bg-canvas p-4 md:p-7">
-      <div className="mk-ui">
-        <div className="mk-ui-h">
-          <b>Product record</b>
-          <span>Catalogue</span>
-        </div>
-        <div className="mk-fields">
-          <div className="mk-wide">
-            <span>Product name</span>
-            <b>{p.name}</b>
-          </div>
-          <div>
-            <span>SKU</span>
-            <b className="mk-sku !text-[14px]">{p.sku}</b>
-          </div>
-          <div>
-            <span>Category</span>
-            <b>{p.category}</b>
-          </div>
-          <div>
-            <span>Unit</span>
-            <b>{p.unit}</b>
-          </div>
-          <div>
-            <span>Pack size</span>
-            <b>{p.pack}</b>
-          </div>
-          <div className="mk-wide">
-            <span>Description</span>
-            <b>{p.description}</b>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ol className={cx('mk-stages', compact && 'mk-stages-compact')}>
+      {sampleDeal.stages.map((stage, i) => (
+        <li
+          key={stage}
+          className={
+            i < sampleDeal.currentStage ? 'mk-done' : i === sampleDeal.currentStage ? 'mk-now' : ''
+          }
+        >
+          <span>{stage}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
-/** Capability close-up: the products that need attention, enlarged. */
-export function AttentionList() {
-  const rows = sampleProducts.filter((p) => stockStatus(p.onHand) !== 'ok');
+const amount = (n: number) => <span className="tabular-nums">{npr(n)}</span>;
+
+/* ---------- Hero: one deal and the records attached to it ---------- */
+
+export function DealComposition() {
+  const linked = [
+    {
+      label: 'Advance received',
+      value: npr(dealAdvance),
+      mark: <Mark tone="ok">Matched to bank</Mark>,
+    },
+    {
+      label: `Cheque ${sampleCheques[0]!.no}`,
+      value: npr(sampleCheques[0]!.amount),
+      mark: <Mark tone="low">Due 18 Dec</Mark>,
+    },
+    {
+      label: `Sales VAT · ${sampleVat.period.split(' ')[0]}`,
+      value: npr(dealVat),
+      mark: <Mark tone="ok">Recorded</Mark>,
+    },
+  ];
   return (
-    <div className="mk-zoom rounded-sm border border-line bg-canvas p-4 md:p-7">
+    <div className="mk-deal">
       <div className="mk-ui">
         <div className="mk-ui-h">
-          <b>Needs attention</b>
-          <span>
-            {rows.length} of {sampleProducts.length} products
-          </span>
+          <b>Proforma invoice</b>
+          <span className="mk-sku">{sampleDeal.pi}</span>
+        </div>
+        <dl className="mk-meta">
+          <div>
+            <dt>Client</dt>
+            <dd>{sampleDeal.client}</dd>
+          </div>
+          <div>
+            <dt>Issued</dt>
+            <dd>{sampleDeal.issued}</dd>
+          </div>
+          <div>
+            <dt>Advance</dt>
+            <dd>{sampleDeal.advancePercent}%</dd>
+          </div>
+        </dl>
+        <div className="border-y border-line-subtle px-3.5 py-3">
+          <StageTrack />
         </div>
         <table>
           <thead>
             <tr>
-              <th>Product</th>
-              <th className="mk-n">On hand</th>
-              <th>Status</th>
+              <th>Item</th>
+              <th className="mk-n mk-hide-s">Qty</th>
+              <th className="mk-n mk-hide-s">Rate</th>
+              <th className="mk-n">Amount</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((p) => (
-              <tr key={p.sku}>
-                <td className="mk-pn">
-                  {p.name}
-                  <br />
-                  <span className="mk-sku font-normal">{p.sku}</span>
+            {sampleDeal.lines.map((l) => (
+              <tr key={l.item}>
+                <td className="mk-pn">{l.item}</td>
+                <td className="mk-n mk-hide-s">
+                  {l.qty.toLocaleString('en-IN')} {l.unit}
                 </td>
-                <td className="mk-n">
-                  <b className="text-[17px] font-semibold">{p.onHand}</b>{' '}
-                  <span className="text-fg-muted">{unitsLabel(p)}</span>
-                </td>
+                <td className="mk-n mk-hide-s">{npr(l.rate)}</td>
+                <td className="mk-n">{npr(l.qty * l.rate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <dl className="mk-totals">
+          <dt>Subtotal</dt>
+          <dd>{amount(dealSubtotal)}</dd>
+          <dt>VAT {sampleDeal.vatPercent}%</dt>
+          <dd>{amount(dealVat)}</dd>
+          <dt className="mk-grand">Total</dt>
+          <dd className="mk-grand">NPR {amount(dealTotal)}</dd>
+        </dl>
+      </div>
+      <ul className="mk-linked">
+        {linked.map((item) => (
+          <li key={item.label}>
+            <span className="text-fg-muted">{item.label}</span>
+            <b className="mt-1 block text-[15px] font-semibold tabular-nums">NPR {item.value}</b>
+            <span className="mt-1.5 block">{item.mark}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------- Showcase: four operational scenarios around the same deal ---------- */
+
+export type View = 'trade' | 'payments' | 'bank' | 'vat';
+
+function Window({ title, meta, children }: { title: string; meta: string; children: ReactNode }) {
+  return (
+    <div className="mk-ui mx-auto max-w-[900px]">
+      <div className="mk-ui-h">
+        <b>{title}</b>
+        <span>{meta}</span>
+      </div>
+      <div className="mk-app">{children}</div>
+    </div>
+  );
+}
+
+const stageTone = (stage: string): Tone =>
+  stage === 'Delivered' ? 'ok' : stage === 'Production' ? 'brand' : 'neutral';
+
+function TradeView() {
+  return (
+    <Window title="Trade operations" meta={`${sampleDeals.length} open deals · sample data`}>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Deal</th>
+              <th className="mk-hide-s">Client</th>
+              <th>Stage</th>
+              <th className="mk-n mk-hide-s">Value (NPR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sampleDeals.map((d) => (
+              <tr key={d.pi} className={d.pi === sampleDeal.pi ? 'mk-sel' : undefined}>
                 <td>
-                  <StockMark onHand={p.onHand} />
+                  <span className="mk-sku">{d.pi}</span>
+                  <span className="mk-sub">{d.next}</span>
+                </td>
+                <td className="mk-hide-s">{d.client}</td>
+                <td>
+                  <Mark tone={stageTone(d.stage)}>{d.stage}</Mark>
+                </td>
+                <td className="mk-n mk-hide-s">{npr(d.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <aside>
+        <div className="p-3.5">
+          <span className="mk-sku">{sampleDeal.pi}</span>
+          <div className="mk-pn mt-0.5 text-[14px]">{sampleDeal.client}</div>
+        </div>
+        <div className="border-y border-line-subtle px-3.5 py-3">
+          <StageTrack compact />
+        </div>
+        <dl className="mk-kv">
+          <dt>Production</dt>
+          <dd>
+            {sampleDeal.production.ready} of {sampleDeal.production.of} milestones
+          </dd>
+          <dt>Next</dt>
+          <dd>{sampleDeal.production.milestone}</dd>
+          <dt>Advance in</dt>
+          <dd>{npr(dealAdvance)}</dd>
+          <dt>Balance due</dt>
+          <dd>{npr(dealBalance)}</dd>
+        </dl>
+      </aside>
+    </Window>
+  );
+}
+
+function PaymentsView() {
+  return (
+    <Window title="Payments and cheques" meta="December · sample data">
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th className="mk-hide-s">Date</th>
+              <th>Party</th>
+              <th className="mk-hide-s">Type</th>
+              <th className="mk-n">NPR</th>
+            </tr>
+          </thead>
+          <tbody>
+            {samplePayments.map((p) => (
+              <tr key={p.date + p.kind}>
+                <td className="mk-hide-s tabular-nums">{p.date}</td>
+                <td>
+                  <span className="mk-pn">{p.party}</span>
+                  <span className="mk-sub">
+                    <span className="mk-only-s">{p.date} · </span>
+                    {p.ref}
+                  </span>
+                </td>
+                <td className="mk-hide-s">{p.kind}</td>
+                <td className={cx('mk-n', p.dir === 'in' ? 'mk-in' : undefined)}>
+                  {p.dir === 'in' ? '+' : '−'}
+                  {npr(p.amount)}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
-  );
-}
-
-type View = 'catalogue' | 'stock';
-
-/** The showcase workspace: product list with a record aside, in catalogue or stock view. */
-export function Workspace({ view }: { view: View }) {
-  const selected = product(view === 'catalogue' ? 'GRN-RIC-025' : 'OIL-SUN-001');
-  const summary = sampleSummary();
-  return (
-    <div className="mk-ui mx-auto max-w-[860px]">
-      <div className="mk-ui-h">
-        <b>{view === 'catalogue' ? 'Products' : 'Stock levels'}</b>
-        <span>
-          {view === 'catalogue'
-            ? `${sampleProducts.length} sample products`
-            : `${summary.ok} in stock · ${summary.low} low · ${summary.out} out`}
-        </span>
-      </div>
-      <div className="mk-app">
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                {view === 'catalogue' ? (
-                  <>
-                    <th className="mk-hide-s">SKU</th>
-                    <th className="mk-hide-s">Category</th>
-                    <th>Unit</th>
-                  </>
-                ) : (
-                  <>
-                    <th className="mk-n">On hand</th>
-                    <th>Status</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {sampleProducts.map((p) => (
-                <tr key={p.sku} className={p.sku === selected.sku ? 'mk-sel' : undefined}>
-                  <td className="mk-pn">{p.name}</td>
-                  {view === 'catalogue' ? (
-                    <>
-                      <td className="mk-hide-s">
-                        <span className="mk-sku">{p.sku}</span>
-                      </td>
-                      <td className="mk-hide-s">{p.category}</td>
-                      <td>{p.unit}</td>
-                    </>
-                  ) : (
-                    <>
-                      <td className="mk-n">{p.onHand}</td>
-                      <td>
-                        <StockMark onHand={p.onHand} />
-                      </td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <aside>
+        <div className="p-3.5">
+          <b className="text-[13px] font-semibold">Post-dated cheques</b>
+          <span className="mk-sub">Issued to suppliers</span>
         </div>
-        <aside>
-          <div className="p-3.5">
-            <span className="mk-sku">{selected.sku}</span>
-            <div className="mk-pn mt-0.5 text-[14px]">{selected.name}</div>
-          </div>
-          {view === 'stock' && (
-            <div className="px-3.5 pb-3.5">
-              <div className="mk-qty">
-                {selected.onHand}
-                <small>{unitsLabel(selected)} on hand</small>
+        <ul className="border-t border-line-subtle">
+          {sampleCheques.map((c, i) => (
+            <li key={c.no} className="border-b border-line-subtle px-3.5 py-3 last:border-b-0">
+              <div className="flex justify-between gap-3">
+                <span className="mk-sku">No. {c.no}</span>
+                <b className="font-semibold tabular-nums">{npr(c.amount)}</b>
               </div>
-              <div className="mt-2">
-                <StockMark onHand={selected.onHand} />
+              <div className="mt-1 flex justify-between gap-3">
+                <span className="text-fg-muted">{c.due}</span>
+                <Mark tone={i === 0 ? 'low' : 'neutral'}>{c.status}</Mark>
               </div>
-            </div>
-          )}
-          <dl className="mk-kv border-t border-line-subtle">
-            <dt>Category</dt>
-            <dd>{selected.category}</dd>
-            <dt>Unit</dt>
-            <dd>{selected.unit}</dd>
-            <dt>Pack size</dt>
-            <dd>{selected.pack}</dd>
-            {view === 'catalogue' && (
-              <>
-                <dt>Description</dt>
-                <dd>{selected.description}</dd>
-              </>
-            )}
-          </dl>
-        </aside>
-      </div>
-    </div>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </Window>
   );
 }
 
-/** Text equivalents for the workspace previews (used as figure descriptions). */
+function BankView() {
+  const matched = sampleStatement.lines.filter((l) => l.match).length;
+  const open = sampleStatement.lines.length - matched;
+  return (
+    <Window title="Bank matching" meta={`${matched} matched · ${open} to review`}>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Statement line</th>
+              <th className="mk-n">NPR</th>
+              <th className="mk-hide-s">Matched to</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sampleStatement.lines.map((l) => (
+              <tr key={l.text} className={l.match ? undefined : 'mk-sel'}>
+                <td>
+                  <span className="mk-sku">{l.text}</span>
+                  <span className="mk-sub">{l.date}</span>
+                  <span className="mk-only-s mt-1 block">
+                    {l.match ? (
+                      <Mark tone="ok">Matched</Mark>
+                    ) : (
+                      <Mark tone="low">Needs review</Mark>
+                    )}
+                  </span>
+                </td>
+                <td className={cx('mk-n', l.dir === 'in' ? 'mk-in' : undefined)}>
+                  {l.dir === 'in' ? '+' : '−'}
+                  {npr(l.amount)}
+                </td>
+                <td className="mk-hide-s">
+                  {l.match ? (
+                    <Mark tone="ok">{l.match}</Mark>
+                  ) : (
+                    <Mark tone="low">Needs review</Mark>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <aside>
+        <div className="p-3.5">
+          <b className="text-[13px] font-semibold">Statement</b>
+          <span className="mk-sub">{sampleStatement.bank}</span>
+        </div>
+        <dl className="mk-kv border-t border-line-subtle">
+          <dt>Lines imported</dt>
+          <dd>{sampleStatement.lines.length}</dd>
+          <dt>Matched</dt>
+          <dd>{matched}</dd>
+          <dt>To review</dt>
+          <dd>{open}</dd>
+        </dl>
+        <p className="border-t border-line-subtle px-3.5 py-3 text-fg-muted">
+          A service charge with no recorded payment is left for you to review.
+        </p>
+      </aside>
+    </Window>
+  );
+}
+
+function VatView() {
+  const register = (title: string, rows: typeof sampleVat.sales) => (
+    <table>
+      <thead>
+        <tr>
+          <th>{title}</th>
+          <th className="mk-n mk-hide-s">Taxable</th>
+          <th className="mk-n">VAT</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.ref}>
+            <td>
+              <span className="mk-pn">{r.party}</span>
+              <span className="mk-sub">{r.ref}</span>
+            </td>
+            <td className="mk-n mk-hide-s">{npr(r.taxable)}</td>
+            <td className="mk-n">{npr(r.vat)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  return (
+    <Window title="VAT records" meta={`${sampleVat.period} · sample data`}>
+      <div>
+        {register('Sales register', sampleVat.sales)}
+        <div className="border-t border-line-subtle">
+          {register('Purchase register', sampleVat.purchases)}
+        </div>
+      </div>
+      <aside>
+        <div className="p-3.5">
+          <b className="text-[13px] font-semibold">{sampleVat.period}</b>
+          <span className="mk-sub">VAT position</span>
+        </div>
+        <dl className="mk-kv border-t border-line-subtle">
+          <dt>Sales VAT</dt>
+          <dd>{npr(dealVat)}</dd>
+          <dt>Purchase VAT</dt>
+          <dd>{npr(purchaseVat)}</dd>
+          <dt>Net VAT</dt>
+          <dd className="font-semibold">{npr(sampleVat.net)}</dd>
+        </dl>
+        <p className="border-t border-line-subtle px-3.5 py-3 text-fg-muted">
+          Records for your accountant to review.
+        </p>
+      </aside>
+    </Window>
+  );
+}
+
+export function Workspace({ view }: { view: View }) {
+  if (view === 'trade') return <TradeView />;
+  if (view === 'payments') return <PaymentsView />;
+  if (view === 'bank') return <BankView />;
+  return <VatView />;
+}
+
+/** Text equivalents for the workspace previews (figure descriptions). */
 export const workspaceLabel: Record<View, string> = {
-  catalogue:
-    'Illustrative preview with sample data: a product catalogue of six sample products with SKU, category and unit, with the record for Basmati rice 25 kg open: category Grains, unit Bag, pack size 25 kg. Briznex is in development; this is not a released product.',
-  stock:
-    'Illustrative preview with sample data: stock levels for six sample products, three in stock, two low and one out of stock, with Sunflower oil 1 L selected at 36 bottles on hand, low stock. Briznex is in development; this is not a released product.',
+  trade: `Illustrative preview with sample data: four open deals. ${sampleDeal.pi} for ${sampleDeal.client} is selected: in production, ${sampleDeal.production.ready} of ${sampleDeal.production.of} milestones complete, advance of NPR ${npr(dealAdvance)} received and NPR ${npr(dealBalance)} balance due. Briznex is in development; this is not a released product.`,
+  payments: `Illustrative preview with sample data: December payments. A client receipt of NPR ${npr(dealAdvance)}, a supplier payout of NPR 3,60,000 and a freight expense of NPR 42,500 with proof attached. Two post-dated supplier cheques of NPR 3,00,000 each, due 18 December and 15 January. Briznex is in development; this is not a released product.`,
+  bank: `Illustrative preview with sample data: four imported bank statement lines. Three are matched to recorded payments: the client advance, the supplier payout and the freight expense. A service charge of NPR 1,250 has no matching record and is left for review. Briznex is in development; this is not a released product.`,
+  vat: `Illustrative preview with sample data: VAT records for ${sampleVat.period}. Sales VAT of NPR ${npr(dealVat)}, purchase VAT of NPR ${npr(purchaseVat)} and a net VAT position of NPR ${npr(sampleVat.net)}, as records for an accountant to review. Briznex is in development; this is not a released product.`,
 };
+
+/* ---------- Control: who sees what ---------- */
+
+export function RoleMatrix({
+  roles,
+  areas,
+}: {
+  roles: readonly string[];
+  areas: readonly { area: string; access: readonly boolean[]; vault?: boolean }[];
+}) {
+  return (
+    <div className="mk-ui">
+      <div className="mk-ui-h">
+        <b>Access by role</b>
+        <span>Illustrative</span>
+      </div>
+      <table className="mk-matrix">
+        <thead>
+          <tr>
+            <th>Area</th>
+            {roles.map((r) => (
+              <th key={r} className="text-center">
+                {r}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {areas.map((a) => (
+            <tr key={a.area} className={a.vault ? 'mk-sel' : undefined}>
+              <td className="mk-pn">{a.area}</td>
+              {a.access.map((on, i) => (
+                <td key={roles[i]} className="text-center">
+                  {on ? <span className="mk-yes">✓</span> : <span className="mk-no">—</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

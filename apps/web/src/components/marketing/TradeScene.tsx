@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 /*
  * Original line drawings of trading environments, in one consistent language: front elevations
  * on a ground line with dimension ticks, 1.25 px ink hairlines, and one item drawn in Precision
- * Indigo with a leader to its product code. They depict environments, not Briznex customers.
+ * Indigo with a leader to the sample deal it belongs to. They depict environments, not Briznex customers.
  */
 
-export type SceneKind = 'wholesale' | 'distribution' | 'trading' | 'growing';
+export type SceneKind = 'wholesale' | 'distribution' | 'port' | 'factory';
 
 const INK = 'var(--color-neutral-700)';
 const SOFT = 'var(--color-neutral-300)';
@@ -45,6 +45,36 @@ function Row({ x, base, sizes, hl }: { x: number; base: number; sizes: number[][
         <Box key={i} x={offsets[i] ?? x} y={base - h} w={w} h={h} hl={i === hl} />
       ))}
     </>
+  );
+}
+
+/** A shipping container in elevation: ribbed side, doors at the right end. */
+function Container({ x, y, hl }: { x: number; y: number; hl?: boolean }) {
+  const stroke = hl ? BRAND : INK;
+  return (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width="56"
+        height="26"
+        fill={hl ? 'var(--color-indigo-50)' : '#fff'}
+        stroke={stroke}
+        strokeWidth={hl ? 1.5 : 1.25}
+      />
+      {[8, 16, 24, 32, 40].map((dx) => (
+        <line
+          key={dx}
+          x1={x + dx}
+          y1={y + 4}
+          x2={x + dx}
+          y2={y + 22}
+          stroke={hl ? BRAND : SOFT}
+          strokeWidth="1"
+        />
+      ))}
+      <line x1={x + 48} y1={y} x2={x + 48} y2={y + 26} stroke={stroke} strokeWidth="1" />
+    </g>
   );
 }
 
@@ -131,7 +161,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
           [38, 30],
         ]}
       />
-      <Tag from={[160, 111]} at={[214, 18]} code="GRN-RIC-025" />
+      <Tag from={[160, 111]} at={[214, 18]} code="PI-2026-019" />
     </>
   ),
   distribution: () => (
@@ -180,106 +210,61 @@ const scenes: Record<SceneKind, () => ReactNode> = {
         <circle cx="222" cy="204" r="11" />
         <circle cx="298" cy="204" r="11" />
       </g>
-      <Tag from={[103, 148]} at={[196, 20]} code="OIL-SUN-001" />
+      <Tag from={[103, 148]} at={[196, 20]} code="PI-2026-016" />
     </>
   ),
-  trading: () => (
+  port: () => (
     <>
-      <path d="M36 48h288l-14 22H50z" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      {/* Gantry crane lifting a container onto the stack */}
+      <g fill={INK}>
+        <rect x="40" y="58" width="3" height="146" />
+        <rect x="96" y="58" width="3" height="146" />
+        <rect x="30" y="54" width="176" height="4" />
+      </g>
+      <rect x="138" y="58" width="18" height="10" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      <line x1="147" y1="68" x2="147" y2="98" stroke={INK} strokeWidth="1" />
+      <Container x={125} y={98} hl={false} />
+      {/* Container stack on the quay */}
+      <Container x={204} y={178} />
+      <Container x={204} y={152} />
+      <Container x={204} y={126} hl />
+      <Container x={264} y={178} />
+      <Container x={264} y={152} />
+      <Tag from={[226, 126]} at={[246, 92]} code="PI-2026-017" />
+    </>
+  ),
+  factory: () => (
+    <>
+      <rect x="214" y="44" width="14" height="46" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      <path
+        d="M30 100V80L74 100V80L118 100V80L162 100V80L206 100V80L250 100V204H30z"
+        fill="#fff"
+        stroke={INK}
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <g fill="none" stroke={INK} strokeWidth="1.25">
+        {[44, 82, 120, 158].map((x) => (
+          <rect key={x} x={x} y="120" width="26" height="22" />
+        ))}
+        <rect x="196" y="150" width="40" height="54" />
+      </g>
       <g stroke={SOFT}>
-        {[84, 132, 180, 228, 276].map((x) => (
-          <line key={x} x1={x} y1="48" x2={x - 4} y2="70" />
+        {[162, 174, 186].map((y) => (
+          <line key={y} x1="196" y1={y} x2="236" y2={y} />
         ))}
       </g>
-      <rect x="50" y="70" width="260" height="134" fill="none" stroke={INK} strokeWidth="1.25" />
-      <g stroke={INK} strokeWidth="1.5">
-        <line x1="62" y1="104" x2="298" y2="104" />
-        <line x1="62" y1="136" x2="298" y2="136" />
-      </g>
+      <rect x="268" y="196" width="64" height="8" fill="#fff" stroke={INK} strokeWidth="1.25" />
       <Row
-        x={66}
-        base={103}
+        x={270}
+        base={196}
         sizes={[
-          [16, 22],
-          [16, 16],
-          [16, 22],
-          [16, 16],
-          [16, 22],
-          [16, 16],
-          [16, 22],
-          [16, 16],
-          [16, 22],
-          [16, 16],
-        ]}
-        hl={6}
-      />
-      <Row
-        x={66}
-        base={135}
-        sizes={[
-          [22, 20],
-          [22, 24],
-          [22, 20],
-          [22, 24],
-          [22, 20],
-          [22, 24],
-          [22, 20],
-          [22, 24],
+          [28, 24],
+          [28, 24],
         ]}
       />
-      <rect x="86" y="156" width="188" height="48" fill="#fff" stroke={INK} strokeWidth="1.25" />
-      <line x1="86" y1="168" x2="274" y2="168" stroke={SOFT} strokeWidth="1.25" />
-      <Tag from={[206, 81]} at={[238, 14]} code="SPC-TUR-200" />
-    </>
-  ),
-  growing: () => (
-    <>
-      <g fill={INK}>
-        <rect x="30" y="56" width="4" height="148" />
-        <rect x="174" y="56" width="4" height="148" />
-      </g>
-      <g stroke={INK} strokeWidth="2">
-        <line x1="30" y1="104" x2="178" y2="104" />
-        <line x1="30" y1="154" x2="178" y2="154" />
-      </g>
-      <Row
-        x={40}
-        base={103}
-        sizes={[
-          [40, 32],
-          [30, 26],
-          [46, 36],
-        ]}
-        hl={1}
-      />
-      <Row
-        x={40}
-        base={153}
-        sizes={[
-          [34, 28],
-          [48, 38],
-          [40, 32],
-        ]}
-      />
-      <Row
-        x={40}
-        base={203}
-        sizes={[
-          [46, 38],
-          [36, 30],
-          [42, 36],
-        ]}
-      />
-      {/* The next bay, drawn dashed: room to grow. */}
-      <g fill="none" stroke={SOFT} strokeWidth="1.25" strokeDasharray="4 4">
-        <rect x="186" y="56" width="4" height="148" />
-        <rect x="326" y="56" width="4" height="148" />
-        <line x1="186" y1="104" x2="330" y2="104" />
-        <line x1="186" y1="154" x2="330" y2="154" />
-        <rect x="198" y="164" width="40" height="38" />
-        <rect x="244" y="172" width="34" height="30" />
-      </g>
-      <Tag from={[101, 77]} at={[214, 22]} code="BEV-TEA-500" />
+      <Row x={270} base={172} sizes={[[28, 24]]} hl={0} />
+      <Tag from={[284, 148]} at={[250, 98]} code="PI-2026-018" />
     </>
   ),
 };

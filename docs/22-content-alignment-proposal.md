@@ -1,5 +1,5 @@
 ---
-status: proposal (awaiting product-owner approval; not implemented)
+status: approved with refinements 2026-12-09 (D183–D192); implemented, see docs/23 and docs/24
 version: 1
 owner: product
 approval_gate: G4 (content) and product scope

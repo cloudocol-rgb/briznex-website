@@ -19,7 +19,11 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 pt-12 pb-10 md:grid-cols-[minmax(0,6fr)_minmax(0,3fr)_minmax(0,3fr)] lg:pt-14">
           <div className="col-span-full md:col-span-1">
             <Lockup />
-            <p className="mt-3 text-fg-secondary">{site.tagline}</p>
+            <p className="mt-3 font-medium">{site.tagline}</p>
+            <p className="mt-1 max-w-[22rem] text-small text-fg-secondary">
+              Trade operations management software for importers, exporters and B2B trading
+              businesses.
+            </p>
           </div>
           {footerGroups.map((group) => (
             <nav key={group.title} aria-label={group.title}>

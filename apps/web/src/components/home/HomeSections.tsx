@@ -1,14 +1,15 @@
 import { Fragment } from 'react';
 import { Band, Frame, Heading, Status } from '@/components/marketing/Band';
+import { FactList } from '@/components/marketing/PageHeader';
 import {
-  AttentionList,
+  DealComposition,
   PreviewFigure,
-  RecordFields,
+  RoleMatrix,
   Workspace,
   workspaceLabel,
+  type View,
 } from '@/components/marketing/ProductPreview';
 import { Tabs } from '@/components/marketing/Tabs';
-import { TradeScene, type SceneKind } from '@/components/marketing/TradeScene';
 import { Button } from '@/components/ui/Button';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { TextLink } from '@/components/ui/TextLink';
@@ -18,19 +19,18 @@ import { faqFor } from '@/content/faq';
 import {
   about,
   audience,
-  capabilities,
   closing,
+  control,
   faqSection,
-  foundation,
   hero,
+  pillars,
   showcase,
   statement,
-  trade,
+  workflow,
 } from '@/content/home';
 import { cx } from '@/lib/cx';
-import { HeroIllustration } from './HeroIllustration';
 
-/* 01 · Product understanding */
+/* 01 · What Briznex is */
 export function Hero() {
   return (
     <Band labelledBy="hero-title" tone="canvas" first>
@@ -61,14 +61,16 @@ export function Hero() {
           <Status className="mt-6">{hero.status}</Status>
         </div>
         <div className="lg:col-span-7">
-          <HeroIllustration />
+          <PreviewFigure label={hero.figure} caption="Illustrative preview. Sample data.">
+            <DealComposition />
+          </PreviewFigure>
         </div>
       </Frame>
     </Band>
   );
 }
 
-/* 02 · Business relevance */
+/* 02 · Who it is for */
 export function Audience() {
   return (
     <Band labelledBy="audience-title">
@@ -84,17 +86,21 @@ export function Audience() {
             See solutions
           </TextLink>
         </div>
-        <ul className="grid border-t border-line sm:grid-cols-3 lg:-mr-(--gutter-lg) lg:border-t-0">
+        <ul className="grid border-t border-line sm:grid-cols-2 lg:-mr-(--gutter-lg) lg:grid-cols-4 lg:border-t-0">
           {audience.items.map((item, index) => (
             <li
               key={item.id}
               className={cx(
-                'grid content-center gap-1 border-line py-6 sm:py-9 sm:pr-6',
-                index > 0 && 'border-t sm:border-t-0 sm:border-l sm:pl-6',
-                'lg:border-l lg:pl-7',
+                'grid content-center gap-1 border-line py-6 sm:py-8 sm:pr-6',
+                index > 0 && 'border-t',
+                index === 1 && 'sm:border-t-0 sm:border-l sm:pl-6',
+                index === 3 && 'sm:border-l sm:pl-6',
+                'lg:border-t-0 lg:border-l lg:pl-6',
               )}
             >
-              <h3 className="text-[1.25rem] font-semibold tracking-[-0.018em]">{item.title}</h3>
+              <h3 className="text-[1.125rem] font-semibold tracking-[-0.015em] text-balance">
+                {item.title}
+              </h3>
               <p className="text-small text-fg-muted">{item.body}</p>
             </li>
           ))}
@@ -108,7 +114,7 @@ export function Statement() {
   return (
     <Band label="Why Briznex">
       <Frame className="!py-20 md:!py-28 lg:!py-32">
-        <p className="mx-auto max-w-[31ch] text-center text-[clamp(1.625rem,1.2rem+1.8vw,2.5rem)] leading-[1.22] font-medium tracking-[-0.025em] text-balance">
+        <p className="mx-auto max-w-[34ch] text-center text-[clamp(1.625rem,1.2rem+1.8vw,2.5rem)] leading-[1.22] font-medium tracking-[-0.025em] text-balance">
           {statement.parts.map((part) =>
             part.emphasis ? (
               <span key={part.text} className="text-fg-brand">
@@ -124,43 +130,50 @@ export function Statement() {
   );
 }
 
-/* 03 · Capability exploration */
-export function Capabilities() {
-  const figures = { catalogue: <RecordFields />, stock: <AttentionList /> };
+/* 03 · What it covers: four pillars, grouped by business value */
+export function Pillars() {
   return (
-    <Band labelledBy="capabilities-title">
+    <Band labelledBy="pillars-title">
       <Frame>
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-x-10">
-          <Heading id="capabilities-title" accent={capabilities.accent} className="lg:col-span-7">
-            {capabilities.title}
+          <Heading id="pillars-title" className="lg:col-span-7">
+            {pillars.title} {pillars.accent}
           </Heading>
           <p className="max-w-[26rem] text-fg-secondary lg:col-span-5 lg:justify-self-end">
-            {capabilities.intro}
+            {pillars.intro}
           </p>
         </div>
-        <div className="mt-10 grid border-t border-line lg:mt-14 lg:grid-cols-2">
-          {capabilities.items.map((item, index) => (
+        <div className="mt-10 grid border-t border-line md:grid-cols-2 lg:mt-14">
+          {pillars.items.map((item, i) => (
             <article
               key={item.id}
-              aria-labelledby={`cap-${item.id}`}
+              aria-labelledby={`pillar-${item.id}`}
               className={cx(
-                'pt-8 lg:pt-10',
-                index === 0
-                  ? 'pb-10 lg:border-r lg:border-line lg:pr-10 lg:pb-0'
-                  : 'border-t border-line lg:border-t-0 lg:pl-10',
+                'border-line py-8 lg:py-10',
+                i > 0 && 'border-t',
+                i === 1 && 'md:border-t-0',
+                i % 2 === 0 ? 'md:pr-8 lg:pr-10' : 'md:border-l md:pl-8 lg:pl-10',
               )}
             >
-              <Status>{capabilities.status}</Status>
-              <h3
-                id={`cap-${item.id}`}
-                className="mt-3 text-[1.5rem] font-semibold tracking-[-0.02em]"
-              >
-                {item.title}
-              </h3>
-              <p className="mt-2 max-w-[30rem] text-fg-secondary">{item.body}</p>
-              <PreviewFigure label={item.figure} className="mt-7">
-                {figures[item.id]}
-              </PreviewFigure>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3
+                  id={`pillar-${item.id}`}
+                  className="text-[1.375rem] font-semibold tracking-[-0.02em]"
+                >
+                  {item.title}
+                </h3>
+                <Status>{pillars.status}</Status>
+              </div>
+              <p className="mt-2 text-lede font-medium text-fg-brand">{item.outcome}</p>
+              <p className="mt-2 max-w-[32rem] text-fg-secondary">{item.body}</p>
+              <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-small">
+                {item.scope.map((s) => (
+                  <li key={s} className="flex items-center gap-2">
+                    <span aria-hidden="true" className="size-[5px] rounded-[1px] bg-neutral-400" />
+                    {s}
+                  </li>
+                ))}
+              </ul>
             </article>
           ))}
         </div>
@@ -177,7 +190,7 @@ export function Showcase() {
           <Heading id="showcase-title" accent={showcase.accent} className="text-white">
             {showcase.title}
           </Heading>
-          <p className="mx-auto mt-5 max-w-[36rem] text-lede text-fg-inverse-muted">
+          <p className="mx-auto mt-5 max-w-[38rem] text-lede text-fg-inverse-muted">
             {showcase.lede}
           </p>
         </div>
@@ -188,9 +201,9 @@ export function Showcase() {
             label: tab.label,
             panel: (
               <>
-                <PreviewFigure label={workspaceLabel[tab.id]}>
-                  <div className="mk-stage px-3 py-5 sm:px-8 sm:py-10 lg:px-16 lg:py-16">
-                    <Workspace view={tab.id} />
+                <PreviewFigure label={workspaceLabel[tab.id as View]}>
+                  <div className="mk-stage px-3 py-5 sm:px-8 sm:py-10 lg:px-14 lg:py-14">
+                    <Workspace view={tab.id as View} />
                   </div>
                 </PreviewFigure>
                 <p className="mx-auto mt-6 max-w-[40rem] text-center text-fg-inverse-muted">
@@ -205,57 +218,29 @@ export function Showcase() {
   );
 }
 
-/* 04 · Business relevance, in context */
-export function Trade() {
-  return (
-    <Band labelledBy="trade-title">
-      <Frame>
-        <div className="grid gap-3 lg:grid-cols-12 lg:items-end">
-          <Heading id="trade-title" className="lg:col-span-7">
-            {trade.title}
-          </Heading>
-          <p className="text-caption text-fg-muted lg:col-span-5 lg:justify-self-end">
-            {trade.note}
-          </p>
-        </div>
-        <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-6 lg:mt-14">
-          {trade.items.map((item) => (
-            <article key={item.id} aria-labelledby={`trade-${item.id}`}>
-              <TradeScene kind={item.scene as SceneKind} label={item.label} />
-              <h3 id={`trade-${item.id}`} className="mt-5 text-[1.125rem] font-semibold">
-                {item.title}
-              </h3>
-              <p className="mt-1.5 text-[0.9375rem] text-fg-secondary">{item.body}</p>
-            </article>
-          ))}
-        </div>
-      </Frame>
-    </Band>
-  );
-}
-
-export function Foundation() {
+/* 04 · How it works */
+export function Workflow() {
   const cols = ['lg:col-start-1', 'lg:col-start-3', 'lg:col-start-5'];
   return (
-    <Band labelledBy="foundation-title" tone="canvas">
+    <Band labelledBy="workflow-title" tone="canvas">
       <Frame>
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-x-10">
-          <Heading id="foundation-title" className="lg:col-span-7">
-            {foundation.title}
+          <Heading id="workflow-title" className="lg:col-span-7">
+            {workflow.title}
           </Heading>
           <p className="max-w-[26rem] text-fg-secondary lg:col-span-5 lg:justify-self-end">
-            {foundation.lede}
+            {workflow.lede}
           </p>
         </div>
-        <p className="sr-only">{foundation.label}</p>
+        <p className="sr-only">{workflow.label}</p>
         <div className="mt-10 grid lg:mt-14 lg:grid-cols-[1fr_3.5rem_1fr_3.5rem_1fr] lg:gap-y-6">
-          {foundation.steps.map((step, i) => (
+          {workflow.steps.map((step, i) => (
             <Fragment key={step.key}>
               <div className={cx('lg:row-start-1', cols[i])}>
                 <span className="text-small font-semibold text-fg-brand tabular-nums">
                   {step.key}
                 </span>
-                <h3 className="mt-1 text-[1.125rem] font-semibold">{step.title}</h3>
+                <h3 className="mt-1 text-[1.125rem] font-semibold text-balance">{step.title}</h3>
                 <p className="mt-1 text-[0.9375rem] text-fg-secondary">{step.body}</p>
               </div>
               <div
@@ -267,15 +252,17 @@ export function Foundation() {
                 )}
               >
                 <div className="mk-ui-h">
-                  <b>{step.node}</b>
-                  {i === 0 && <span className="mk-sku">Sample</span>}
+                  <b className={i === 0 ? 'mk-sku !text-[12.5px] !text-fg' : undefined}>
+                    {step.node}
+                  </b>
+                  <span>Sample</span>
                 </div>
                 <dl className="mk-kv">
                   {step.rows.map(([term, value]) => (
                     <div key={term} className="contents">
                       <dt>{term}</dt>
-                      <dd className={term === 'Code' ? 'mk-sku !text-[12px]' : undefined}>
-                        {term === 'Status' ? (
+                      <dd>
+                        {value === 'Matched' || value === 'Recorded' ? (
                           <span className="mk-st mk-st-ok">{value}</span>
                         ) : (
                           value
@@ -285,7 +272,7 @@ export function Foundation() {
                   ))}
                 </dl>
               </div>
-              {i < foundation.steps.length - 1 && (
+              {i < workflow.steps.length - 1 && (
                 <span
                   aria-hidden="true"
                   className={cx(
@@ -302,10 +289,43 @@ export function Foundation() {
   );
 }
 
-/* 05 · Trust */
+/* 05 · Trust: who sees what, and who builds it */
+export function Control() {
+  return (
+    <Band labelledBy="control-title">
+      <Frame className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-x-10">
+        <div className="lg:col-span-5">
+          <Heading id="control-title" accent={control.accent}>
+            {control.title}
+          </Heading>
+          <p className="mt-5 max-w-[30rem] text-fg-secondary">{control.lede}</p>
+          <dl className="mt-6 border-t border-line">
+            {control.points.map((p) => (
+              <div key={p.title} className="border-b border-line py-4">
+                <dt className="font-semibold">{p.title}</dt>
+                <dd className="mt-1 text-[0.9375rem] text-fg-secondary">{p.body}</dd>
+              </div>
+            ))}
+          </dl>
+          <Status className="mt-5">In development</Status>
+        </div>
+        <PreviewFigure
+          label={control.label}
+          caption="Illustrative preview of the access model."
+          className="lg:col-span-6 lg:col-start-7"
+        >
+          <div className="mk-zoom rounded-sm border border-line bg-canvas p-4 md:p-7">
+            <RoleMatrix roles={control.roles} areas={control.areas} />
+          </div>
+        </PreviewFigure>
+      </Frame>
+    </Band>
+  );
+}
+
 export function AboutBriznex() {
   return (
-    <Band labelledBy="about-title">
+    <Band labelledBy="about-title" tone="canvas">
       <Frame className="grid gap-10 lg:grid-cols-12 lg:gap-x-10">
         <div className="lg:col-span-6">
           <Heading id="about-title">{about.title}</Heading>
@@ -318,32 +338,20 @@ export function AboutBriznex() {
             About Briznex
           </TextLink>
         </div>
-        <dl className="self-end border-t border-line lg:col-span-5 lg:col-start-8">
-          {about.facts.map((fact) => (
-            <div
-              key={fact.term}
-              className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-4 border-b border-line py-4"
-            >
-              <dt className="text-small text-fg-muted">{fact.term}</dt>
-              <dd className="font-medium">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <FactList items={about.facts} className="self-end lg:col-span-5 lg:col-start-8" />
       </Frame>
     </Band>
   );
 }
 
-/* 06 · Early access */
+/* 06 · Questions and early access */
 export function HomeFaq() {
   const items = faqFor('home', { contactEmail: site.contactEmail });
   return (
     <Band labelledBy="faq-title">
       <Frame pad="none" className="grid lg:grid-cols-12">
         <div className="pt-14 md:pt-18 lg:col-span-5 lg:py-24 lg:pr-14">
-          <Heading id="faq-title">
-            {faqSection.title} {faqSection.accent}
-          </Heading>
+          <Heading id="faq-title">{faqSection.title}</Heading>
           <p className="mt-4 max-w-[26rem] text-fg-secondary">{faqSection.intro}</p>
         </div>
         <div className="pt-8 pb-14 md:pb-18 lg:col-span-7 lg:border-l lg:border-line lg:py-24 lg:pl-14">
@@ -365,7 +373,7 @@ export function Closing() {
         <Heading
           id="closing-title"
           accent={closing.accent}
-          className="mx-auto max-w-[22ch] !text-[clamp(2rem,1.5rem+2.2vw,3.25rem)]"
+          className="mx-auto max-w-[24ch] !text-[clamp(2rem,1.5rem+2.2vw,3.25rem)]"
         >
           {closing.title}
         </Heading>

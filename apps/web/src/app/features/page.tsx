@@ -6,14 +6,14 @@ import { featuresPage } from '@/content/features';
 import { pageMetadata } from '@/lib/metadata';
 
 export const metadata = pageMetadata({
-  title: 'Products, inventory and stock',
+  title: 'Trade operations, payments and VAT records',
   description: featuresPage.description,
   path: '/features',
 });
 
 /**
- * /features (V3): a specification sheet. Each foundation is one ruled row: the question it
- * answers, what we're building and what it covers. Intent wording only (CL-04 to CL-06).
+ * /features: a specification sheet of the four approved pillars (D184). Each is one ruled row:
+ * the question it answers, what we're building and what it covers. Intent wording only.
  */
 export default function FeaturesPage() {
   return (
@@ -35,7 +35,7 @@ export default function FeaturesPage() {
       />
       <Band labelledBy="modules-title">
         <h2 id="modules-title" className="sr-only">
-          The three foundations
+          The four areas
         </h2>
         <Frame pad="none">
           {featuresPage.modules.map((module, index) => (
@@ -100,23 +100,27 @@ export default function FeaturesPage() {
           </ol>
         </Frame>
       </Band>
-      <Band labelledBy="vision-title">
+      <Band labelledBy="roadmap-title">
         <Frame className="grid gap-10 md:grid-cols-2 md:gap-x-10">
           <div>
-            <h2 id="vision-title" className="text-[1.375rem] font-semibold tracking-[-0.018em]">
-              {featuresPage.visionTitle}
+            <h2 id="roadmap-title" className="text-[1.375rem] font-semibold tracking-[-0.018em]">
+              {featuresPage.roadmapTitle}
             </h2>
-            <p className="mt-3 max-w-[34rem] text-fg-secondary">{featuresPage.vision}</p>
+            <p className="mt-3 max-w-[34rem] text-fg-secondary">{featuresPage.roadmap}</p>
           </div>
           <div className="md:border-l md:border-line md:pl-10">
             <h2 className="text-[1.375rem] font-semibold tracking-[-0.018em]">
-              {featuresPage.notIncludedTitle}
+              {featuresPage.notClaimedTitle}
             </h2>
-            <p className="mt-3 max-w-[34rem] text-fg-secondary">{featuresPage.notIncluded}</p>
+            {featuresPage.notClaimed.map((sentence) => (
+              <p key={sentence} className="mt-3 max-w-[34rem] text-fg-secondary">
+                {sentence}
+              </p>
+            ))}
           </div>
         </Frame>
       </Band>
-      <PageClose id="features-close" title="See who Briznex is being built for.">
+      <PageClose id="features-close" title="See how Briznex fits your trading business.">
         <Button href="/solutions" size="lg">
           Explore solutions
         </Button>

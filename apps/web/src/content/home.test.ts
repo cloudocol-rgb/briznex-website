@@ -4,52 +4,97 @@ import { isPublishable } from './claims.ts';
 import { aboutPage } from './about.ts';
 import { closedPanel, earlyAccessPage } from './early-access.ts';
 import { featuresPage } from './features.ts';
-import { about, capabilities, foundation, hero, homeBlocks, showcase, statement } from './home.ts';
-import { sampleProducts, stockStatus } from './sample-data.ts';
+import {
+  about,
+  control,
+  hero,
+  homeBlocks,
+  pillars,
+  showcase,
+  statement,
+  workflow,
+} from './home.ts';
+import {
+  dealAdvance,
+  dealBalance,
+  dealSubtotal,
+  dealTotal,
+  dealVat,
+  npr,
+  purchaseVat,
+  sampleStatement,
+  sampleVat,
+} from './sample-data.ts';
 import { solutionsPage } from './solutions.ts';
 
 test('every homepage block relies only on publishable claims', () => {
   for (const block of homeBlocks) assert.ok(isPublishable(block.claims));
 });
 
-test('approved V3 hero copy is used verbatim', () => {
-  assert.equal(hero.title, 'Clear control of your products and stock.');
+test('approved hero copy is used verbatim', () => {
+  assert.equal(hero.title, 'Manage your trade operations in one place.');
   assert.equal(
     hero.lede,
-    'Briznex is being built to help traders, wholesalers and distributors organise product information, manage inventory and understand stock levels from one connected workspace.',
+    'Briznex is being built to help importers, exporters and B2B trading businesses manage proforma invoices, track deliveries, monitor payments and organise financial records from one connected workspace.',
   );
   assert.equal(hero.status, 'Currently in development');
 });
 
-test('the statement reads as the approved sentence', () => {
-  assert.equal(
-    statement.parts.map((p) => p.text).join(''),
-    'Knowing what you sell and what you have in stock should not require searching through multiple records. We’re building Briznex to bring these essentials together.',
-  );
-});
-
-test('both capabilities keep their in-development status', () => {
-  assert.equal(capabilities.status, 'In development');
+test('the four approved pillars, in order, with their approved scope', () => {
   assert.deepEqual(
-    capabilities.items.map((i) => i.title),
-    ['Product catalogue', 'Stock visibility'],
+    pillars.items.map((p) => p.title),
+    [
+      'Trade operations',
+      'Payments and financial operations',
+      'VAT and tax records',
+      'Business control and confidentiality',
+    ],
+  );
+  assert.equal(pillars.status, 'In development');
+  const scope = pillars.items.flatMap((p) => p.scope).join(' | ');
+  for (const item of [
+    'Proforma invoices',
+    'Post-dated cheques',
+    'Bank statement matching',
+    'VAT registers',
+    "Owner's Vault",
+  ])
+    assert.match(scope, new RegExp(item));
+});
+
+test('showcase has the four approved tabs', () => {
+  assert.deepEqual(
+    showcase.tabs.map((t) => t.label),
+    ['Trade operations', 'Payments and cheques', 'Bank matching', 'VAT records'],
   );
 });
 
-test('product previews are disclosed as illustrative with sample data', () => {
-  assert.match(showcase.lede, /illustrative preview/i);
-  assert.match(showcase.lede, /sample data/);
-  assert.match(capabilities.intro, /sample data/);
-  for (const item of capabilities.items) assert.match(item.figure, /sample data/);
-  assert.match(foundation.label, /sample data/);
+test('sample data is internally consistent', () => {
+  assert.equal(dealTotal, dealSubtotal + dealVat);
+  assert.equal(dealAdvance + dealBalance, dealTotal);
+  assert.equal(sampleVat.net, dealVat - purchaseVat);
+  assert.equal(sampleStatement.lines[0]!.amount, dealAdvance);
+  assert.equal(npr(1322100), '13,22,100');
+  assert.equal(npr(58500), '58,500');
+  // Figures quoted in copy match the data they describe.
+  for (const text of [hero.figure, workflow.label])
+    assert.match(text, new RegExp(npr(dealAdvance)));
+  assert.match(hero.figure, new RegExp(npr(dealTotal)));
 });
 
-test('sample data follows the stated status rule and covers every status', () => {
-  const statuses = new Set(sampleProducts.map((p) => stockStatus(p.onHand)));
-  assert.deepEqual([...statuses].sort(), ['low', 'ok', 'out']);
-  assert.equal(stockStatus(0), 'out');
-  assert.equal(stockStatus(39), 'low');
-  assert.equal(stockStatus(40), 'ok');
+test('illustrative previews are disclosed as sample data and not released', () => {
+  assert.match(hero.figure, /sample data/);
+  assert.match(hero.figure, /not a released product/);
+  assert.match(showcase.lede, /illustrative preview/i);
+  assert.match(control.label, /Illustrative/);
+});
+
+test('no copy claims compliance, approval, filing, ERP or security guarantees', () => {
+  const text = JSON.stringify([hero, pillars, showcase, workflow, control, about, statement]);
+  assert.doesNotMatch(
+    text,
+    /\b(compliant|compliance|IRD|audit-ready|ERP|two-factor|2FA|append-only|paisa|automatic)\b/i,
+  );
 });
 
 test('registration stays closed in the shared panel', () => {
@@ -70,11 +115,11 @@ test('every page relies only on publishable claims', () => {
 
 test('features copy uses intent wording and states the product is not available', () => {
   assert.match(featuresPage.intro, /not yet available/);
-  for (const item of featuresPage.modules) assert.match(item.intent, /^We're building Briznex to/);
+  for (const item of featuresPage.modules) assert.match(item.intent, /^We're building Briznex/);
 });
 
 test('each solutions segment has distinct content', () => {
-  const fields = ['situation', 'products', 'stock', 'start', 'learn'] as const;
+  const fields = ['situation', 'deals', 'money', 'records', 'learn'] as const;
   for (const field of fields) {
     const values = solutionsPage.segments.map((s) => s[field]);
     assert.equal(new Set(values).size, values.length, `${field} differs per segment`);

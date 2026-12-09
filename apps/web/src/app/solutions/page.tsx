@@ -7,26 +7,32 @@ import { solutionsPage } from '@/content/solutions';
 import { pageMetadata } from '@/lib/metadata';
 
 export const metadata = pageMetadata({
-  title: 'For traders, wholesalers and distributors',
+  title: 'For importers, exporters and B2B traders',
   description: solutionsPage.description,
   path: '/solutions',
 });
 
-const rows = ['products', 'stock', 'start', 'learn'] as const;
+const rows = ['deals', 'money', 'records', 'learn'] as const;
 
 const scenes: Record<string, { kind: SceneKind; label: string }> = {
-  traders: { kind: 'trading', label: 'Line drawing of a shopfront with stocked shelves.' },
-  wholesalers: { kind: 'wholesale', label: 'Line drawing of warehouse racking with cartons.' },
-  distributors: { kind: 'distribution', label: 'Line drawing of a loading bay and a van.' },
-  growing: {
-    kind: 'growing',
-    label: 'Line drawing of a racking bay with a second bay outlined, ready to be added.',
+  importers: {
+    kind: 'port',
+    label: 'Line drawing of a quay crane lifting a container onto a stack.',
   },
+  exporters: {
+    kind: 'factory',
+    label: 'Line drawing of a factory with a pallet of packed cartons outside.',
+  },
+  distributors: {
+    kind: 'distribution',
+    label: 'Line drawing of a loading bay with a stacked pallet and a delivery van.',
+  },
+  b2b: { kind: 'wholesale', label: 'Line drawing of warehouse racking with cartons.' },
 };
 
 /**
- * /solutions (V3): a comparison sheet. Segments sit side by side and every row (situation, why
- * products matter, why stock matters, where we start, what we want to learn) aligns across them
+ * /solutions: a comparison sheet. Segments sit side by side and every row (situation, deals,
+ * payments, VAT and records, what we want to learn) aligns across them
  * through CSS subgrid, so differences read across a line.
  */
 export default function SolutionsPage() {

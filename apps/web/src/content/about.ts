@@ -2,16 +2,27 @@ import type { Block } from './home.ts';
 
 /** /about copy (4.2 brand narrative, 4.16). No company description, address, contact or team until approved (B-01, B-02). */
 export const aboutPage = {
-  claims: ['CL-01', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-09', 'CL-10', 'CL-12'],
+  claims: [
+    'CL-01',
+    'CL-02',
+    'CL-03',
+    'CL-09',
+    'CL-10',
+    'CL-12',
+    'CL-13',
+    'CL-14',
+    'CL-15',
+    'CL-16',
+  ],
   title: "Why we're building Briznex",
   description:
-    'Why Cloudocol Technologies is building Briznex, the principles behind it, and where it is today: in development, starting with trading businesses in Nepal.',
+    'Why Cloudocol Technologies is building Briznex, trade operations software for importers, exporters and B2B traders, and where it is today.',
   story: [
-    'Trading businesses buy, hold and sell goods every day, often across many products, suppliers and customers. When product details live in one place, stock counts in another and the rest in someone’s memory, simple questions become hard to answer: what do we have, where is it, and what should we order next?',
-    "We're building Briznex to make those questions easy to answer. We're starting with the foundation every trading business relies on: an organised product catalogue and a clear view of stock. We'll build outward from there, guided by the businesses that use it.",
+    'Trade runs on quotes, proforma invoices, advances, cheques and bank lines. In most trading businesses they live in different places: spreadsheets, chat threads, paper ledgers and bank portals. Simple questions become hard to answer.',
+    "We're building Briznex to keep those pieces connected to the deal they belong to, so owners, accountants and staff work from the same records. We're starting with the work every trading business shares and building outward, guided by the businesses that use it.",
   ],
-  /** The three questions from the story, set as the page's pull quote. */
-  questions: ['What do we have?', 'Where is it?', 'What should we order next?'],
+  /** The questions from the story, set as the page's pull quote. */
+  questions: ['Which deals are paid?', 'Which cheques are due?', 'What do we owe in VAT?'],
   facts: [
     { term: 'Developed by', value: 'Cloudocol Technologies' },
     { term: 'Starting with', value: 'Trading businesses in Nepal' },
@@ -22,11 +33,11 @@ export const aboutPage = {
   principlesTitle: 'What guides our work',
   nowTitle: 'Where we are now',
   now: [
-    'Briznex is in development and not yet available.',
+    'Briznex is in development and not generally available.',
     "We haven't announced a launch date or pricing.",
     'When early-access registration opens, registered businesses will receive product availability updates.',
   ],
   startingTitle: "Where we're starting",
   starting:
-    "We're beginning with businesses in Nepal. Briznex is being built to an international standard, for trading businesses wherever they operate.",
+    "We're beginning with import, export and B2B trading businesses in Nepal. Briznex is being built to an international standard, for trading businesses wherever they operate.",
 } as const satisfies Block & Record<string, unknown>;

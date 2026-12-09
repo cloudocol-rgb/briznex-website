@@ -12,15 +12,18 @@ import { faq } from '../src/content/faq.ts';
 import { featuresPage } from '../src/content/features.ts';
 
 export const PLACEHOLDER = /\[[^\]]*pending[^\]]*\]|data-placeholder/i;
+/**
+ * Claim terms that may not appear in public copy (claims register CL-X, CL-17). "Invoice" is
+ * allowed only as "proforma invoice" (pillar 1, D184); bank "matching" is allowed but never
+ * "automatic". Security and precision terms stay blocked until engineering evidence (D186).
+ */
 export const FORBIDDEN =
-  /\b(billing|invoic\w*|accounting|IRD[- ]approved|CBMS[- ]compliant|AI[- ]powered|integrations?|automat\w*|testimonials?|real[- ]time|trusted by)\b/i;
+  /\b(billing|(?<!proforma\s)invoic\w*|accounting|ERP|IRD[- ]approved|CBMS|audit[- ]ready|compliance|compliant|AI[- ]powered|integrations?|automat\w*|auto[- ]?match\w*|testimonials?|real[- ]time|trusted by|two[- ]factor|2FA|append[- ]only|paisa)\b/i;
 
-/** Approved sentences that mention a forbidden topic only to say it is not offered. */
+/** Approved sentences that mention a forbidden topic only to say it is not claimed. */
 const ALLOWED_SENTENCES = [
-  ...faq
-    .filter((item) => item.id === 'billing' || item.id === 'ird')
-    .flatMap((item) => [item.question, item.answer]),
-  featuresPage.notIncluded,
+  ...faq.filter((item) => item.negative).flatMap((item) => [item.question, item.answer]),
+  ...featuresPage.notClaimed,
 ];
 
 /** Markers that must never reach a production export (test-only registration UI, D111). */

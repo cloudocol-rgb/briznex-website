@@ -36,7 +36,11 @@ export function Tabs({ items, label }: { items: readonly TabItem[]; label: strin
 
   return (
     <>
-      <div role="tablist" aria-label={label} className="mt-8 flex justify-center gap-8">
+      <div
+        role="tablist"
+        aria-label={label}
+        className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-1"
+      >
         {items.map((item, index) => (
           <button
             key={item.id}

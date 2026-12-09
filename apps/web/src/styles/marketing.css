@@ -72,7 +72,11 @@
     .mk-ui th {
       padding-inline: 10px;
     }
-    .mk-ui td.mk-pn {
+    .mk-ui td.mk-pn,
+    .mk-ui td:not(.mk-n) {
+      white-space: normal;
+    }
+    .mk-ui td .mk-st {
       white-space: normal;
     }
     .mk-hide-s {
@@ -81,6 +85,11 @@
   }
   .mk-pn {
     font-weight: 600;
+  }
+  @media (min-width: 48rem) {
+    .mk-only-s {
+      display: none !important;
+    }
   }
   .mk-sku {
     color: var(--color-fg-muted);
@@ -111,6 +120,154 @@
   }
   .mk-st-out {
     color: var(--color-error);
+  }
+  .mk-st-brand {
+    color: var(--color-fg-brand);
+  }
+  .mk-st-neutral {
+    color: var(--color-fg-muted);
+  }
+  .mk-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-fg-muted);
+    font-size: 11px;
+    font-weight: 400;
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+  .mk-ui .mk-in {
+    color: var(--color-success);
+  }
+  .mk-ui .mk-sel .mk-sub {
+    color: var(--color-fg-secondary);
+  }
+
+  /* Deal lifecycle: done stages filled, the current stage outlined and named in bold. */
+  .mk-stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mk-stages li {
+    display: grid;
+    gap: 6px;
+    color: var(--color-fg-muted);
+    font-size: 11px;
+  }
+  .mk-stages li::before {
+    content: '';
+    height: 4px;
+    border-radius: 1px;
+    background: var(--color-line);
+  }
+  .mk-stages .mk-done::before {
+    background: var(--color-indigo-600);
+  }
+  .mk-stages .mk-now {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .mk-stages .mk-now::before {
+    background: var(--color-indigo-300);
+  }
+  .mk-stages-compact li {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .mk-stages-compact li:not(.mk-now) span {
+    visibility: hidden;
+  }
+
+  /* Proforma invoice header facts and totals. */
+  .mk-meta {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 0.7fr;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .mk-meta dt,
+  .mk-totals dt {
+    color: var(--color-fg-muted);
+    font-size: 11px;
+  }
+  .mk-meta dd {
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .mk-totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--color-line-subtle);
+    text-align: right;
+  }
+  .mk-totals dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .mk-totals .mk-grand {
+    padding-top: 6px;
+    border-top: 1px solid var(--color-line-subtle);
+    color: var(--color-fg);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Hero: the deal panel with its linked records hanging from it on hairline connectors. */
+  .mk-linked {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .mk-linked li {
+    padding: 12px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: 12.5px;
+    box-shadow: 0 1px 2px rgb(14 17 32 / 0.05);
+  }
+  @media (min-width: 40rem) {
+    .mk-linked {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .mk-linked li {
+      position: relative;
+    }
+    .mk-linked li::before {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      width: 1px;
+      height: 28px;
+      background: var(--color-neutral-400);
+    }
+    .mk-linked li::after {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 24px);
+      left: calc(50% - 2.5px);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-indigo-600);
+    }
+  }
+
+  /* Access matrix */
+  .mk-matrix .mk-yes {
+    color: var(--color-fg-brand);
+    font-weight: 700;
+  }
+  .mk-matrix .mk-no {
+    color: var(--color-fg-muted);
+  }
+  .mk-matrix .mk-sel .mk-no {
+    color: var(--color-fg-secondary); /* 6.89:1 on the selected-row tint */
   }
   .mk-kv {
     display: grid;
