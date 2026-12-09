@@ -26,7 +26,6 @@ export const aboutPage = {
   facts: [
     { term: 'Developed by', value: 'Cloudocol Technologies' },
     { term: 'Starting with', value: 'Trading businesses in Nepal' },
-    { term: 'Status', value: 'In development' },
   ],
   whoTitle: 'From Cloudocol Technologies',
   who: 'Briznex is a product of Cloudocol Technologies.',

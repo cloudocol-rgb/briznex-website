@@ -198,7 +198,6 @@ export const about = {
   facts: [
     { term: 'Developed by', value: 'Cloudocol Technologies' },
     { term: 'Starting with', value: 'Trading businesses in Nepal' },
-    { term: 'Status', value: 'In development' },
   ],
 } as const satisfies Block & Record<string, unknown>;
 
