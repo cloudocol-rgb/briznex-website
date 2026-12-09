@@ -111,7 +111,7 @@ export function Heading({
   );
 }
 
-/** Small square status marker, e.g. "In development". */
+/** Small square status marker, e.g. "Early-access registration opens later." */
 export function Status({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p

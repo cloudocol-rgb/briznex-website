@@ -5,14 +5,14 @@ export const solutionsPage = {
   claims: ['CL-02', 'CL-03', 'CL-13', 'CL-14', 'CL-15', 'CL-16'],
   title: 'For businesses that buy, make and ship goods',
   description:
-    'How Briznex is being built for importers, exporters, wholesalers, distributors and B2B trading businesses: deals, payments and records in one workspace.',
+    'How Briznex works for importers, exporters, wholesalers, distributors and B2B trading businesses: deals, payments and records in one workspace.',
   intro:
-    "Briznex is being built for trading businesses and is not yet available. Importers, exporters and distributors share the same building blocks, deals, payments and records, but use them differently. Here's where each one starts.",
+    "Importers, exporters and distributors share the same building blocks, deals, payments and records, but use them differently. Here's how Briznex fits each one.",
   labels: {
     deals: 'Deals and deliveries',
     money: 'Payments and cheques',
     records: 'VAT and records',
-    learn: 'What we want to learn',
+    learn: 'Questions Briznex answers',
   },
   segments: [
     {
@@ -23,7 +23,7 @@ export const solutionsPage = {
       deals: 'Follow each order from supplier confirmation to goods received.',
       money: 'Keep supplier payouts and post-dated cheques on schedule, linked to each order.',
       records: 'Record purchase VAT against the order it came from.',
-      learn: 'How you track orders in transit and which documents you keep with each one.',
+      learn: 'Which supplier cheques fall due this month, and for which orders?',
     },
     {
       id: 'exporters',
@@ -33,7 +33,7 @@ export const solutionsPage = {
       deals: 'Issue proforma invoices with advance terms and follow production milestones.',
       money: 'See the advance received and the balance still due on every deal.',
       records: 'Keep sales records tied to the proforma invoice that started them.',
-      learn: 'What advance terms you agree and how you follow production with manufacturers.',
+      learn: 'How much advance is still to come on each deal?',
     },
     {
       id: 'distributors',
@@ -43,7 +43,7 @@ export const solutionsPage = {
       deals: 'Record partial and full deliveries against each order.',
       money: 'Match bank statement lines to customer payments, and see what is still open.',
       records: 'Keep sales and purchase VAT registers current as deals close.',
-      learn: 'How many accounts you reconcile and how often customers pay in parts.',
+      learn: 'Which customer payments have not reached the bank yet?',
     },
     {
       id: 'b2b',
@@ -53,9 +53,9 @@ export const solutionsPage = {
       deals: 'Give staff the deals and deliveries they handle, without the financials.',
       money: 'Let your accountant manage payments and banking in one place.',
       records: "Keep costs and margins in the owner's view only.",
-      learn: 'How your team divides the work today and who needs to see what.',
+      learn: 'Who on the team can see costs and margins?',
     },
   ],
-  alsoTitle: 'Also exploring',
-  also: "We're interested in how Briznex could serve retailers and manufacturers that sell to trade. If that's your business, tell us how you work when early-access registration opens.",
+  alsoTitle: 'Selling to trade in another way?',
+  also: 'Retailers and manufacturers that sell to trade use the same building blocks. Tell us how you work when early-access registration opens.',
 } as const satisfies Block & Record<string, unknown>;

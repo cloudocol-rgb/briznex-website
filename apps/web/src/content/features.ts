@@ -8,9 +8,9 @@ export const featuresPage = {
   claims: ['CL-01', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-13', 'CL-14', 'CL-15', 'CL-16'],
   title: 'Everything a trade deal touches, in one workspace.',
   description:
-    'Proforma invoices, deliveries, payments and cheques, bank matching, VAT records and role-based access: what Briznex is being built to do.',
+    'Proforma invoices, deliveries, payments and cheques, bank matching, VAT records and role-based access: what Briznex does for trading businesses.',
   intro:
-    "Briznex is trade operations management software for importers, exporters and B2B trading businesses. It's in development and not yet available. This page describes what we're building and how the parts connect; it doesn't describe features you can use today.",
+    'Briznex is trade operations management software for importers, exporters and B2B trading businesses. This page sets out what it covers and how the parts connect.',
   modules: [
     {
       key: '01',
@@ -19,7 +19,7 @@ export const featuresPage = {
       title: 'Trade operations',
       why: 'A trade deal moves from quote to delivery through several hands: your client, your manufacturer, your suppliers and your own team.',
       intent:
-        "We're building Briznex to keep each deal in one record, from the proforma invoice to production, delivery and the money around it.",
+        'Briznex keeps each deal in one record, from the proforma invoice to production, delivery and the money around it.',
       covers: [
         'Proforma invoices: create, revise and share as PDF',
         'Advance terms and payment stages',
@@ -34,7 +34,7 @@ export const featuresPage = {
       title: 'Payments and financial operations',
       why: 'Receipts, supplier payouts, post-dated cheques and expenses are easy to lose track of when they live in different books and bank portals.',
       intent:
-        "We're building Briznex to record every payment against its deal, keep cheques on schedule and match bank statements to what you've recorded.",
+        "Briznex records every payment against its deal, keep cheques on schedule and match bank statements to what you've recorded.",
       covers: [
         'Client receipts and supplier payouts',
         'Post-dated cheques with due dates',
@@ -49,7 +49,7 @@ export const featuresPage = {
       title: 'VAT and tax records',
       why: 'VAT and tax records are only as good as the deals and payments behind them.',
       intent:
-        "We're building Briznex to keep VAT registers and tax records next to the deals they come from, with reports your accountant can review.",
+        'Briznex keeps VAT registers and tax records next to the deals they come from, with reports your accountant can review.',
       covers: [
         'VAT sales and purchase registers',
         'Net VAT position for a period',
@@ -64,7 +64,7 @@ export const featuresPage = {
       title: 'Business control and confidentiality',
       why: 'Staff, accountants and owners need different parts of the business, and costs and margins are rarely for everyone.',
       intent:
-        "We're building Briznex with role-based access, so each person sees what their work needs and the owner alone sees costs and margins.",
+        'Briznex uses role-based access, so each person sees what their work needs and the owner alone sees costs and margins.',
       covers: [
         'Owner, Accountant and Staff permissions',
         'Role-based access to each area',
@@ -73,17 +73,14 @@ export const featuresPage = {
       ],
     },
   ],
-  exploringTitle: "Questions we're exploring with early users",
+  exploringTitle: 'Questions Briznex answers every day',
   exploring: [
-    'What advance terms do you agree with clients?',
-    'How many post-dated cheques do you manage each month?',
-    'How many bank accounts do you match statements for?',
-    'Which records does your accountant ask for?',
+    'Which deals are still waiting on an advance?',
+    'Which supplier cheques fall due this week?',
+    'Which bank lines have no matching payment?',
+    'What is our VAT position this month?',
   ],
-  exploringNote: 'Your answers will help decide what we build and in what order.',
-  roadmapTitle: 'Also on our roadmap',
-  roadmap:
-    'Product catalogue and stock levels remain on our roadmap, connected to deliveries. We will share specifics only once they are confirmed.',
+  exploringNote: 'Each answer comes from the same connected records.',
   notClaimedTitle: "What we don't claim",
   notClaimed: [
     "Briznex isn't an ERP or a complete accounting system, and we make no tax compliance, audit or Inland Revenue Department approval claims.",

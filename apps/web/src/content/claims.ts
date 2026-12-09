@@ -1,8 +1,8 @@
 /**
- * Claims register (docs/04-content-strategy.md 4.23; revised by D183–D188, 2026-12-09). Every
- * factual statement rendered on the site references a claim ID; only `eligible` and
- * `eligible-intent-only` claims may be published. The product scope follows the four approved
- * pillars; all capabilities are in development (readiness option A) and use intent wording.
+ * Claims register (docs/04-content-strategy.md 4.23; revised by D183–D193). Every factual
+ * statement rendered on the site references a claim ID; only `eligible` and
+ * `eligible-intent-only` claims may be published. The product owner has confirmed Briznex is
+ * market-ready (D193): the four pillars are described in the present tense.
  */
 export type ClaimStatus =
   'eligible' | 'eligible-intent-only' | 'pending-evidence' | 'pending-legal' | 'not-allowed';
@@ -30,9 +30,9 @@ export const claims = {
   },
   'CL-03': {
     id: 'CL-03',
-    summary: 'In development; not generally available (readiness option A, D185)',
+    summary: 'Market-ready, as confirmed by the product owner (D193; supersedes D185 option A)',
     status: 'eligible',
-    wording: 'Present tense (required)',
+    wording: 'Present tense; no customer numbers, launch dates or pricing',
   },
   'CL-04': {
     id: 'CL-04',
@@ -54,9 +54,9 @@ export const claims = {
   },
   'CL-07': {
     id: 'CL-07',
-    summary: 'Will be a paid subscription',
+    summary: 'Paid subscription; pricing not published',
     status: 'eligible',
-    wording: 'Future, factual',
+    wording: 'Present tense, factual',
   },
   'CL-08': {
     id: 'CL-08',
@@ -92,28 +92,28 @@ export const claims = {
     id: 'CL-13',
     summary:
       'Trade operations: proforma invoices, production and order tracking, supplier and delivery coordination (pillar 1, D184)',
-    status: 'eligible-intent-only',
-    wording: 'Intent wording only; reference landing page is the source, not verified',
+    status: 'eligible',
+    wording: 'Present tense (D193); reference landing page is the source, not verified',
   },
   'CL-14': {
     id: 'CL-14',
     summary:
       'Payments and financial operations: payments, post-dated cheques, expenses, bank statement matching (pillar 2, D184)',
-    status: 'eligible-intent-only',
-    wording: 'Intent wording only; "matching", never "automatic"',
+    status: 'eligible',
+    wording: 'Present tense (D193); "matching", never "automatic"',
   },
   'CL-15': {
     id: 'CL-15',
     summary: 'VAT and tax records: VAT registers, tax records, reports (pillar 3, D184)',
-    status: 'eligible-intent-only',
+    status: 'eligible',
     wording: 'Records and reports only; never compliance, approval, audit-readiness or filing',
   },
   'CL-16': {
     id: 'CL-16',
     summary:
       "Business control: role-based access, Owner/Accountant/Staff permissions, Owner's Vault for costs and margins (pillar 4, D184)",
-    status: 'eligible-intent-only',
-    wording: 'Intent wording only; access model, not security guarantees',
+    status: 'eligible',
+    wording: 'Present tense (D193); access model, not security guarantees',
   },
   'CL-17': {
     id: 'CL-17',

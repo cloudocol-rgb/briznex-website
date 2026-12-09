@@ -420,10 +420,10 @@ export function Workspace({ view }: { view: View }) {
 
 /** Text equivalents for the workspace previews (figure descriptions). */
 export const workspaceLabel: Record<View, string> = {
-  trade: `Illustrative preview with sample data: four open deals. ${sampleDeal.pi} for ${sampleDeal.client} is selected: in production, ${sampleDeal.production.ready} of ${sampleDeal.production.of} milestones complete, advance of NPR ${npr(dealAdvance)} received and NPR ${npr(dealBalance)} balance due. Briznex is in development; this is not a released product.`,
-  payments: `Illustrative preview with sample data: December payments. A client receipt of NPR ${npr(dealAdvance)}, a supplier payout of NPR 3,60,000 and a freight expense of NPR 42,500 with proof attached. Two post-dated supplier cheques of NPR 3,00,000 each, due 18 December and 15 January. Briznex is in development; this is not a released product.`,
-  bank: `Illustrative preview with sample data: four imported bank statement lines. Three are matched to recorded payments: the client advance, the supplier payout and the freight expense. A service charge of NPR 1,250 has no matching record and is left for review. Briznex is in development; this is not a released product.`,
-  vat: `Illustrative preview with sample data: VAT records for ${sampleVat.period}. Sales VAT of NPR ${npr(dealVat)}, purchase VAT of NPR ${npr(purchaseVat)} and a net VAT position of NPR ${npr(sampleVat.net)}, as records for an accountant to review. Briznex is in development; this is not a released product.`,
+  trade: `Illustrative preview with sample data: four open deals. ${sampleDeal.pi} for ${sampleDeal.client} is selected: in production, ${sampleDeal.production.ready} of ${sampleDeal.production.of} milestones complete, advance of NPR ${npr(dealAdvance)} received and NPR ${npr(dealBalance)} balance due.`,
+  payments: `Illustrative preview with sample data: December payments. A client receipt of NPR ${npr(dealAdvance)}, a supplier payout of NPR 3,60,000 and a freight expense of NPR 42,500 with proof attached. Two post-dated supplier cheques of NPR 3,00,000 each, due 18 December and 15 January.`,
+  bank: `Illustrative preview with sample data: four imported bank statement lines. Three are matched to recorded payments: the client advance, the supplier payout and the freight expense. A service charge of NPR 1,250 has no matching record and is left for review.`,
+  vat: `Illustrative preview with sample data: VAT records for ${sampleVat.period}. Sales VAT of NPR ${npr(dealVat)}, purchase VAT of NPR ${npr(purchaseVat)} and a net VAT position of NPR ${npr(sampleVat.net)}, as records for an accountant to review.`,
 };
 
 /* ---------- Control: who sees what ---------- */

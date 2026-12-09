@@ -58,10 +58,9 @@ export function Hero() {
               {registration.ctaLabel}
             </Button>
           </div>
-          <Status className="mt-6">{hero.status}</Status>
         </div>
         <div className="lg:col-span-7">
-          <PreviewFigure label={hero.figure} caption="Illustrative preview. Sample data.">
+          <PreviewFigure label={hero.figure} caption="Sample data for illustration.">
             <DealComposition />
           </PreviewFigure>
         </div>
@@ -162,7 +161,6 @@ export function Pillars() {
                 >
                   {item.title}
                 </h3>
-                <Status>{pillars.status}</Status>
               </div>
               <p className="mt-2 text-lede font-medium text-fg-brand">{item.outcome}</p>
               <p className="mt-2 max-w-[32rem] text-fg-secondary">{item.body}</p>
@@ -307,11 +305,10 @@ export function Control() {
               </div>
             ))}
           </dl>
-          <Status className="mt-5">In development</Status>
         </div>
         <PreviewFigure
           label={control.label}
-          caption="Illustrative preview of the access model."
+          caption="Sample access settings."
           className="lg:col-span-6 lg:col-start-7"
         >
           <div className="mk-zoom rounded-sm border border-line bg-canvas p-4 md:p-7">

@@ -9,7 +9,7 @@ last_reviewed: 2026-12-09
 
 Source: the public landing page of https://www.briznex.com, read on 2026-12-09. Nothing behind sign-in was accessed.
 
-Readiness is **option A** (D185): every capability is in development. Statements use intent wording ("is being built to…"). "Reference evidence" means the landing page *describes* the capability; it is not verification that the capability works.
+Readiness was option A (D185) and is now **market-ready (D193)**: capabilities are described in the present tense; the "Readiness" column below records the original evidence review. Statements use intent wording ("is being built to…"). "Reference evidence" means the landing page *describes* the capability; it is not verification that the capability works.
 
 | Pillar | Capability | Business benefit | Reference evidence | Readiness | Claim | Published where |
 |---|---|---|---|---|---|---|

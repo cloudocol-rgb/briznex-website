@@ -20,7 +20,7 @@ export const faq: readonly FaqItem[] = [
     id: 'what',
     question: 'What is Briznex?',
     answer:
-      'Trade operations management software for importers, exporters and B2B trading businesses, developed by Cloudocol Technologies. It is being built to connect proforma invoices, production and deliveries, payments and cheques, bank statement matching and VAT records in one workspace.',
+      'Trade operations management software for importers, exporters and B2B trading businesses, developed by Cloudocol Technologies. It connects proforma invoices, production and deliveries, payments and cheques, bank statement matching and VAT records in one workspace.',
     claims: ['CL-01', 'CL-09', 'CL-13', 'CL-14', 'CL-15'],
     pages: ['home', 'early-access'],
   },
@@ -33,26 +33,18 @@ export const faq: readonly FaqItem[] = [
     pages: ['home', 'early-access'],
   },
   {
-    id: 'available',
-    question: 'Is Briznex available yet?',
-    answer:
-      "Not yet. Briznex is in development, and we haven't announced general availability, a launch date or pricing.",
-    claims: ['CL-03'],
-    pages: ['home', 'early-access'],
-  },
-  {
     id: 'accountant',
     question: 'Does Briznex replace my accountant?',
     answer:
-      "No. It is being built to keep VAT registers and tax records organised alongside your deals, so your accountant can work from them. It doesn't file returns for you.",
+      "No. It keeps VAT registers and tax records organised alongside your deals, so your accountant can work from them. It doesn't file returns for you.",
     claims: ['CL-15'],
     pages: ['home', 'early-access'],
   },
   {
     id: 'margins',
-    question: 'Who will be able to see our costs and margins?',
+    question: 'Who can see our costs and margins?',
     answer:
-      "Only the owner. We're designing separate Owner, Accountant and Staff access, with manufacturer costs and margins kept in an Owner's Vault that other roles can't open.",
+      "Only the owner. Briznex has separate Owner, Accountant and Staff access, with manufacturer costs and margins kept in an Owner's Vault that other roles can't open.",
     claims: ['CL-16'],
     pages: ['home', 'early-access'],
   },
@@ -60,7 +52,7 @@ export const faq: readonly FaqItem[] = [
     id: 'tax-claims',
     question: 'Is Briznex approved by the Inland Revenue Department?',
     answer:
-      "No. We make no tax approval or compliance claims. Briznex is being built to keep VAT and tax records organised; it doesn't file returns or connect to CBMS.",
+      "No. We make no tax approval or compliance claims. Briznex keeps VAT and tax records organised; it doesn't file returns or connect to CBMS.",
     claims: ['CL-03', 'CL-15'],
     pages: ['early-access'],
     negative: true,
@@ -82,24 +74,16 @@ export const faq: readonly FaqItem[] = [
   },
   {
     id: 'free-product',
-    question: 'Will Briznex be free?',
-    answer: "No. Briznex will be offered as a paid subscription. Pricing hasn't been announced.",
+    question: 'Is Briznex free?',
+    answer: "No. Briznex is a paid subscription. Pricing isn't published on this site.",
     claims: ['CL-07'],
-    pages: ['early-access'],
-  },
-  {
-    id: 'beta',
-    question: 'Will I get beta access or a discount?',
-    answer:
-      "We can't guarantee either. Some registered businesses may be invited to give feedback or test early versions, subject to availability.",
-    claims: ['CL-08'],
     pages: ['early-access'],
   },
   {
     id: 'nepal',
     question: 'Is Briznex only for Nepal?',
     answer:
-      "No. We're starting with trading businesses in Nepal and building Briznex for trading businesses internationally.",
+      'No. Briznex starts with trading businesses in Nepal and is built for trading businesses wherever they operate.',
     claims: ['CL-10'],
     pages: ['early-access'],
   },

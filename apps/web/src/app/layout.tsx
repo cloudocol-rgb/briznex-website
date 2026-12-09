@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    'Trade operations software in development for importers, exporters and B2B traders: proforma invoices, deliveries, payments, bank matching and VAT records.',
+    'Trade operations software for importers, exporters and B2B traders: proforma invoices, deliveries, payments, bank matching and VAT records in one workspace.',
   // Indexing is allowed in production only (ADR-008); every other environment is noindex.
   robots: env.indexable ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { type: 'website', siteName: site.name, locale: 'en_GB' },

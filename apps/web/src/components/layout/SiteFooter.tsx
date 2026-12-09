@@ -51,10 +51,6 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-1.5 border-t border-line py-5 text-small text-fg-muted">
           <p>Briznex is a product of {site.parentCompany}.</p>
-          <p>
-            Briznex is in development. Descriptions on this site set out what we&apos;re building
-            and may change.
-          </p>
           {site.legalName && (
             <p>
               © {new Date().getFullYear()} {site.legalName}

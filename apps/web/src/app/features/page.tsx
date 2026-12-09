@@ -1,4 +1,4 @@
-import { Band, Frame, Status } from '@/components/marketing/Band';
+import { Band, Frame } from '@/components/marketing/Band';
 import { PageClose, PageHeader, PageIndex } from '@/components/marketing/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { registration } from '@/config/registration';
@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 
 /**
  * /features: a specification sheet of the four approved pillars (D184). Each is one ruled row:
- * the question it answers, what we're building and what it covers. Intent wording only.
+ * the question it answers, what Briznex does and what it covers.
  */
 export default function FeaturesPage() {
   return (
@@ -52,7 +52,6 @@ export default function FeaturesPage() {
                 <p className="mt-4 text-lede font-medium text-fg-secondary">{module.question}</p>
               </div>
               <div className="lg:col-span-5">
-                <Status>In development</Status>
                 <h3
                   id={`${module.id}-title`}
                   className="mt-3 text-[clamp(1.5rem,1.3rem+0.9vw,2rem)] leading-[1.15] font-semibold tracking-[-0.022em]"
@@ -100,20 +99,17 @@ export default function FeaturesPage() {
           </ol>
         </Frame>
       </Band>
-      <Band labelledBy="roadmap-title">
-        <Frame className="grid gap-10 md:grid-cols-2 md:gap-x-10">
-          <div>
-            <h2 id="roadmap-title" className="text-[1.375rem] font-semibold tracking-[-0.018em]">
-              {featuresPage.roadmapTitle}
-            </h2>
-            <p className="mt-3 max-w-[34rem] text-fg-secondary">{featuresPage.roadmap}</p>
-          </div>
-          <div className="md:border-l md:border-line md:pl-10">
-            <h2 className="text-[1.375rem] font-semibold tracking-[-0.018em]">
-              {featuresPage.notClaimedTitle}
-            </h2>
+      <Band labelledBy="not-claimed-title">
+        <Frame className="grid gap-4 md:grid-cols-12 md:gap-x-10">
+          <h2
+            id="not-claimed-title"
+            className="text-[1.375rem] font-semibold tracking-[-0.018em] md:col-span-4"
+          >
+            {featuresPage.notClaimedTitle}
+          </h2>
+          <div className="md:col-span-7 md:col-start-6">
             {featuresPage.notClaimed.map((sentence) => (
-              <p key={sentence} className="mt-3 max-w-[34rem] text-fg-secondary">
+              <p key={sentence} className="mt-2 max-w-[40rem] text-fg-secondary first:mt-0">
                 {sentence}
               </p>
             ))}

@@ -3,7 +3,7 @@ import type { ClaimId } from './claims.ts';
 /**
  * Homepage copy, content alignment (approved 2026-12-09, D183–D188). Journey: what Briznex is
  * → who it is for → what it covers (four pillars) → how it works → who sees what → who builds it
- * → questions → early access. All capabilities are in development (readiness option A).
+ * → questions → early access. Present-tense copy: the product is market-ready (D193).
  */
 export interface Block {
   claims: readonly ClaimId[];
@@ -12,10 +12,9 @@ export interface Block {
 export const hero = {
   claims: ['CL-01', 'CL-02', 'CL-03', 'CL-13', 'CL-14', 'CL-15'],
   title: 'Manage your trade operations in one place.',
-  lede: 'Briznex is being built to help importers, exporters and B2B trading businesses manage proforma invoices, track deliveries, monitor payments and organise financial records from one connected workspace.',
-  status: 'Currently in development',
+  lede: 'Briznex helps importers, exporters and B2B trading businesses manage proforma invoices, track deliveries, monitor payments and organise financial records from one connected workspace.',
   figure:
-    'Illustrative preview with sample data: proforma invoice PI-2026-018 for Harbour Retail Ltd., two lines totalling NPR 13,22,100 including VAT, currently in production. Linked to it: a 40% advance of NPR 5,28,840 received and matched to a bank statement line, a supplier cheque of NPR 3,00,000 due on 18 December, and NPR 1,52,100 of sales VAT recorded for November. Briznex is in development; this is not a released product.',
+    'Illustrative preview with sample data: proforma invoice PI-2026-018 for Harbour Retail Ltd., two lines totalling NPR 13,22,100 including VAT, currently in production. Linked to it: a 40% advance of NPR 5,28,840 received and matched to a bank statement line, a supplier cheque of NPR 3,00,000 due on 18 December, and NPR 1,52,100 of sales VAT recorded for November.',
 } as const satisfies Block & Record<string, unknown>;
 
 export const audience = {
@@ -50,8 +49,7 @@ export const pillars = {
   claims: ['CL-03', 'CL-13', 'CL-14', 'CL-15', 'CL-16'],
   title: 'Deals, money and records.',
   accent: 'Connected from the start.',
-  intro: 'Four areas, grouped by what they do for your business. All are in development.',
-  status: 'In development',
+  intro: 'Four areas, grouped by what they do for your business.',
   items: [
     {
       id: 'trade',
@@ -96,7 +94,7 @@ export const showcase = {
   claims: ['CL-03', 'CL-13', 'CL-14', 'CL-15'],
   title: 'See the whole deal.',
   accent: 'Know where the money is.',
-  lede: 'An illustrative preview of the workspace we’re building, following one sample deal from proforma invoice to VAT record.',
+  lede: 'A look inside the Briznex workspace, following one sample deal from proforma invoice to VAT record.',
   tabs: [
     {
       id: 'trade',
@@ -124,7 +122,7 @@ export const showcase = {
 export const workflow = {
   claims: ['CL-03', 'CL-13', 'CL-14', 'CL-15'],
   title: 'From proforma invoice to reconciled records.',
-  lede: 'How we intend Briznex to work, in three steps.',
+  lede: 'How Briznex works, in three steps.',
   label:
     'Three steps with sample data. Step 1: proforma invoice PI-2026-018 is finalised with a 40% advance. Step 2: the advance of NPR 5,28,840 is received and a supplier cheque of NPR 3,00,000 is scheduled. Step 3: the bank statement line for the advance is matched and the sales VAT is recorded.',
   steps: [
@@ -192,8 +190,8 @@ export const about = {
   claims: ['CL-03', 'CL-09', 'CL-10'],
   title: 'Built in Nepal, for the way trade works.',
   body: [
-    'Briznex is being developed by Cloudocol Technologies, beginning with import, export and B2B trading businesses in Nepal.',
-    'We’re building for the details that shape trade here: advance terms, post-dated cheques, rupee amounts and VAT records.',
+    'Briznex is developed by Cloudocol Technologies for import, export and B2B trading businesses in Nepal.',
+    'It is built for the details that shape trade here: advance terms, post-dated cheques, rupee amounts and VAT records.',
   ],
   facts: [
     { term: 'Developed by', value: 'Cloudocol Technologies' },
@@ -204,14 +202,14 @@ export const about = {
 export const faqSection = {
   claims: [],
   title: 'Questions, answered plainly.',
-  intro: 'Briznex is in development. Here’s what we can say today.',
+  intro: 'What trading businesses ask us most.',
 } as const satisfies Block & Record<string, unknown>;
 
 export const closing = {
   claims: ['CL-02', 'CL-03'],
   title: 'Run your trade operations',
   accent: 'from one connected workspace.',
-  lede: 'See what we’re building for importers, exporters and B2B trading businesses.',
+  lede: 'See how Briznex works for importers, exporters and B2B trading businesses.',
 } as const satisfies Block & Record<string, unknown>;
 
 export const homeBlocks: readonly Block[] = [

@@ -1,4 +1,4 @@
-import { Band, Frame, Status } from '@/components/marketing/Band';
+import { Band, Frame } from '@/components/marketing/Band';
 import { FactList, PageClose, PageHeader } from '@/components/marketing/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { registration } from '@/config/registration';
@@ -81,29 +81,20 @@ export default function AboutPage() {
           </ol>
         </Frame>
       </Band>
-      <Band labelledBy="now-title">
-        <Frame className="grid gap-10 lg:grid-cols-12 lg:gap-x-10">
-          <div className="lg:col-span-6">
-            <h2 id="now-title" className="text-[1.375rem] font-semibold tracking-[-0.018em]">
-              {aboutPage.nowTitle}
-            </h2>
-            <ul className="mt-4 border-t border-line">
-              {aboutPage.now.map((line) => (
-                <li key={line} className="border-b border-line py-3.5">
-                  <Status className="!text-base !font-normal !text-fg">{line}</Status>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="lg:col-span-5 lg:col-start-8">
-            <h2 className="text-[1.375rem] font-semibold tracking-[-0.018em]">
-              {aboutPage.startingTitle}
-            </h2>
-            <p className="mt-4 text-fg-secondary">{aboutPage.starting}</p>
-          </div>
+      <Band labelledBy="starting-title">
+        <Frame className="grid gap-4 md:grid-cols-12 md:gap-x-10">
+          <h2
+            id="starting-title"
+            className="text-[1.375rem] font-semibold tracking-[-0.018em] md:col-span-4"
+          >
+            {aboutPage.startingTitle}
+          </h2>
+          <p className="max-w-[40rem] text-fg-secondary md:col-span-7 md:col-start-6">
+            {aboutPage.starting}
+          </p>
         </Frame>
       </Band>
-      <PageClose id="about-close" title="Follow what we're building.">
+      <PageClose id="about-close" title="See how Briznex works.">
         <Button href="/features" size="lg">
           Explore Briznex
         </Button>

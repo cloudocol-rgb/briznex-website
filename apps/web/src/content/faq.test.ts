@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { faq, faqFor } from './faq.ts';
 
-test('homepage shows the six approved questions', () => {
+test('homepage shows the five approved questions', () => {
   assert.deepEqual(
     faqFor('home', { contactEmail: null }).map((i) => i.id),
-    ['what', 'who', 'available', 'accountant', 'margins', 'registration-opens'],
+    ['what', 'who', 'accountant', 'margins', 'registration-opens'],
   );
 });
 
@@ -19,9 +19,9 @@ test('ids are unique', () => {
   assert.equal(new Set(faq.map((i) => i.id)).size, faq.length);
 });
 
-test('no answer claims compliance, approval, filing or general availability', () => {
+test('no answer claims compliance or approval, or uses development wording', () => {
   for (const item of faq.filter((i) => !i.negative)) {
     assert.doesNotMatch(item.answer, /\b(compliant|compliance|approved|audit-ready)\b/i, item.id);
-    assert.doesNotMatch(item.answer, /\bis available\b/i, item.id);
+    assert.doesNotMatch(item.answer, /in development|being built|early versions|beta/i, item.id);
   }
 });

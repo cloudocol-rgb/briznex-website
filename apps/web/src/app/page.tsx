@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${site.name} | Trade operations software for import, export and B2B trade`,
     description:
-      'Trade operations software in development for importers, exporters and B2B traders: proforma invoices, deliveries, payments, bank matching and VAT records.',
+      'Trade operations software for importers, exporters and B2B traders: proforma invoices, deliveries, payments, bank matching and VAT records in one workspace.',
     url: '/',
     type: 'website',
     siteName: site.name,

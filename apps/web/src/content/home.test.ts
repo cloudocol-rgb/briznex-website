@@ -35,9 +35,8 @@ test('approved hero copy is used verbatim', () => {
   assert.equal(hero.title, 'Manage your trade operations in one place.');
   assert.equal(
     hero.lede,
-    'Briznex is being built to help importers, exporters and B2B trading businesses manage proforma invoices, track deliveries, monitor payments and organise financial records from one connected workspace.',
+    'Briznex helps importers, exporters and B2B trading businesses manage proforma invoices, track deliveries, monitor payments and organise financial records from one connected workspace.',
   );
-  assert.equal(hero.status, 'Currently in development');
 });
 
 test('the four approved pillars, in order, with their approved scope', () => {
@@ -50,7 +49,6 @@ test('the four approved pillars, in order, with their approved scope', () => {
       'Business control and confidentiality',
     ],
   );
-  assert.equal(pillars.status, 'In development');
   const scope = pillars.items.flatMap((p) => p.scope).join(' | ');
   for (const item of [
     'Proforma invoices',
@@ -82,11 +80,30 @@ test('sample data is internally consistent', () => {
   assert.match(hero.figure, new RegExp(npr(dealTotal)));
 });
 
-test('illustrative previews are disclosed as sample data and not released', () => {
+test('previews are labelled as sample data', () => {
   assert.match(hero.figure, /sample data/);
-  assert.match(hero.figure, /not a released product/);
-  assert.match(showcase.lede, /illustrative preview/i);
+  assert.match(showcase.lede, /sample deal/);
   assert.match(control.label, /Illustrative/);
+});
+
+test('copy uses no development-stage wording (D193)', () => {
+  const text = JSON.stringify([
+    hero,
+    pillars,
+    showcase,
+    workflow,
+    control,
+    about,
+    statement,
+    featuresPage,
+    solutionsPage,
+    aboutPage,
+    earlyAccessPage,
+  ]);
+  assert.doesNotMatch(
+    text,
+    /in development|being built|being developed|we.re building|not yet available|early versions|beta|roadmap|will be offered|intend/i,
+  );
 });
 
 test('no copy claims compliance, approval, filing, ERP or security guarantees', () => {
@@ -113,9 +130,8 @@ test('every page relies only on publishable claims', () => {
     assert.ok(isPublishable(block.claims));
 });
 
-test('features copy uses intent wording and states the product is not available', () => {
-  assert.match(featuresPage.intro, /not yet available/);
-  for (const item of featuresPage.modules) assert.match(item.intent, /^We're building Briznex/);
+test('features copy describes what Briznex does, in the present tense', () => {
+  for (const item of featuresPage.modules) assert.match(item.intent, /^Briznex /);
 });
 
 test('each solutions segment has distinct content', () => {
