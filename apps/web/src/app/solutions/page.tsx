@@ -1,5 +1,6 @@
 import { Band, Frame } from '@/components/marketing/Band';
 import { PageClose, PageHeader, PageIndex } from '@/components/marketing/PageHeader';
+import { Reveal } from '@/components/marketing/Reveal';
 import { TradeScene, type SceneKind } from '@/components/marketing/TradeScene';
 import { Button } from '@/components/ui/Button';
 import { registration } from '@/config/registration';
@@ -67,7 +68,9 @@ export default function SolutionsPage() {
                 aria-labelledby={`${segment.id}-title`}
                 className={`row-span-7 grid grid-rows-subgrid gap-y-0 xl:px-6 xl:first:pl-0 xl:last:pr-0 ${index ? 'xl:border-l xl:border-line' : ''}`}
               >
-                <TradeScene kind={scene.kind} label={scene.label} />
+                <Reveal className="mk-scene-reveal">
+                  <TradeScene kind={scene.kind} label={scene.label} />
+                </Reveal>
                 <h3
                   id={`${segment.id}-title`}
                   className="mt-6 text-[1.375rem] leading-tight font-semibold tracking-[-0.018em] text-balance"

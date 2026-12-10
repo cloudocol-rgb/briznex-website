@@ -177,6 +177,17 @@
   --focus-offset: 2px;
   --motion-fast: 150ms;
   --motion-spinner: 800ms;
+
+  /* Motion system (WP-08B). Durations by purpose; one family of ease-out curves, no springs. */
+  --motion-instant: 120ms; /* press feedback */
+  --motion-hover: 180ms; /* hover and focus */
+  --motion-component: 240ms; /* disclosure, small state changes */
+  --motion-showcase: 280ms; /* product view transitions */
+  --motion-reveal: 520ms; /* illustration and section reveals */
+  --motion-connector: 760ms; /* workflow connectors */
+  --motion-stagger: 110ms; /* gap between related items */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* decelerate: entrances */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* move: indicators */
 }
 
 /* Dark surfaces switch focus to Indigo 300 (Indigo 600 is 2.51:1 on #151A2D). */

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
  * Original line drawings of trading environments, in one consistent language: front elevations
  * on a ground line with dimension ticks, 1.25 px ink hairlines, and one item drawn in Precision
  * Indigo with a leader to the sample deal it belongs to. They depict environments, not Briznex customers.
+ * Wrapped in a Reveal, a scene draws once in order: ground, structure, highlighted item, reference.
  */
 
 export type SceneKind = 'wholesale' | 'distribution' | 'port' | 'factory';
@@ -14,7 +15,7 @@ const BRAND = 'var(--color-indigo-600)';
 
 function Box({ x, y, w, h, hl }: { x: number; y: number; w: number; h: number; hl?: boolean }) {
   return (
-    <g>
+    <g className={hl ? 'mk-s-hl' : undefined}>
       <rect
         x={x}
         y={y}
@@ -52,7 +53,7 @@ function Row({ x, base, sizes, hl }: { x: number; base: number; sizes: number[][
 function Container({ x, y, hl }: { x: number; y: number; hl?: boolean }) {
   const stroke = hl ? BRAND : INK;
   return (
-    <g>
+    <g className={hl ? 'mk-s-hl' : undefined}>
       <rect
         x={x}
         y={y}
@@ -81,8 +82,10 @@ function Container({ x, y, hl }: { x: number; y: number; hl?: boolean }) {
 function Tag({ from, at, code }: { from: [number, number]; at: [number, number]; code: string }) {
   const [x, y] = at;
   return (
-    <g>
+    <g className="mk-s-tag">
       <path
+        className="mk-s-leader"
+        pathLength={1}
         d={`M${from[0]} ${from[1]} L${from[0]} ${y + 11} L${x} ${y + 11}`}
         fill="none"
         stroke={BRAND}
@@ -106,7 +109,7 @@ function Tag({ from, at, code }: { from: [number, number]; at: [number, number];
 
 function Ground() {
   return (
-    <g stroke={SOFT} strokeWidth="1">
+    <g className="mk-s-ground" stroke={SOFT} strokeWidth="1">
       <line x1="16" y1="204" x2="344" y2="204" stroke={INK} strokeWidth="1.25" />
       <line x1="24" y1="220" x2="336" y2="220" />
       <line x1="24" y1="215" x2="24" y2="225" />
@@ -278,7 +281,7 @@ export function TradeScene({ kind, label }: { kind: SceneKind; label: string }) 
       className="block h-auto w-full rounded-sm border border-line bg-canvas"
     >
       <Ground />
-      {scenes[kind]()}
+      <g className="mk-s-body">{scenes[kind]()}</g>
     </svg>
   );
 }

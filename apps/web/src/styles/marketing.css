@@ -389,17 +389,42 @@
   .mk-tab[aria-selected='true'] {
     border-bottom-color: var(--color-indigo-300);
   }
-  .mk-panel {
-    animation: mk-fade 240ms var(--ease-standard);
+  /* Tab indicator: one bar, positioned by Tabs.tsx under the selected tab. */
+  .mk-tab-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-indigo-300);
+    opacity: 0;
+    pointer-events: none;
   }
-  @keyframes mk-fade {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
+  .mk-tablist[data-indicator='on'] .mk-tab-bar {
+    opacity: 1;
+  }
+  .mk-tablist[data-indicator='on'] .mk-tab[aria-selected='true'] {
+    border-bottom-color: transparent;
+  }
+
+  /* Showcase panels: stacked in one cell on wide screens (no page movement when switching). */
+  .mk-panels {
+    display: grid;
+  }
+  .mk-panel {
+    grid-area: 1 / 1;
+  }
+  .mk-panel[data-active='false'] {
+    visibility: hidden;
+    opacity: 0;
+  }
+  /* Idle panels skip style, layout and paint entirely (they take no height in the shared cell). */
+  .mk-panel[data-state='idle'] {
+    content-visibility: hidden;
+  }
+  @media (max-width: 63.99rem) {
+    .mk-panel[data-active='false'] {
+      display: none;
     }
   }
 
@@ -479,5 +504,291 @@
   .mk-columns {
     background-image: linear-gradient(90deg, var(--color-line-subtle) 1px, transparent 1px);
     background-size: calc(100% / 12) 100%;
+  }
+
+  /* ---------- Motion (WP-08B) ----------
+   * Every rule below runs only when the visitor has not asked for reduced motion. Without it,
+   * and without JavaScript, every element is in its final, readable state. */
+  @keyframes mk-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes mk-in-sm {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes mk-fadein {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mk-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes mk-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  /* Highlights fade a tinted underlay by opacity only (composited, no per-frame repaint). */
+  @keyframes mk-glow {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    35% {
+      opacity: 0.45; /* peak tint keeps every text colour above 4.5:1 */
+    }
+  }
+  @keyframes mk-settle {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes mk-fill {
+    from {
+      fill: var(--color-indigo-200);
+    }
+  }
+  @keyframes mk-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero: one sequence on load, CSS only, finishing by about 2.4 s. */
+    .mk-seq [data-in] {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+      animation-delay: var(--d, 0ms);
+    }
+    .mk-seq tr[data-in] {
+      animation-name: mk-fadein;
+    }
+    .mk-seq .mk-stages li::before {
+      transform-origin: left center;
+      animation: mk-grow-x 420ms var(--ease-out) both;
+    }
+    .mk-seq .mk-stages li:nth-child(1)::before {
+      animation-delay: 560ms;
+    }
+    .mk-seq .mk-stages li:nth-child(2)::before {
+      animation-delay: 680ms;
+    }
+    .mk-seq .mk-stages li:nth-child(3)::before {
+      animation-delay: 800ms;
+    }
+    .mk-seq .mk-stages li:nth-child(4)::before {
+      animation-delay: 920ms;
+    }
+    .mk-seq .mk-linked li::before {
+      transform-origin: top center;
+      animation: mk-grow-y 380ms var(--ease-out) both;
+      animation-delay: var(--d, 0ms);
+    }
+    .mk-seq .mk-linked li::after {
+      animation: mk-fadein 240ms var(--ease-out) both;
+      animation-delay: var(--d, 0ms);
+    }
+    .mk-seq [data-hl] {
+      position: relative;
+      isolation: isolate;
+      margin: 0 -3px;
+      padding: 0 3px;
+    }
+    .mk-seq [data-hl]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 3px;
+      background: var(--color-indigo-100);
+      opacity: 0;
+      animation: mk-glow 700ms var(--ease-in-out);
+      animation-delay: var(--d, 0ms);
+    }
+
+    /* Showcase: the indicator glides; views crossfade on wide screens, fade in on small ones. */
+    .mk-tablist[data-indicator='on'] .mk-tab-bar {
+      transition:
+        transform var(--motion-showcase) var(--ease-in-out),
+        width var(--motion-showcase) var(--ease-in-out);
+    }
+    .mk-tab {
+      transition:
+        color var(--motion-hover) var(--ease-out),
+        border-color var(--motion-hover) var(--ease-out);
+    }
+    @media (min-width: 64rem) {
+      .mk-panel {
+        transition:
+          opacity var(--motion-showcase) var(--ease-out),
+          transform var(--motion-showcase) var(--ease-out),
+          visibility 0s;
+      }
+      .mk-panel[data-state='leaving'] {
+        visibility: visible;
+      }
+      .mk-panel[data-active='false'] {
+        transform: translateY(6px);
+        transition:
+          opacity 160ms var(--ease-out),
+          transform 160ms var(--ease-out),
+          visibility 0s linear 160ms;
+      }
+    }
+    @media (max-width: 63.99rem) {
+      .mk-panel[data-active='true'] {
+        animation: mk-in-sm var(--motion-showcase) var(--ease-out);
+      }
+    }
+    /* One record trail per view: related records highlight in order, then settle. The trail
+     * waits while the showcase is still below the fold (pending reveal). */
+    .mk-panel [data-step],
+    .mk-panel tr[data-step] > td {
+      position: relative;
+      isolation: isolate;
+    }
+    .mk-reveal:not([data-reveal='pending'])
+      .mk-panel[data-active='true']
+      :is(tr[data-step] > td, [data-step]:not(tr))::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-indigo-100);
+      opacity: 0;
+      pointer-events: none;
+      animation: mk-settle 1100ms var(--ease-out);
+    }
+    .mk-panel[data-active='true'] :is(tr[data-step='1'] > td, [data-step='1']:not(tr))::before {
+      animation-delay: 220ms;
+    }
+    .mk-panel[data-active='true'] :is(tr[data-step='2'] > td, [data-step='2']:not(tr))::before {
+      animation-delay: 640ms;
+    }
+    .mk-panel[data-active='true'] :is(tr[data-step='3'] > td, [data-step='3']:not(tr))::before {
+      animation-delay: 1060ms;
+    }
+
+    /* Scroll reveals: only elements below the fold at load wait; each reveals once. */
+    .mk-reveal[data-reveal='pending'].mk-rise,
+    .mk-reveal[data-reveal='pending'].mk-matrix-reveal {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .mk-reveal[data-reveal='in'].mk-rise,
+    .mk-reveal[data-reveal='in'].mk-matrix-reveal {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr {
+      animation: mk-fadein 360ms var(--ease-out) both;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(1) {
+      animation-delay: 200ms;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(2) {
+      animation-delay: 290ms;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(3) {
+      animation-delay: 380ms;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(4) {
+      animation-delay: 470ms;
+    }
+    .mk-matrix-reveal tbody tr.mk-sel td {
+      position: relative;
+      isolation: isolate;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr.mk-sel td::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-indigo-100);
+      opacity: 0;
+      animation: mk-settle 1100ms var(--ease-out) 760ms;
+    }
+
+    /* Workflow: each step, its record, then the connector to the next step. */
+    .mk-flow[data-reveal='pending'] :is(.mk-flow-step, .mk-flow-card, .mk-link) {
+      opacity: 0;
+    }
+    .mk-flow[data-reveal='in'] .mk-flow-step {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms);
+    }
+    .mk-flow[data-reveal='in'] .mk-flow-card {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms + 120ms);
+    }
+    .mk-flow[data-reveal='in'] .mk-link {
+      transform-origin: top center;
+      animation: mk-grow-y var(--motion-connector) var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms + 300ms);
+    }
+    .mk-flow[data-reveal='in'] .mk-link::after {
+      animation: mk-fadein 200ms var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms + 300ms + var(--motion-connector) - 120ms);
+    }
+    @media (min-width: 64rem) {
+      .mk-flow[data-reveal='in'] .mk-link {
+        transform-origin: left center;
+        animation-name: mk-grow-x;
+      }
+    }
+
+    /* Trade scenes: ground, structure, highlighted item, then the leader to its reference.
+     * Plays on load (CSS) for scenes in view; scenes below the fold wait for their reveal. */
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-ground {
+      animation: mk-fadein 420ms var(--ease-out) both;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-body {
+      animation: mk-in var(--motion-reveal) var(--ease-out) 120ms both;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-hl rect {
+      animation: mk-fill 900ms var(--ease-out) 620ms backwards;
+    }
+    .mk-s-leader {
+      stroke-dasharray: 1;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-leader {
+      animation: mk-draw 520ms var(--ease-in-out) 760ms both;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-tag > :not(.mk-s-leader) {
+      animation: mk-fadein 280ms var(--ease-out) 1180ms both;
+    }
+    .mk-scene-reveal[data-reveal='pending'] :is(.mk-s-ground, .mk-s-body, .mk-s-tag) {
+      opacity: 0;
+    }
+
+    /* Microinteractions on genuine controls (never the header). */
+    main .bx-disclosure[open] > div {
+      animation: mk-in-sm var(--motion-component) var(--ease-out);
+    }
+  }
+}
+
+/* Unlayered so it can extend the Button utilities: press feedback in main and footer only. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(main, footer) .bx-btn {
+    transition-property: color, background-color, border-color, transform;
+    transition-duration:
+      var(--motion-hover), var(--motion-hover), var(--motion-hover), var(--motion-instant);
+  }
+  :is(main, footer) .bx-btn:active {
+    transform: translateY(1px);
   }
 }

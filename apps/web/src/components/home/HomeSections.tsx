@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { Band, Frame, Heading, Status } from '@/components/marketing/Band';
 import { FactList } from '@/components/marketing/PageHeader';
 import {
@@ -9,6 +9,7 @@ import {
   workspaceLabel,
   type View,
 } from '@/components/marketing/ProductPreview';
+import { Reveal } from '@/components/marketing/Reveal';
 import { Tabs } from '@/components/marketing/Tabs';
 import { Button } from '@/components/ui/Button';
 import { Disclosure } from '@/components/ui/Disclosure';
@@ -192,25 +193,27 @@ export function Showcase() {
             {showcase.lede}
           </p>
         </div>
-        <Tabs
-          label="Product preview"
-          items={showcase.tabs.map((tab) => ({
-            id: tab.id,
-            label: tab.label,
-            panel: (
-              <>
-                <PreviewFigure label={workspaceLabel[tab.id as View]}>
-                  <div className="mk-stage px-3 py-5 sm:px-8 sm:py-10 lg:px-14 lg:py-14">
-                    <Workspace view={tab.id as View} />
-                  </div>
-                </PreviewFigure>
-                <p className="mx-auto mt-6 max-w-[40rem] text-center text-fg-inverse-muted">
-                  {tab.note}
-                </p>
-              </>
-            ),
-          }))}
-        />
+        <Reveal className="mk-rise">
+          <Tabs
+            label="Product preview"
+            items={showcase.tabs.map((tab) => ({
+              id: tab.id,
+              label: tab.label,
+              panel: (
+                <>
+                  <PreviewFigure label={workspaceLabel[tab.id as View]}>
+                    <div className="mk-stage px-3 py-5 sm:px-8 sm:py-10 lg:px-14 lg:py-14">
+                      <Workspace view={tab.id as View} />
+                    </div>
+                  </PreviewFigure>
+                  <p className="mx-auto mt-6 max-w-[40rem] text-center text-fg-inverse-muted">
+                    {tab.note}
+                  </p>
+                </>
+              ),
+            }))}
+          />
+        </Reveal>
       </Frame>
     </Band>
   );
@@ -231,10 +234,13 @@ export function Workflow() {
           </p>
         </div>
         <p className="sr-only">{workflow.label}</p>
-        <div className="mt-10 grid lg:mt-14 lg:grid-cols-[1fr_3.5rem_1fr_3.5rem_1fr] lg:gap-y-6">
+        <Reveal className="mk-flow mt-10 grid lg:mt-14 lg:grid-cols-[1fr_3.5rem_1fr_3.5rem_1fr] lg:gap-y-6">
           {workflow.steps.map((step, i) => (
             <Fragment key={step.key}>
-              <div className={cx('lg:row-start-1', cols[i])}>
+              <div
+                className={cx('mk-flow-step lg:row-start-1', cols[i])}
+                style={{ '--i': i } as CSSProperties}
+              >
                 <span className="text-small font-semibold text-fg-brand tabular-nums">
                   {step.key}
                 </span>
@@ -244,10 +250,11 @@ export function Workflow() {
               <div
                 aria-hidden="true"
                 className={cx(
-                  'mk-ui mt-5 self-start !text-[13px] lg:row-start-2 lg:mt-0',
+                  'mk-ui mk-flow-card mt-5 self-start !text-[13px] lg:row-start-2 lg:mt-0',
                   cols[i],
                   i === 0 && 'border-indigo-600',
                 )}
+                style={{ '--i': i } as CSSProperties}
               >
                 <div className="mk-ui-h">
                   <b className={i === 0 ? 'mk-sku !text-[12.5px] !text-fg' : undefined}>
@@ -277,11 +284,12 @@ export function Workflow() {
                     'mk-link my-5 self-start lg:row-start-2 lg:my-0 lg:mt-[22px]',
                     i === 0 ? 'lg:col-start-2' : 'lg:col-start-4',
                   )}
+                  style={{ '--i': i } as CSSProperties}
                 />
               )}
             </Fragment>
           ))}
-        </div>
+        </Reveal>
       </Frame>
     </Band>
   );
@@ -311,9 +319,9 @@ export function Control() {
           caption="Sample access settings."
           className="lg:col-span-6 lg:col-start-7"
         >
-          <div className="mk-zoom rounded-sm border border-line bg-canvas p-4 md:p-7">
+          <Reveal className="mk-zoom mk-matrix-reveal rounded-sm border border-line bg-canvas p-4 md:p-7">
             <RoleMatrix roles={control.roles} areas={control.areas} />
-          </div>
+          </Reveal>
         </PreviewFigure>
       </Frame>
     </Band>
