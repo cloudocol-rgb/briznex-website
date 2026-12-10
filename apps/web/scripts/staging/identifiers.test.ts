@@ -70,7 +70,7 @@ test('readiness waits a bounded number of times for the expected build, and no l
   assert.deepEqual(ready, {
     ready: true,
     attempts: 4,
-    last: 'status 200, build ' + 'a'.repeat(40),
+    last: `status 200, build ${'a'.repeat(40)} (expected ${want})`,
   });
   assert.deepEqual(sleeps, [5, 5, 5]);
 
@@ -94,4 +94,42 @@ test('readiness waits a bounded number of times for the expected build, and no l
     sleep: async () => {},
   });
   assert.equal(calls, 30, 'attempts are capped');
+});
+
+test('readiness requires consecutive confirmations and reports expected and received builds', async () => {
+  const want = 'a'.repeat(40);
+  const old = 'b'.repeat(40);
+  // New build seen, then an edge still serving the old one, then three in a row.
+  const seq = [want, old, want, want, want];
+  let i = 0;
+  const lines: string[] = [];
+  const sleeps: number[] = [];
+  const ready = await waitForBuild({
+    probe: async () => ({ status: 200, build: seq[i++] ?? want, detail: 'cf-ray test' }),
+    expected: want,
+    attempts: 10,
+    delayMs: 7,
+    confirmations: 3,
+    confirmDelayMs: 2,
+    sleep: async (ms) => void sleeps.push(ms),
+    log: (l) => lines.push(l),
+  });
+  assert.equal(ready.ready, true);
+  assert.equal(ready.attempts, 5, 'the mismatch reset the count');
+  assert.deepEqual(sleeps, [2, 7, 2, 2], 'short pauses while confirming, normal after a miss');
+  assert.match(lines[1]!, new RegExp(`build ${old} \\(expected ${want}\\); cf-ray test`));
+  assert.match(lines[1]!, /confirmed 0\/3/);
+
+  // A rollout that never settles within the bound is reported as not ready, with both builds.
+  let n = 0;
+  const flap = await waitForBuild({
+    probe: async () => ({ status: 200, build: n++ % 2 ? old : want }),
+    expected: want,
+    attempts: 6,
+    delayMs: 0,
+    confirmations: 2,
+    sleep: async () => {},
+  });
+  assert.equal(flap.ready, false);
+  assert.match(flap.last, new RegExp(`build ${old} \\(expected ${want}\\)`));
 });

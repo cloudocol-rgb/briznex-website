@@ -5,7 +5,10 @@
 // deployment; anyone can also run it with Node 24:
 //   node qa/staging-check.mjs
 // STAGING_EXPECT_BUILD=<full commit SHA> first waits (bounded: STAGING_READY_ATTEMPTS ×
-// STAGING_READY_DELAY_MS, default 12 × 10 s) until the X-Staging-Build header reports that build.
+// STAGING_READY_DELAY_MS, default 12 × 10 s) until GET / reports that build in X-Staging-Build on
+// STAGING_READY_CONFIRMATIONS consecutive responses (default 3, STAGING_READY_CONFIRM_DELAY_MS
+// apart, default 5 s): a Cloudflare rollout reaches edge locations progressively, so one matching
+// response does not prove it has settled.
 // The wait only decides when the checks start; every check below runs once and must pass.
 // Nothing is submitted or stored: the registration API is not reachable from the preview.
 import { waitForBuild } from '../apps/web/scripts/staging/readiness.ts';
@@ -36,6 +39,13 @@ async function get(path, { method = 'GET', headers = {}, body } = {}) {
   }
 }
 
+/** Cloudflare request identifiers, for diagnosing which edge and cache answered. */
+const edge = (h) =>
+  ['cf-ray', 'cf-cache-status', 'age']
+    .map((k) => (h.get(k) ? `${k} ${h.get(k)}` : ''))
+    .filter(Boolean)
+    .join(', ');
+
 const finish = () => {
   console.table(results);
   const failed = results.filter((r) => r.result === 'FAIL').length;
@@ -49,9 +59,12 @@ if (EXPECT_BUILD) {
     expected: EXPECT_BUILD,
     attempts: Number(process.env.STAGING_READY_ATTEMPTS ?? 12),
     delayMs: Number(process.env.STAGING_READY_DELAY_MS ?? 10_000),
+    confirmations: Number(process.env.STAGING_READY_CONFIRMATIONS ?? 3),
+    confirmDelayMs: Number(process.env.STAGING_READY_CONFIRM_DELAY_MS ?? 5_000),
+    // GET, like the acceptance check that verifies the same header afterwards.
     probe: async () => {
-      const r = await get('/', { method: 'HEAD' });
-      return { status: r.status, build: r.headers.get('x-staging-build') };
+      const r = await get('/');
+      return { status: r.status, build: r.headers.get('x-staging-build'), detail: edge(r.headers) };
     },
     log: (line) => console.log(line),
   });
@@ -163,12 +176,15 @@ record(
   !!font && (await get(font, { method: 'HEAD' })).status === 200,
   font ?? 'not found',
 );
-if (EXPECT_BUILD)
+if (EXPECT_BUILD) {
+  const served = home.headers.get('x-staging-build');
   record(
     'readiness',
     'X-Staging-Build matches the deployed commit',
-    home.headers.get('x-staging-build') === EXPECT_BUILD,
+    served === EXPECT_BUILD,
+    `expected ${EXPECT_BUILD}, received ${served ?? 'none'}; ${edge(home.headers) || 'no edge headers'}`,
   );
+}
 const nf = await get('/no-such-page');
 record(
   'routing',
