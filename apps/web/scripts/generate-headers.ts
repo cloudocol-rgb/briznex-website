@@ -77,7 +77,12 @@ export function buildHeaders(htmls: string[], siteEnv: string, build?: string): 
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
     '  X-Frame-Options: DENY',
     '  Cross-Origin-Opener-Policy: same-origin',
-    ...(siteEnv === 'production' ? [] : ['  X-Robots-Tag: noindex, nofollow']),
+    // Production only (docs/26): matches the HSTS policy browsers already hold for briznex.com
+    // from the current Vercel deployment (2 years, no includeSubDomains, no preload), so the
+    // move to Cloudflare neither weakens nor widens it. workers.dev is HSTS-preloaded already.
+    ...(siteEnv === 'production'
+      ? ['  Strict-Transport-Security: max-age=63072000']
+      : ['  X-Robots-Tag: noindex, nofollow']),
     ...marker,
     '/_next/static/*',
     '  Cache-Control: public, max-age=31536000, immutable',

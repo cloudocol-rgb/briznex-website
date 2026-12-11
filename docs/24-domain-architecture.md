@@ -65,4 +65,6 @@ last_reviewed: 2026-12-09
 | **B-10** | Engineering evidence before any security or precision claim |
 | R-57 | Registration rate limit (applies only if registration opens) |
 
+**Superseded in part by docs/26 (WP-09, 2026-12-11):** the blockers are reclassified there (A/B/C), and a two-phase launch (D199) keeps the application untouched in Phase 1.
+
 Registration stays closed. Until these are resolved, the marketing site is published only to the workers.dev staging preview.
