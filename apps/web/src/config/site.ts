@@ -10,10 +10,11 @@ export const site = {
   category: 'Trade operations management software',
   secondaryCta: { label: 'Explore Briznex', href: '/features' },
   /**
-   * Sign-in to the Briznex application (D204). The application runs at www.briznex.com today;
-   * change this to https://app.briznex.com/signin when the application moves (docs/26 §4 Phase 2).
+   * Sign-in to the Briznex application (D204, D205): the application's own address,
+   * app.briznex.com. That hostname must be live on Vercel before this build is published
+   * (docs/26 §4 Phase 2, step 1).
    */
-  signIn: { label: 'Sign in', href: 'https://www.briznex.com/signin' },
+  signIn: { label: 'Sign in', href: 'https://app.briznex.com/signin' },
   parentCompany: 'Cloudocol Technologies',
   /** Verified legal company name (B-01). */
   legalName: null as string | null,
