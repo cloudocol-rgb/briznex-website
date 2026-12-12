@@ -1,0 +1,794 @@
+/*
+ * V3 marketing language (approved 2026-12-08): ruled frames, two-tone headings, illustrative
+ * product records with sample data. Every rule is scoped to an .mk-* class, so nothing here can
+ * reach the site header (navigation must stay pixel-identical).
+ */
+@layer components {
+  /* Illustrative interface parts: read-only, never mistaken for controls (no hover, no pointer). */
+  .mk-ui {
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font-size: 12.5px;
+    line-height: 1.4;
+    box-shadow:
+      0 1px 2px rgb(14 17 32 / 0.05),
+      0 18px 40px -24px rgb(14 17 32 / 0.28);
+    cursor: default;
+    user-select: none;
+  }
+  .mk-ui-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--color-line-subtle);
+  }
+  .mk-ui-h b {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mk-ui-h span {
+    color: var(--color-fg-muted);
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .mk-ui table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .mk-ui th {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--color-line-subtle);
+    color: var(--color-fg-muted);
+    font-size: 11px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .mk-ui td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--color-line-subtle);
+    white-space: nowrap;
+  }
+  .mk-ui tr:last-child td {
+    border-bottom: 0;
+  }
+  .mk-ui .mk-n {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .mk-ui .mk-sel td {
+    background: var(--color-surface-brand-subtle);
+  }
+  .mk-ui .mk-sel .mk-sku {
+    color: var(--color-fg-secondary); /* 6.89:1 on the selected-row tint */
+  }
+  @media (max-width: 47.99rem) {
+    .mk-ui td,
+    .mk-ui th {
+      padding-inline: 10px;
+    }
+    .mk-ui td.mk-pn,
+    .mk-ui td:not(.mk-n) {
+      white-space: normal;
+    }
+    .mk-ui td .mk-st {
+      white-space: normal;
+    }
+    .mk-hide-s {
+      display: none;
+    }
+  }
+  .mk-pn {
+    font-weight: 600;
+  }
+  @media (min-width: 48rem) {
+    .mk-only-s {
+      display: none !important;
+    }
+  }
+  .mk-sku {
+    color: var(--color-fg-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+  .mk-st {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .mk-st::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .mk-st-ok {
+    color: var(--color-success);
+  }
+  .mk-st-low {
+    color: var(--color-warning);
+  }
+  .mk-st-out {
+    color: var(--color-error);
+  }
+  .mk-st-brand {
+    color: var(--color-fg-brand);
+  }
+  .mk-st-neutral {
+    color: var(--color-fg-muted);
+  }
+  .mk-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-fg-muted);
+    font-size: 11px;
+    font-weight: 400;
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+  .mk-ui .mk-in {
+    color: var(--color-success);
+  }
+  .mk-ui .mk-sel .mk-sub {
+    color: var(--color-fg-secondary);
+  }
+
+  /* Deal lifecycle: done stages filled, the current stage outlined and named in bold. */
+  .mk-stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mk-stages li {
+    display: grid;
+    gap: 6px;
+    color: var(--color-fg-muted);
+    font-size: 11px;
+  }
+  .mk-stages li::before {
+    content: '';
+    height: 4px;
+    border-radius: 1px;
+    background: var(--color-line);
+  }
+  .mk-stages .mk-done::before {
+    background: var(--color-indigo-600);
+  }
+  .mk-stages .mk-now {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .mk-stages .mk-now::before {
+    background: var(--color-indigo-300);
+  }
+  .mk-stages-compact li {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .mk-stages-compact li:not(.mk-now) span {
+    visibility: hidden;
+  }
+
+  /* Proforma invoice header facts and totals. */
+  .mk-meta {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 0.7fr;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .mk-meta dt,
+  .mk-totals dt {
+    color: var(--color-fg-muted);
+    font-size: 11px;
+  }
+  .mk-meta dd {
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .mk-totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--color-line-subtle);
+    text-align: right;
+  }
+  .mk-totals dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .mk-totals .mk-grand {
+    padding-top: 6px;
+    border-top: 1px solid var(--color-line-subtle);
+    color: var(--color-fg);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Hero: the deal panel with its linked records hanging from it on hairline connectors. */
+  .mk-linked {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .mk-linked li {
+    padding: 12px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: 12.5px;
+    box-shadow: 0 1px 2px rgb(14 17 32 / 0.05);
+  }
+  @media (min-width: 40rem) {
+    .mk-linked {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .mk-linked li {
+      position: relative;
+    }
+    .mk-linked li::before {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      width: 1px;
+      height: 28px;
+      background: var(--color-neutral-400);
+    }
+    .mk-linked li::after {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 24px);
+      left: calc(50% - 2.5px);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-indigo-600);
+    }
+  }
+
+  /* Access matrix */
+  .mk-matrix .mk-yes {
+    color: var(--color-fg-brand);
+    font-weight: 700;
+  }
+  .mk-matrix .mk-no {
+    color: var(--color-fg-muted);
+  }
+  .mk-matrix .mk-sel .mk-no {
+    color: var(--color-fg-secondary); /* 6.89:1 on the selected-row tint */
+  }
+  .mk-kv {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .mk-kv dt,
+  .mk-kv dd {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--color-line-subtle);
+  }
+  .mk-kv dt {
+    color: var(--color-fg-muted);
+    font-size: 11.5px;
+  }
+  .mk-kv dd {
+    font-weight: 500;
+    text-align: right;
+  }
+  .mk-kv > :nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  .mk-qty {
+    font-size: 30px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .mk-qty small {
+    margin-left: 4px;
+    color: var(--color-fg-muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .mk-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--color-line-subtle);
+  }
+  .mk-fields > div {
+    min-width: 0;
+    padding: 13px 15px;
+    background: var(--color-surface);
+  }
+  .mk-fields .mk-wide {
+    grid-column: 1 / -1;
+  }
+  .mk-fields span {
+    display: block;
+    color: var(--color-fg-muted);
+    font-size: 11.5px;
+  }
+  .mk-fields b {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .mk-zoom .mk-ui {
+    font-size: 14px;
+    box-shadow: 0 1px 2px rgb(14 17 32 / 0.05);
+  }
+  .mk-zoom .mk-ui td,
+  .mk-zoom .mk-ui th {
+    padding-block: 12px;
+  }
+
+  /* Workspace window (showcase) */
+  .mk-app {
+    display: grid;
+  }
+  .mk-app > aside {
+    border-top: 1px solid var(--color-line-subtle);
+  }
+  @media (min-width: 48rem) {
+    .mk-app {
+      grid-template-columns: minmax(0, 1fr) 250px;
+    }
+    .mk-app > aside {
+      border-top: 0;
+      border-left: 1px solid var(--color-line-subtle);
+    }
+  }
+  .mk-stage {
+    border: 1px solid var(--color-line-night);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-night-raised);
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-position: center;
+    background-size: 48px 48px;
+  }
+  .mk-stage .mk-ui {
+    border-color: #2a3046;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  }
+
+  /* Showcase tabs */
+  .mk-tab {
+    min-height: var(--control-h-lg);
+    padding: 0 0.25rem;
+    border-bottom: 2px solid transparent;
+    color: var(--color-fg-inverse-muted);
+    font-size: var(--text-label);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      color var(--motion-fast) var(--ease-standard),
+      border-color var(--motion-fast) var(--ease-standard);
+  }
+  .mk-tab:hover,
+  .mk-tab[aria-selected='true'] {
+    color: #fff;
+  }
+  .mk-tab[aria-selected='true'] {
+    border-bottom-color: var(--color-indigo-300);
+  }
+  /* Tab indicator: one bar, positioned by Tabs.tsx under the selected tab. */
+  .mk-tab-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-indigo-300);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mk-tablist[data-indicator='on'] .mk-tab-bar {
+    opacity: 1;
+  }
+  .mk-tablist[data-indicator='on'] .mk-tab[aria-selected='true'] {
+    border-bottom-color: transparent;
+  }
+
+  /* Showcase panels: stacked in one cell on wide screens (no page movement when switching). */
+  .mk-panels {
+    display: grid;
+  }
+  .mk-panel {
+    grid-area: 1 / 1;
+  }
+  .mk-panel[data-active='false'] {
+    visibility: hidden;
+    opacity: 0;
+  }
+  /* Idle panels skip style, layout and paint entirely (they take no height in the shared cell). */
+  .mk-panel[data-state='idle'] {
+    content-visibility: hidden;
+  }
+  @media (max-width: 63.99rem) {
+    .mk-panel[data-active='false'] {
+      display: none;
+    }
+  }
+
+  /* Connected flow: hairline connectors with an arrowhead (vertical below lg). */
+  .mk-link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1px;
+    height: 3.5rem;
+    margin-inline: auto;
+    background: var(--color-neutral-400);
+  }
+  .mk-link::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: -3px;
+    width: 7px;
+    height: 7px;
+    border-right: 1px solid var(--color-neutral-400);
+    border-bottom: 1px solid var(--color-neutral-400);
+    transform: rotate(45deg);
+  }
+  @media (min-width: 64rem) {
+    .mk-link {
+      width: 100%;
+      height: 1px;
+      margin: 0;
+    }
+    .mk-link::after {
+      top: -3px;
+      right: 0;
+      bottom: auto;
+      left: auto;
+      transform: rotate(-45deg);
+    }
+  }
+
+  /* Outlined wordmark (footer and 404). The i's dot is replaced by the level bar, as in the logo. */
+  .mk-outline {
+    color: transparent;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    white-space: nowrap;
+    -webkit-text-stroke: 1px var(--color-neutral-300);
+    user-select: none;
+  }
+  .mk-outline .mk-i {
+    position: relative;
+    display: inline-block;
+  }
+  .mk-outline .mk-i > span {
+    display: inline-block;
+    clip-path: inset(0.3em -0.1em -0.3em -0.1em);
+  }
+  .mk-outline .mk-i b {
+    position: absolute;
+    top: 0.17em;
+    left: 50%;
+    box-sizing: border-box;
+    width: 0.3em;
+    height: 0.1em;
+    margin-left: -0.15em;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 0.05em;
+  }
+  @media (forced-colors: active) {
+    .mk-outline {
+      color: CanvasText;
+      -webkit-text-stroke: 0;
+    }
+  }
+
+  /* Vertical hairline grid behind the footer wordmark. */
+  .mk-columns {
+    background-image: linear-gradient(90deg, var(--color-line-subtle) 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+  }
+
+  /* ---------- Motion (WP-08B) ----------
+   * Every rule below runs only when the visitor has not asked for reduced motion. Without it,
+   * and without JavaScript, every element is in its final, readable state. */
+  @keyframes mk-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes mk-in-sm {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes mk-fadein {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mk-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes mk-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  /* Highlights fade a tinted underlay by opacity only (composited, no per-frame repaint). */
+  @keyframes mk-glow {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    35% {
+      opacity: 0.45; /* peak tint keeps every text colour above 4.5:1 */
+    }
+  }
+  @keyframes mk-settle {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes mk-fill {
+    from {
+      fill: var(--color-indigo-200);
+    }
+  }
+  @keyframes mk-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero: one sequence on load, CSS only, finishing by about 2.4 s. */
+    .mk-seq [data-in] {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+      animation-delay: var(--d, 0ms);
+    }
+    .mk-seq tr[data-in] {
+      animation-name: mk-fadein;
+    }
+    .mk-seq .mk-stages li::before {
+      transform-origin: left center;
+      animation: mk-grow-x 420ms var(--ease-out) both;
+    }
+    .mk-seq .mk-stages li:nth-child(1)::before {
+      animation-delay: 560ms;
+    }
+    .mk-seq .mk-stages li:nth-child(2)::before {
+      animation-delay: 680ms;
+    }
+    .mk-seq .mk-stages li:nth-child(3)::before {
+      animation-delay: 800ms;
+    }
+    .mk-seq .mk-stages li:nth-child(4)::before {
+      animation-delay: 920ms;
+    }
+    .mk-seq .mk-linked li::before {
+      transform-origin: top center;
+      animation: mk-grow-y 380ms var(--ease-out) both;
+      animation-delay: var(--d, 0ms);
+    }
+    .mk-seq .mk-linked li::after {
+      animation: mk-fadein 240ms var(--ease-out) both;
+      animation-delay: var(--d, 0ms);
+    }
+    .mk-seq [data-hl] {
+      position: relative;
+      isolation: isolate;
+      margin: 0 -3px;
+      padding: 0 3px;
+    }
+    .mk-seq [data-hl]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 3px;
+      background: var(--color-indigo-100);
+      opacity: 0;
+      animation: mk-glow 700ms var(--ease-in-out);
+      animation-delay: var(--d, 0ms);
+    }
+
+    /* Showcase: the indicator glides; views crossfade on wide screens, fade in on small ones. */
+    .mk-tablist[data-indicator='on'] .mk-tab-bar {
+      transition:
+        transform var(--motion-showcase) var(--ease-in-out),
+        width var(--motion-showcase) var(--ease-in-out);
+    }
+    .mk-tab {
+      transition:
+        color var(--motion-hover) var(--ease-out),
+        border-color var(--motion-hover) var(--ease-out);
+    }
+    @media (min-width: 64rem) {
+      .mk-panel {
+        transition:
+          opacity var(--motion-showcase) var(--ease-out),
+          transform var(--motion-showcase) var(--ease-out),
+          visibility 0s;
+      }
+      .mk-panel[data-state='leaving'] {
+        visibility: visible;
+      }
+      .mk-panel[data-active='false'] {
+        transform: translateY(6px);
+        transition:
+          opacity 160ms var(--ease-out),
+          transform 160ms var(--ease-out),
+          visibility 0s linear 160ms;
+      }
+    }
+    @media (max-width: 63.99rem) {
+      .mk-panel[data-active='true'] {
+        animation: mk-in-sm var(--motion-showcase) var(--ease-out);
+      }
+    }
+    /* One record trail per view: related records highlight in order, then settle. The trail
+     * waits while the showcase is still below the fold (pending reveal). */
+    .mk-panel [data-step],
+    .mk-panel tr[data-step] > td {
+      position: relative;
+      isolation: isolate;
+    }
+    .mk-reveal:not([data-reveal='pending'])
+      .mk-panel[data-active='true']
+      :is(tr[data-step] > td, [data-step]:not(tr))::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-indigo-100);
+      opacity: 0;
+      pointer-events: none;
+      animation: mk-settle 1100ms var(--ease-out);
+    }
+    .mk-panel[data-active='true'] :is(tr[data-step='1'] > td, [data-step='1']:not(tr))::before {
+      animation-delay: 220ms;
+    }
+    .mk-panel[data-active='true'] :is(tr[data-step='2'] > td, [data-step='2']:not(tr))::before {
+      animation-delay: 640ms;
+    }
+    .mk-panel[data-active='true'] :is(tr[data-step='3'] > td, [data-step='3']:not(tr))::before {
+      animation-delay: 1060ms;
+    }
+
+    /* Scroll reveals: only elements below the fold at load wait; each reveals once. */
+    .mk-reveal[data-reveal='pending'].mk-rise,
+    .mk-reveal[data-reveal='pending'].mk-matrix-reveal {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .mk-reveal[data-reveal='in'].mk-rise,
+    .mk-reveal[data-reveal='in'].mk-matrix-reveal {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr {
+      animation: mk-fadein 360ms var(--ease-out) both;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(1) {
+      animation-delay: 200ms;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(2) {
+      animation-delay: 290ms;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(3) {
+      animation-delay: 380ms;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr:nth-child(4) {
+      animation-delay: 470ms;
+    }
+    .mk-matrix-reveal tbody tr.mk-sel td {
+      position: relative;
+      isolation: isolate;
+    }
+    .mk-matrix-reveal[data-reveal='in'] tbody tr.mk-sel td::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-indigo-100);
+      opacity: 0;
+      animation: mk-settle 1100ms var(--ease-out) 760ms;
+    }
+
+    /* Workflow: each step, its record, then the connector to the next step. */
+    .mk-flow[data-reveal='pending'] :is(.mk-flow-step, .mk-flow-card, .mk-link) {
+      opacity: 0;
+    }
+    .mk-flow[data-reveal='in'] .mk-flow-step {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms);
+    }
+    .mk-flow[data-reveal='in'] .mk-flow-card {
+      animation: mk-in var(--motion-reveal) var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms + 120ms);
+    }
+    .mk-flow[data-reveal='in'] .mk-link {
+      transform-origin: top center;
+      animation: mk-grow-y var(--motion-connector) var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms + 300ms);
+    }
+    .mk-flow[data-reveal='in'] .mk-link::after {
+      animation: mk-fadein 200ms var(--ease-out) both;
+      animation-delay: calc(var(--i) * 420ms + 300ms + var(--motion-connector) - 120ms);
+    }
+    @media (min-width: 64rem) {
+      .mk-flow[data-reveal='in'] .mk-link {
+        transform-origin: left center;
+        animation-name: mk-grow-x;
+      }
+    }
+
+    /* Trade scenes: ground, structure, highlighted item, then the leader to its reference.
+     * Plays on load (CSS) for scenes in view; scenes below the fold wait for their reveal. */
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-ground {
+      animation: mk-fadein 420ms var(--ease-out) both;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-body {
+      animation: mk-in var(--motion-reveal) var(--ease-out) 120ms both;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-hl rect {
+      animation: mk-fill 900ms var(--ease-out) 620ms backwards;
+    }
+    .mk-s-leader {
+      stroke-dasharray: 1;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-leader {
+      animation: mk-draw 520ms var(--ease-in-out) 760ms both;
+    }
+    .mk-scene-reveal:is(:not([data-reveal]), [data-reveal='in']) .mk-s-tag > :not(.mk-s-leader) {
+      animation: mk-fadein 280ms var(--ease-out) 1180ms both;
+    }
+    .mk-scene-reveal[data-reveal='pending'] :is(.mk-s-ground, .mk-s-body, .mk-s-tag) {
+      opacity: 0;
+    }
+
+    /* Microinteractions on genuine controls (never the header). */
+    main .bx-disclosure[open] > div {
+      animation: mk-in-sm var(--motion-component) var(--ease-out);
+    }
+  }
+}
+
+/* Unlayered so it can extend the Button utilities: press feedback in main and footer only. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(main, footer) .bx-btn {
+    transition-property: color, background-color, border-color, transform;
+    transition-duration:
+      var(--motion-hover), var(--motion-hover), var(--motion-hover), var(--motion-instant);
+  }
+  :is(main, footer) .bx-btn:active {
+    transform: translateY(1px);
+  }
+}

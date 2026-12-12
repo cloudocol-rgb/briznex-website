@@ -146,3 +146,18 @@ test('responses never echo submitted values', async () => {
   assert.equal(res.headers.get('Content-Type'), 'application/json; charset=utf-8');
   assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
 });
+
+test('the client limit is checked before the body is read, so invalid requests count too', async () => {
+  // WP-07C: the hosted probe sends invalid bodies. A 400 therefore means the limiter allowed the
+  // request; it can never mask a rate-limit decision.
+  const h = harness({ LOCAL_RATE_LIMIT_PER_MINUTE: '3' });
+  const statuses = [];
+  for (let i = 0; i < 5; i += 1) statuses.push((await h.post({})).status);
+  assert.deepEqual(statuses, [400, 400, 400, 429, 429]);
+  const limited = await h.post({});
+  assert.equal(limited.headers.get('Retry-After'), '60');
+  assert.equal(limited.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.match(limited.headers.get('Cache-Control') ?? '', /no-store/);
+  assert.deepEqual(await json(limited), { ok: false, error: 'rate_limited' });
+  assert.equal(count(h.db, 'registrations'), 0, 'nothing was stored');
+});

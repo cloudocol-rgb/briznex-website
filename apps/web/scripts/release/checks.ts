@@ -26,6 +26,8 @@ export const SITEMAP_ROUTES = ['/', '/features', '/solutions', '/about', '/early
 export const BACKEND_MARKERS = [
   'notification_outbox',
   'Cf-Access-Jwt-Assertion',
+  'STAGING_AUTH_',
+  'Basic realm=',
   'TURNSTILE_SECRET_KEY',
   'challenges.cloudflare.com/turnstile/v0/siteverify',
   'briznex-registration',

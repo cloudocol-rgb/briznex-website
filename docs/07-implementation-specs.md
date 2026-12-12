@@ -50,6 +50,8 @@ Effort is for one developer, in working days; the estimates are rough.
 | B-06 | Registrar, DNS, Cloudflare account and owner (Q-10, Q-11) | WP-09 |
 | B-07 | Approvers for G13(a)–(e) (Q-18) | Go-live |
 | B-08 | IRD/CBMS position (Q-03) | Any future billing claim (not M1) |
+| B-09 | **Domain conflict:** www.briznex.com serves the live Briznex application (Vercel); the marketing site may not take briznex.com or www until the application has a confirmed new address and a tested migration (D192, docs/24) | WP-09, production launch |
+| B-10 | Engineering evidence for security, precision and integrity claims (CL-17: two-factor authentication, append-only ledgers, exact calculations) | Publishing any of those claims |
 
 Implementation of WP-01 to WP-05 is **not** blocked by any of these. Placeholders are guarded and the form stays closed.
 

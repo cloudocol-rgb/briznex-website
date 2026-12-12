@@ -1,0 +1,192 @@
+# Production marketing website deployment (docs/26). PREPARED, NOT AUTHORISED.
+# Manual only: never runs on push or pull request. Usable only after it is merged to main and
+# the `production` environment exists (Settings → Environments) with a required reviewer.
+#
+# Deploys ONLY briznex-website: the static marketing site, as an assets-only Worker (no Worker
+# script, bindings or secrets). It runs `pnpm release:production`, which refuses to upload
+# unless the committed apps/web/release/production-release.json authorises approved_commit and
+# BRIZNEX_RELEASE_COMMIT matches it (docs/18 §5). The token needs Account · Workers Scripts · Edit
+# only: no zone or DNS permission, so this workflow cannot change briznex.com DNS, routes or the
+# application on Vercel. The custom domain is attached once, by hand, in the Cloudflare dashboard.
+name: Production deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: 'Full 40-character SHA of the main branch head you are deploying'
+        required: true
+        type: string
+      approved_commit:
+        description: 'Full SHA named as approvedCommit in apps/web/release/production-release.json'
+        required: true
+        type: string
+      run_live_checks:
+        description: 'Run acceptance checks on https://briznex.com (untick only for the first deploy, before the custom domain is attached)'
+        required: true
+        type: boolean
+        default: true
+      confirm:
+        description: 'Type exactly: deploy briznex.com production'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: briznex-production
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  verify:
+    name: Verify ${{ inputs.expected_commit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # No environment and no secrets: every test runs before anyone can release credentials.
+    steps:
+      - name: Guard the trigger, branch, commits and confirmation
+        env:
+          EXPECTED: ${{ inputs.expected_commit }}
+          APPROVED: ${{ inputs.approved_commit }}
+          ACTUAL: ${{ github.sha }}
+          CONFIRM: ${{ inputs.confirm }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$EVENT" = workflow_dispatch ] || fail "manual dispatch only"
+          [ "$REF" = refs/heads/main ] || fail "run from main only (got $REF)"
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]] || fail "expected_commit must be a full 40-character SHA"
+          [[ "$APPROVED" =~ ^[0-9a-f]{40}$ ]] || fail "approved_commit must be a full 40-character SHA"
+          [ "$EXPECTED" = "$ACTUAL" ] || fail "main head is $ACTUAL, not $EXPECTED"
+          [ "$CONFIRM" = "deploy briznex.com production" ] || fail "confirmation text does not match"
+
+      - name: Check out the exact commit (full history, so ancestry can be verified)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.expected_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out commit
+        env:
+          EXPECTED: ${{ inputs.expected_commit }}
+        run: '[ "$(git rev-parse HEAD)" = "$EXPECTED" ] || { echo "::error::HEAD is not $EXPECTED"; exit 1; }'
+
+      - name: Set up Node.js (pinned by .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pinned pnpm and dependencies (frozen lockfile)
+        run: |
+          PNPM=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          npm install --global --no-audit --no-fund "pnpm@$PNPM"
+          [ "$(node --version)" = "v$(cat .nvmrc)" ] || { echo "::error::Node is not $(cat .nvmrc)"; exit 1; }
+          pnpm install --frozen-lockfile
+
+      - name: Format, lint and type checks
+        run: |
+          pnpm format:check
+          pnpm lint
+          pnpm typecheck
+
+      - name: Unit tests (registration and website)
+        run: pnpm -r --workspace-concurrency=1 test
+
+      - name: Configuration isolation check
+        run: pnpm check:config
+
+      - name: Production build, export verification and full readiness (nothing uploaded)
+        env:
+          NEXT_PUBLIC_SITE_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://briznex.com
+          BRIZNEX_RELEASE_COMMIT: ${{ inputs.approved_commit }}
+        run: |
+          pnpm release:build
+          pnpm release:verify
+          pnpm release:check
+
+  deploy:
+    name: Deploy ${{ inputs.expected_commit }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Environment secrets are released only after the required reviewer approves this job.
+    environment:
+      name: production
+      url: https://briznex.com
+    steps:
+      - name: Guard the environment and branch again
+        env:
+          EXPECTED: ${{ inputs.expected_commit }}
+          ACTUAL: ${{ github.sha }}
+          REF: ${{ github.ref }}
+          GUARD: ${{ vars.BRIZNEX_ENVIRONMENT_GUARD }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$REF" = refs/heads/main ] || fail "run from main only"
+          [ "$EXPECTED" = "$ACTUAL" ] || fail "commit changed between verification and deployment"
+          # Exists only on the production environment, so a missing or misnamed environment stops
+          # the run. It does not prove reviewers are required: check Settings → Environments.
+          [ "$GUARD" = briznex-production ] || fail "production environment guard variable missing"
+
+      - name: Check out the exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.expected_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js (pinned by .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pinned pnpm and dependencies (frozen lockfile)
+        run: |
+          PNPM=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          npm install --global --no-audit --no-fund "pnpm@$PNPM"
+          pnpm install --frozen-lockfile
+
+      - name: Check the Cloudflare credentials are present
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!v}" ] || { echo "::error::$v is missing from the production environment secrets"; exit 1; }
+          done
+
+      - name: Build, verify, authorise and deploy briznex-website (static assets only)
+        # release:production stops before any upload unless every readiness check passes,
+        # including the committed authorisation of approved_commit.
+        env:
+          NEXT_PUBLIC_SITE_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://briznex.com
+          BRIZNEX_RELEASE_COMMIT: ${{ inputs.approved_commit }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COMMIT: ${{ inputs.expected_commit }}
+        run: |
+          pnpm release:production
+          {
+            echo "### Production marketing website"
+            echo "- Deployed commit: \`$COMMIT\` (approved \`$BRIZNEX_RELEASE_COMMIT\`)"
+            echo "- Target: briznex-website (static assets only)"
+            echo "- Roll back: Cloudflare → Workers & Pages → briznex-website → Deployments"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Acceptance checks on https://briznex.com (bounded wait for this export)
+        if: ${{ inputs.run_live_checks }}
+        env:
+          PRODUCTION_URL: https://briznex.com
+          PRODUCTION_EXPECT_DIR: apps/web/out
+        run: |
+          node qa/production-check.mjs
+          echo "- Live acceptance checks passed on https://briznex.com" >> "$GITHUB_STEP_SUMMARY"

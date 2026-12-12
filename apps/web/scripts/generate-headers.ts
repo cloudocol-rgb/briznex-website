@@ -35,9 +35,18 @@ export function inlineHashes(html: string): { scripts: string[]; styles: string[
 
 export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 
-export function buildHeaders(htmls: string[], siteEnv: string): string {
-  // Turnstile (script + iframe) is allowed only outside production (WP-07C staging test form).
-  const turnstile = siteEnv === 'production' ? '' : ` ${TURNSTILE_ORIGIN}`;
+/** Environments whose builds contain the internal registration test form (next.config.ts). */
+export const INTERNAL_ENVS = ['development', 'preview'];
+
+export function buildHeaders(htmls: string[], siteEnv: string, build?: string): string {
+  // Turnstile (script + iframe) is allowed only in internal builds that contain the test form.
+  // The public staging preview and production have no form and never load Turnstile (D178).
+  const turnstile = INTERNAL_ENVS.includes(siteEnv) ? ` ${TURNSTILE_ORIGIN}` : '';
+  // Public staging only: the deployed source commit, so hosted checks can wait for this build.
+  const marker =
+    siteEnv === 'staging' && build && /^[0-9a-f]{40}$/.test(build)
+      ? [`  X-Staging-Build: ${build}`]
+      : [];
   const scripts = new Set<string>();
   const styles = new Set<string>();
   for (const html of htmls) {
@@ -68,7 +77,13 @@ export function buildHeaders(htmls: string[], siteEnv: string): string {
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
     '  X-Frame-Options: DENY',
     '  Cross-Origin-Opener-Policy: same-origin',
-    ...(siteEnv === 'production' ? [] : ['  X-Robots-Tag: noindex, nofollow']),
+    // Production only (docs/26): matches the HSTS policy browsers already hold for briznex.com
+    // from the current Vercel deployment (2 years, no includeSubDomains, no preload), so the
+    // move to Cloudflare neither weakens nor widens it. workers.dev is HSTS-preloaded already.
+    ...(siteEnv === 'production'
+      ? ['  Strict-Transport-Security: max-age=63072000']
+      : ['  X-Robots-Tag: noindex, nofollow']),
+    ...marker,
     '/_next/static/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
@@ -79,7 +94,7 @@ export function buildHeaders(htmls: string[], siteEnv: string): string {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const htmls = htmlFiles(outDir).map((f) => readFileSync(f, 'utf8'));
   const siteEnv = process.env.NEXT_PUBLIC_SITE_ENV ?? 'development';
-  writeFileSync(join(outDir, '_headers'), buildHeaders(htmls, siteEnv));
+  writeFileSync(join(outDir, '_headers'), buildHeaders(htmls, siteEnv, process.env.STAGING_BUILD));
   console.log(
     `generate-headers: out/_headers written for ${htmls.length} HTML files (${siteEnv}).`,
   );

@@ -1,37 +1,39 @@
 import Link from 'next/link';
 import { Lockup } from '@/components/brand/Lockup';
-import { Container } from '@/components/ui/Container';
+import { OutlineWordmark } from '@/components/marketing/OutlineWordmark';
 import { footerGroups } from '@/config/navigation';
 import { site } from '@/config/site';
 
+const frame =
+  'mx-auto w-full max-w-content px-(--gutter) md:px-(--gutter-md) lg:px-(--gutter-lg) min-[77rem]:border-x min-[77rem]:border-line';
+
 /**
- * Global footer. Unresolved details are suppressed, never shown as placeholders:
- * the copyright line needs the verified legal name (B-01) and the Legal group needs
- * counsel-approved documents (B-03).
+ * Global footer (V3). Unresolved details are suppressed, never shown as placeholders: the
+ * copyright line needs the verified legal name (B-01) and the Legal group needs counsel-approved
+ * documents (B-03).
  */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line-subtle bg-surface pt-10 pb-7 lg:pt-12 lg:pb-8">
-      <Container>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 min-[22.5rem]:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-          <div className="col-span-full lg:col-span-1">
+    <footer className="overflow-hidden border-t border-line bg-surface">
+      <div className={frame}>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 pt-12 pb-10 md:grid-cols-[minmax(0,6fr)_minmax(0,3fr)_minmax(0,3fr)] lg:pt-14">
+          <div className="col-span-full md:col-span-1">
             <Lockup />
-            <p className="mt-3.5 mb-1 text-[15px] font-semibold tracking-[-0.01em]">
-              {site.tagline}
-            </p>
-            <p className="text-small text-fg-secondary">
-              Briznex is a product of {site.parentCompany}.
+            <p className="mt-3 font-medium">{site.tagline}</p>
+            <p className="mt-1 max-w-[22rem] text-small text-fg-secondary">
+              Trade operations management software for importers, exporters and B2B trading
+              businesses.
             </p>
           </div>
           {footerGroups.map((group) => (
             <nav key={group.title} aria-label={group.title}>
-              <h2 className="mb-1.5 text-small font-semibold text-fg-secondary">{group.title}</h2>
-              <ul>
+              <h2 className="text-small font-medium text-fg-muted">{group.title}</h2>
+              <ul className="mt-2">
                 {group.items.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="inline-flex min-h-(--control-h) items-center text-[15px] text-neutral-800 no-underline hover:text-fg hover:underline"
+                      className="inline-flex min-h-(--control-h) items-center font-medium text-fg no-underline hover:text-fg-link hover:underline"
                     >
                       {item.label}
                     </Link>
@@ -41,18 +43,21 @@ export function SiteFooter() {
             </nav>
           ))}
         </div>
-        <div className="mt-7 grid gap-1.5 border-t border-line-subtle pt-[18px] text-small text-fg-secondary lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <p>
-            Briznex is in development. Descriptions on this site set out what we&apos;re building
-            and may change.
-          </p>
+        <div
+          aria-hidden="true"
+          className="mk-columns flex justify-center border-t border-line pt-6 pb-2"
+        >
+          <OutlineWordmark className="text-[clamp(4.5rem,19vw,15rem)]" />
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-6 gap-y-1.5 border-t border-line py-5 text-small text-fg-muted">
+          <p>Briznex is a product of {site.parentCompany}.</p>
           {site.legalName && (
             <p>
               © {new Date().getFullYear()} {site.legalName}
             </p>
           )}
         </div>
-      </Container>
+      </div>
     </footer>
   );
 }

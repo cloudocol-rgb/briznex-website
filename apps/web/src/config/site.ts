@@ -7,7 +7,7 @@ export type RegistrationAvailability = 'closed' | 'open';
 export const site = {
   name: 'Briznex',
   tagline: 'Run smarter. Grow further.', // provisional (D32)
-  category: 'Business management software',
+  category: 'Trade operations management software',
   secondaryCta: { label: 'Explore Briznex', href: '/features' },
   parentCompany: 'Cloudocol Technologies',
   /** Verified legal company name (B-01). */

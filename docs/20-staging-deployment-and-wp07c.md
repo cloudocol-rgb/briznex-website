@@ -8,6 +8,12 @@ last_reviewed: 2026-12-08
 
 # Protected staging deployment and WP-07C acceptance
 
+> **Since D178 (2026-12-08):** staging is a public, static preview with no sign-in and no API forwarding ([doc 21](21-github-actions-staging.md), ADR-024). The Access and Basic-auth notes below are historical. The backend procedures (§4.2, §4.5) stay valid for later backend testing.
+>
+> **Since D171 (2026-12-08):** staging uses HTTP Basic authentication in the gateway, not Cloudflare Access. Every Access step below (§4.4, the bootstrap path, `STAGING_ACCESS_COOKIE` in §5.1) is superseded by [doc 21](21-github-actions-staging.md) §2–5 and ADR-023.
+>
+> **Primary route since D166:** run §4 through the manual GitHub Actions workflows in [doc 21](21-github-actions-staging.md). The commands below remain the manual fallback and the reference for what the workflows do; §5 (hosted acceptance) and §6 (recovery) apply to both.
+
 ## 1. Status
 
 **Nothing was created or deployed in Cloudflare by this work.** The session that prepared this document has no Cloudflare credentials, and its network proxy blocks:
@@ -259,3 +265,31 @@ For each step, record:
 - CPU p50/p99 and consumption figures
 
 Only these records count as hosted verification.
+
+## 8. WP-07C hosted evidence (2026-12-08)
+
+### 8.1 Hosted run at 15caa40 (password-protected staging, GitHub Actions)
+- **Result: 64 passed, 1 failed.** These passed:
+  - authentication and isolation
+  - security headers, routing and compression
+  - API validation, including an invalid Turnstile token rejected with 403
+- **Failed:** "rate limit returns 429 within 14 rapid requests". Statuses: `400 ×14`.
+
+### 8.2 Root-cause analysis
+| Question | Finding |
+|---|---|
+| Do the 400s hide a rate-limit decision? | **No.** `handler.ts` calls the endpoint and client limiters **before** reading or validating the body, so a 400 means `limit()` returned `success: true`. A new unit test pins this order ("the client limit is checked before the body is read, so invalid requests count too") |
+| Are the bindings, namespaces and thresholds right? | **Yes**, as committed and as the dry run showed: `CLIENT_RATE_LIMITER` 10/60 s on namespace 1101, `ENDPOINT_RATE_LIMITER` 200/60 s on 1102, staging only. Production namespaces are separate (`check-config`). They aren't visible in the Cloudflare dashboard, per Cloudflare's documentation, so the deployed values were checked from configuration only |
+| Did forwarding through the gateway change the client key? | **No evidence of that.** Service bindings pass the same `Request` object through. The gateway removed only `Authorization` and `Cookie`, so `CF-Connecting-IP` was kept. If it had been lost, every request would have shared the key `unknown`, which limits **more**, not less. So client identification can't explain 16 allowed requests: 2 earlier probes plus 14 |
+| What does Cloudflare document? | "Rate limits are approximate and apply separately in each Cloudflare location. Requests can exceed your configured limit while counts update in the background." Also: "a burst of requests can result in more than [limit] calls to `limit()` returning `success: true`". For a strict limit, Cloudflare recommends Durable Objects |
+| Classification | The hosted test was **over-deterministic**: it required a 429 within a back-to-back burst, which the platform doesn't guarantee. There's no evidence of an implementation defect, but **no hosted evidence that the limit works either**. The issue therefore stays **open (R-57)** |
+
+### 8.3 Corrective work (kept, not yet run against the hosted Worker)
+- **Paced probe:** `apps/web/scripts/staging/rate-limit-probe.ts`, with 6 tests.
+  - It waits for a fresh window, then sends invalid synthetic requests 1 second apart, at most 30 of them.
+  - It accepts only the registration Worker's own 429: JSON `rate_limited`, `Retry-After: 60`, `nosniff` and `no-store`. A plain-text 429 from another layer doesn't count.
+  - Any 2xx or unexpected status fails it.
+- **Local evidence (real Workers runtime, gateway → service binding → registration Worker):** 10 requests were allowed, and the 11th got a 429 with the right body and headers. The database held **0 registrations** afterwards.
+- **Not run hosted:** since D178 the public preview forwards no API requests. Closing R-57 needs a separately approved, protected route to the registration Worker; then run the probe. If it still never limits, decide on a Durable Object counter.
+- **Unchanged backend tests:** the registration unit tests (`abuse.test.ts`), the runtime smoke test (rate limit 429) and `check-config` all remain and pass.
+

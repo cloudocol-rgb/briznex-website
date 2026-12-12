@@ -12,15 +12,18 @@ import { faq } from '../src/content/faq.ts';
 import { featuresPage } from '../src/content/features.ts';
 
 export const PLACEHOLDER = /\[[^\]]*pending[^\]]*\]|data-placeholder/i;
+/**
+ * Claim terms that may not appear in public copy (claims register CL-X, CL-17). "Invoice" is
+ * allowed only as "proforma invoice" (pillar 1, D184); bank "matching" is allowed but never
+ * "automatic". Security and precision terms stay blocked until engineering evidence (D186).
+ */
 export const FORBIDDEN =
-  /\b(billing|invoic\w*|accounting|IRD[- ]approved|CBMS[- ]compliant|AI[- ]powered|integrations?|automat\w*|testimonials?|real[- ]time|trusted by)\b/i;
+  /\b(billing|(?<!proforma\s)invoic\w*|accounting|ERP|IRD[- ]approved|CBMS|audit[- ]ready|compliance|compliant|AI[- ]powered|integrations?|automat\w*|auto[- ]?match\w*|testimonials?|real[- ]time|trusted by|two[- ]factor|2FA|append[- ]only|paisa)\b/i;
 
-/** Approved sentences that mention a forbidden topic only to say it is not offered. */
+/** Approved sentences that mention a forbidden topic only to say it is not claimed. */
 const ALLOWED_SENTENCES = [
-  ...faq
-    .filter((item) => item.id === 'billing' || item.id === 'ird')
-    .flatMap((item) => [item.question, item.answer]),
-  featuresPage.notIncluded,
+  ...faq.filter((item) => item.negative).flatMap((item) => [item.question, item.answer]),
+  ...featuresPage.notClaimed,
 ];
 
 /** Markers that must never reach a production export (test-only registration UI, D111). */
@@ -31,6 +34,22 @@ export const TEST_ONLY_MARKERS = [
   '/api/v1/early-access',
   'sim-pass:',
 ];
+
+/**
+ * Credential names must never reach any export, in any environment (D172 safeguard, kept after
+ * D178 removed staging authentication).
+ */
+export const CREDENTIAL_MARKERS = [
+  'STAGING_AUTH_USERNAME',
+  'STAGING_AUTH_PASSWORD',
+  'STAGING_AUTH_',
+];
+
+export function checkNoCredentials(file: string, content: string): Finding[] {
+  return CREDENTIAL_MARKERS.some((marker) => content.includes(marker))
+    ? [{ file, problem: 'staging credential name in exported output' }]
+    : [];
+}
 
 export function checkProductionIsolation(file: string, content: string): Finding[] {
   const findings: Finding[] = [];
@@ -85,38 +104,45 @@ function filesWith(dir: string, extensions: string[]): string[] {
   });
 }
 
+/** Builds that are published to a public URL (D178). */
+export const PUBLIC_ENVS = ['staging', 'production'];
+
 const isPreview = (rel: string) => previewRoutes.some((route) => rel.startsWith(route.slice(1)));
 
 function main() {
   const outDir = fileURLToPath(new URL('../out', import.meta.url));
   const siteEnv = process.env.NEXT_PUBLIC_SITE_ENV ?? 'development';
+  // Public builds (the public staging preview and production, D178) must contain no internal
+  // route, registration form, registration API or Turnstile; registration stays closed.
+  const isPublic = PUBLIC_ENVS.includes(siteEnv);
   const files = filesWith(outDir, ['.html']);
   const findings = files.flatMap((file) => {
     const rel = relative(outDir, file);
-    // Development-only preview routes are skipped here; in production they must not exist at all.
+    // Internal preview routes are skipped here; in public builds they must not exist at all.
     if (isPreview(rel))
-      return siteEnv === 'production'
-        ? [{ file: rel, problem: 'development-only route in production output' }]
-        : [];
+      return isPublic ? [{ file: rel, problem: `internal route in ${siteEnv} output` }] : [];
     return checkHtml(rel, readFileSync(file, 'utf8'), siteEnv);
   });
-  if (siteEnv === 'production') {
-    // A local registration endpoint must never be compiled into a production build (WP-07A).
+  for (const file of filesWith(outDir, ['.html', '.js', '.txt', '.json', '.css', '_headers'])) {
+    findings.push(...checkNoCredentials(relative(outDir, file), readFileSync(file, 'utf8')));
+  }
+  if (isPublic) {
+    // A registration endpoint must never be compiled into a public build (WP-07A, D178).
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
       findings.push({
         file: 'environment',
-        problem: 'NEXT_PUBLIC_TURNSTILE_SITE_KEY is set in a production build',
+        problem: `NEXT_PUBLIC_TURNSTILE_SITE_KEY is set in a ${siteEnv} build`,
       });
     if (process.env.NEXT_PUBLIC_REGISTRATION_API_URL)
       findings.push({
         file: 'environment',
-        problem: 'NEXT_PUBLIC_REGISTRATION_API_URL is set in a production build',
+        problem: `NEXT_PUBLIC_REGISTRATION_API_URL is set in a ${siteEnv} build`,
       });
     // Registration may only open once WP-07 (backend, consent, privacy review) is verified (D77, D109).
     if (site.registrationAvailability !== 'closed')
       findings.push({
         file: 'config/site.ts',
-        problem: 'registration is open in a production build',
+        problem: `registration is open in a ${siteEnv} build`,
       });
     // Every exported document and script is scanned for the test-only registration UI.
     for (const file of filesWith(outDir, ['.html', '.js', '.txt'])) {

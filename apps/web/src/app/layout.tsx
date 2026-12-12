@@ -19,11 +19,11 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
   title: {
-    default: `${site.name} | Business management software for trading businesses`,
+    default: `${site.name} | Trade operations software for import, export and B2B trade`,
     template: `%s | ${site.name}`,
   },
   description:
-    'Business management software in development for traders, wholesalers and distributors, starting with products and stock. Early-access registration opens later.',
+    'Trade operations software for importers, exporters and B2B traders: proforma invoices, deliveries, payments, bank matching and VAT records in one workspace.',
   // Indexing is allowed in production only (ADR-008); every other environment is noindex.
   robots: env.indexable ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: { type: 'website', siteName: site.name, locale: 'en_GB' },
