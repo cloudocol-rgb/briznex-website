@@ -24,3 +24,13 @@ test('reports missing pages, missing fragments and external links', () => {
   const problems = brokenLinks([home]);
   assert.equal(problems.length, 3);
 });
+
+test('approved external links pass; unapproved ones still fail', () => {
+  const home = parsePage(
+    '/',
+    '<a href="https://www.briznex.com/signin">a</a><a href="https://example.com">b</a>',
+  );
+  assert.deepEqual(brokenLinks([home], new Set(['https://www.briznex.com/signin'])), [
+    '/: external link https://example.com needs review',
+  ]);
+});

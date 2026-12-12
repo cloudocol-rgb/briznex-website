@@ -9,6 +9,11 @@ export const site = {
   tagline: 'Run smarter. Grow further.', // provisional (D32)
   category: 'Trade operations management software',
   secondaryCta: { label: 'Explore Briznex', href: '/features' },
+  /**
+   * Sign-in to the Briznex application (D204). The application runs at www.briznex.com today;
+   * change this to https://app.briznex.com/signin when the application moves (docs/26 §4 Phase 2).
+   */
+  signIn: { label: 'Sign in', href: 'https://www.briznex.com/signin' },
   parentCompany: 'Cloudocol Technologies',
   /** Verified legal company name (B-01). */
   legalName: null as string | null,

@@ -5,6 +5,10 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { site } from '../src/config/site.ts';
+
+/** External links that have been reviewed and approved (D204). Anything else fails the build. */
+export const APPROVED_EXTERNAL: ReadonlySet<string> = new Set([site.signIn.href]);
 
 export interface Page {
   route: string;
@@ -23,11 +27,12 @@ export function routeOf(file: string): string {
   return path === '' || path === 'index' ? '/' : `/${path}`;
 }
 
-export function brokenLinks(pages: Page[]): string[] {
+export function brokenLinks(pages: Page[], approvedExternal = APPROVED_EXTERNAL): string[] {
   const byRoute = new Map(pages.map((p) => [p.route, p]));
   const problems: string[] = [];
   for (const page of pages) {
     for (const href of page.links) {
+      if (approvedExternal.has(href)) continue;
       if (/^(https?:|mailto:|tel:)/.test(href)) {
         problems.push(`${page.route}: external link ${href} needs review`);
         continue;

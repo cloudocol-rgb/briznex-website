@@ -11,6 +11,8 @@ interface HeaderShellProps {
   brand: ReactNode;
   items: readonly NavItem[];
   cta: { label: string; compactLabel: string; href: string };
+  /** Link to the Briznex application's sign-in page (an external URL). */
+  signIn: { label: string; href: string };
 }
 
 /**
@@ -18,7 +20,7 @@ interface HeaderShellProps {
  * disclosure (D76). The menu is in-flow (not a modal); Escape closes it and returns focus to the
  * trigger; choosing a link or reaching the desktop breakpoint closes it.
  */
-export function HeaderShell({ brand, items, cta }: HeaderShellProps) {
+export function HeaderShell({ brand, items, cta, signIn }: HeaderShellProps) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -78,6 +80,9 @@ export function HeaderShell({ brand, items, cta }: HeaderShellProps) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <Button href={signIn.href} variant="secondary" size="header" className="max-lg:hidden">
+            {signIn.label}
+          </Button>
           {/* Hidden while the menu (which repeats it) is open, and below 360 px (1.4.12). */}
           <div className={open ? 'invisible max-[22.49rem]:hidden' : 'max-[22.49rem]:hidden'}>
             <Button href={cta.href} size="header" current={isCurrent(cta.href)}>
@@ -129,6 +134,9 @@ export function HeaderShell({ brand, items, cta }: HeaderShellProps) {
               {cta.label}
             </Button>
           </div>
+          <Button href={signIn.href} variant="secondary" size="lg" className="mt-3 w-full">
+            {signIn.label}
+          </Button>
         </Container>
       </div>
     </>
