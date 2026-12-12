@@ -1,67 +1,61 @@
 import type { Block } from './home.ts';
 
-/** /solutions copy (4.15, extended per WP-06): distinct situations per segment, intent wording only. */
+/** /solutions copy (content alignment, D183–D188): distinct situations per segment, intent wording only. */
 export const solutionsPage = {
-  claims: ['CL-02', 'CL-03', 'CL-04', 'CL-05', 'CL-06', 'CL-12'],
-  title: 'For businesses that buy, hold and sell goods',
+  claims: ['CL-02', 'CL-03', 'CL-13', 'CL-14', 'CL-15', 'CL-16'],
+  title: 'For businesses that buy, make and ship goods',
   description:
-    'How Briznex is being built for the daily work of traders, wholesalers, distributors and growing trading businesses, starting with products and stock.',
+    'How Briznex works for importers, exporters, wholesalers, distributors and B2B trading businesses: deals, payments and records in one workspace.',
   intro:
-    "Briznex is being built for trading businesses and is not yet available. We know they don't all work the same way, so we're starting with what they share, products and stock, and learning what makes each one different.",
+    "Importers, exporters and distributors share the same building blocks, deals, payments and records, but use them differently. Here's how Briznex fits each one.",
   labels: {
-    products: 'Why product information matters',
-    stock: 'Why stock visibility matters',
-    start: 'Where Briznex is starting',
-    learn: 'What we want to learn',
+    deals: 'Deals and deliveries',
+    money: 'Payments and cheques',
+    records: 'VAT and records',
+    learn: 'Questions Briznex answers',
   },
   segments: [
     {
-      id: 'traders',
-      title: 'Traders',
+      id: 'importers',
+      title: 'Importers',
       situation:
-        'A varied range and a small team, where product and stock knowledge often sits with one or two people.',
-      products:
-        'When names and prices live in one person’s head or notebook, everyone else has to ask before they can sell.',
-      stock:
-        'Knowing what is on the shelf without checking by hand lets anyone on the team answer a customer.',
-      start:
-        'One shared product catalogue and visible stock levels, intended to be simple enough for a small team.',
-      learn: 'How you buy and sell day to day, and how many people need access.',
+        'Goods bought from overseas suppliers, paid in stages, often with post-dated cheques and VAT on every purchase.',
+      deals: 'Follow each order from supplier confirmation to goods received.',
+      money: 'Keep supplier payouts and post-dated cheques on schedule, linked to each order.',
+      records: 'Record purchase VAT against the order it came from.',
+      learn: 'Which supplier cheques fall due this month, and for which orders?',
     },
     {
-      id: 'wholesalers',
-      title: 'Wholesalers',
+      id: 'exporters',
+      title: 'Exporters',
       situation:
-        'High volumes across many products and customers, where small record errors grow quickly.',
-      products: 'Consistent product names, codes and prices reduce mistakes on large orders.',
-      stock:
-        'Seeing stock levels in one place helps you confirm availability before you commit to a bulk order.',
-      start: 'A consistent catalogue and a structured view of the stock you hold.',
-      learn: 'Your units and pack sizes, and how stock is counted and checked.',
+        'Client orders confirmed with a proforma invoice and an advance, then produced by a manufacturer before delivery.',
+      deals: 'Issue proforma invoices with advance terms and follow production milestones.',
+      money: 'See the advance received and the balance still due on every deal.',
+      records: 'Keep sales records tied to the proforma invoice that started them.',
+      learn: 'How much advance is still to come on each deal?',
     },
     {
       id: 'distributors',
-      title: 'Distributors',
+      title: 'Wholesalers and distributors',
       situation:
-        'Stock moved for brands across a territory, where every commitment depends on what is actually on hand.',
-      products:
-        'When product details match across your team, orders and returns are easier to reconcile.',
-      stock:
-        'Knowing what is on hand before you commit helps avoid promising stock you don’t have.',
-      start: 'Product records and stock levels in one place.',
-      learn:
-        'How you handle locations, batches or expiry dates, and what you need to tell the brands you work with.',
+        'Many customers and frequent deliveries, where payments arrive across several bank accounts.',
+      deals: 'Record partial and full deliveries against each order.',
+      money: 'Match bank statement lines to customer payments, and see what is still open.',
+      records: 'Keep sales and purchase VAT registers current as deals close.',
+      learn: 'Which customer payments have not reached the bank yet?',
     },
     {
-      id: 'growing',
-      title: 'Growing trading businesses',
-      situation: 'Spreadsheets that worked when you were smaller but now slow you down.',
-      products: 'A single catalogue gives new staff one place to learn your range.',
-      stock: 'Shared stock visibility means growth doesn’t depend on one person’s memory.',
-      start: 'A firmer foundation for products and stock, which we intend to extend over time.',
-      learn: 'What is holding back your growth today.',
+      id: 'b2b',
+      title: 'B2B trading teams',
+      situation:
+        'A growing team where staff, an accountant and the owner all touch the same deals.',
+      deals: 'Give staff the deals and deliveries they handle, without the financials.',
+      money: 'Let your accountant manage payments and banking in one place.',
+      records: "Keep costs and margins in the owner's view only.",
+      learn: 'Who on the team can see costs and margins?',
     },
   ],
-  alsoTitle: 'Also exploring',
-  also: "We're interested in how Briznex could serve retailers, importers and exporters. If that's your business, tell us how you work when early-access registration opens.",
+  alsoTitle: 'Selling to trade in another way?',
+  also: 'Retailers and manufacturers that sell to trade use the same building blocks. Tell us how you work when early-access registration opens.',
 } as const satisfies Block & Record<string, unknown>;

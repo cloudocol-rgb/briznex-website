@@ -1,93 +1,129 @@
-import { ConceptFigure } from '@/components/home/ConceptBoard';
-import { KeyChip } from '@/components/home/KeyChip';
-import { PageIntro } from '@/components/layout/PageIntro';
+import { Band, Frame } from '@/components/marketing/Band';
+import { PageClose, PageHeader, PageIndex } from '@/components/marketing/PageHeader';
 import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
-import { Section } from '@/components/ui/Section';
 import { registration } from '@/config/registration';
 import { featuresPage } from '@/content/features';
 import { pageMetadata } from '@/lib/metadata';
 
 export const metadata = pageMetadata({
-  title: 'Products, inventory and stock',
+  title: 'Trade operations, payments and VAT records',
   description: featuresPage.description,
   path: '/features',
 });
 
-/** /features (WP-06): what is being built first, with intent wording and labelled concept cards. */
+/**
+ * /features: a specification sheet of the four approved pillars (D184). Each is one ruled row:
+ * the question it answers, what Briznex does and what it covers.
+ */
 export default function FeaturesPage() {
   return (
     <>
-      <PageIntro id="features-title" title={featuresPage.title} lede={featuresPage.intro} />
-      <Section labelledBy="modules-title" tone="canvas">
+      <PageHeader
+        id="features-title"
+        title={featuresPage.title}
+        lede={featuresPage.intro}
+        aside={
+          <PageIndex
+            label="On this page"
+            items={featuresPage.modules.map((m) => ({
+              href: `#${m.id}`,
+              key: m.key,
+              title: m.title,
+            }))}
+          />
+        }
+      />
+      <Band labelledBy="modules-title">
         <h2 id="modules-title" className="sr-only">
-          The three foundations
+          The four areas
         </h2>
-        <Container>
+        <Frame pad="none">
           {featuresPage.modules.map((module, index) => (
             <article
               key={module.id}
               id={module.id}
               aria-labelledby={`${module.id}-title`}
-              className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-line py-10 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:py-14"
+              className={`grid gap-6 py-12 md:py-16 lg:grid-cols-12 lg:gap-x-10 lg:py-20 ${index ? 'border-t border-line' : ''}`}
             >
-              <div
-                className={index % 2 ? 'lg:order-2 lg:col-span-5 lg:col-start-8' : 'lg:col-span-5'}
-              >
-                <p className="flex items-center gap-2.5 text-small font-semibold text-fg-secondary">
-                  <KeyChip>{module.key}</KeyChip>
-                  {module.question}
+              <div className="lg:col-span-4">
+                <p className="text-[clamp(3rem,2.4rem+2.4vw,4.5rem)] leading-none font-medium tracking-[-0.04em] text-fg-brand tabular-nums">
+                  {module.key}
                 </p>
-                <h3 id={`${module.id}-title`} className="mt-3 text-heading text-balance">
+                <p className="mt-4 text-lede font-medium text-fg-secondary">{module.question}</p>
+              </div>
+              <div className="lg:col-span-5">
+                <h3
+                  id={`${module.id}-title`}
+                  className="mt-3 text-[clamp(1.5rem,1.3rem+0.9vw,2rem)] leading-[1.15] font-semibold tracking-[-0.022em]"
+                >
                   {module.title}
                 </h3>
                 <p className="mt-4 text-fg-secondary">{module.why}</p>
-                <p className="mt-3 text-neutral-700">{module.intent}</p>
+                <p className="mt-3">{module.intent}</p>
               </div>
-              <div
-                className={index % 2 ? 'lg:order-1 lg:col-span-6' : 'lg:col-span-6 lg:col-start-7'}
-              >
-                <ConceptFigure kind={module.key} />
+              <div className="lg:col-span-3">
+                <h4 className="text-small font-medium text-fg-muted">Scope</h4>
+                <ul className="mt-3 border-t border-line text-[0.9375rem]">
+                  {module.covers.map((item) => (
+                    <li key={item} className="border-b border-line py-3">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </article>
           ))}
-        </Container>
-      </Section>
-      <Section labelledBy="exploring-title">
-        <Container className="grid gap-10 lg:grid-cols-12 lg:gap-x-6">
-          <div className="lg:col-span-6">
-            <h2 id="exploring-title" className="text-heading text-balance">
+        </Frame>
+      </Band>
+      <Band labelledBy="exploring-title" tone="night">
+        <Frame night className="grid gap-10 lg:grid-cols-12 lg:gap-x-10">
+          <div className="lg:col-span-4">
+            <h2
+              id="exploring-title"
+              className="text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-[1.1] font-medium tracking-[-0.028em] text-balance text-white"
+            >
               {featuresPage.exploringTitle}
             </h2>
-            <ul className="mt-5 grid gap-3 text-neutral-700">
-              {featuresPage.exploring.map((question) => (
-                <li key={question} className="border-t border-line pt-3">
-                  {question}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-fg-secondary">{featuresPage.exploringNote}</p>
+            <p className="mt-4 text-fg-inverse-muted">{featuresPage.exploringNote}</p>
           </div>
-          <div className="grid content-start gap-8 lg:col-span-5 lg:col-start-8">
-            <div>
-              <h2 className="text-subheading lg:text-[1.25rem]">{featuresPage.visionTitle}</h2>
-              <p className="mt-2 text-fg-secondary">{featuresPage.vision}</p>
-            </div>
-            <div>
-              <h2 className="text-subheading lg:text-[1.25rem]">{featuresPage.notIncludedTitle}</h2>
-              <p className="mt-2 text-fg-secondary">{featuresPage.notIncluded}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Button href={registration.href} size="lg">
-                {registration.ctaLabel}
-              </Button>
-              <Button href="/solutions" variant="secondary" size="lg">
-                See who it&apos;s for
-              </Button>
-            </div>
+          <ol className="grid border-t border-line-night sm:grid-cols-2 lg:col-span-8">
+            {featuresPage.exploring.map((question, i) => (
+              <li
+                key={question}
+                className="grid grid-cols-[2rem_minmax(0,1fr)] border-b border-line-night py-6 text-[1.0625rem] sm:pr-6 sm:odd:border-r sm:even:pl-6"
+              >
+                <span className="text-small text-indigo-300 tabular-nums">0{i + 1}</span>
+                <span>{question}</span>
+              </li>
+            ))}
+          </ol>
+        </Frame>
+      </Band>
+      <Band labelledBy="not-claimed-title">
+        <Frame className="grid gap-4 md:grid-cols-12 md:gap-x-10">
+          <h2
+            id="not-claimed-title"
+            className="text-[1.375rem] font-semibold tracking-[-0.018em] md:col-span-4"
+          >
+            {featuresPage.notClaimedTitle}
+          </h2>
+          <div className="md:col-span-7 md:col-start-6">
+            {featuresPage.notClaimed.map((sentence) => (
+              <p key={sentence} className="mt-2 max-w-[40rem] text-fg-secondary first:mt-0">
+                {sentence}
+              </p>
+            ))}
           </div>
-        </Container>
-      </Section>
+        </Frame>
+      </Band>
+      <PageClose id="features-close" title="See how Briznex fits your trading business.">
+        <Button href="/solutions" size="lg">
+          Explore solutions
+        </Button>
+        <Button href={registration.href} variant="secondary" size="lg">
+          {registration.ctaLabel}
+        </Button>
+      </PageClose>
     </>
   );
 }

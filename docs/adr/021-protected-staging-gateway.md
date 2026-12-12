@@ -1,6 +1,6 @@
 # ADR-021: Protected staging with an Access-verifying gateway and a private API Worker
 
-- **Status:** Accepted for preparation (D136, D137); not deployed
+- **Status:** Superseded by [ADR-024](024-public-staging-preview.md) (D178). The staging gateway and service binding are removed; the private registration Worker (no public URL) is kept for future backend testing
 - **Date:** 2026-12-07
 
 ## Context

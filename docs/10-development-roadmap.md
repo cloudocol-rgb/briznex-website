@@ -52,4 +52,8 @@ My Phase 0 table merged Phases 6 and 7 and numbered approval differently. This i
 | WP-07B Staging infrastructure | Prepared in the repository (doc 17); remote provisioning blocked on account access; no deployment |
 | Staging deployment, WP-07C Staging acceptance | Not started; separate approval required |
 | WP-08 onwards | Not started; each needs separate approval |
+| Production deployment readiness | Prepared on `feat/briznex-deployment-readiness` (doc 18); nothing deployed |
+| WP-08A Local QA (accessibility, performance, SEO, security) | Done on `feat/briznex-deployment-readiness` (doc 19); awaiting acceptance |
+| Protected staging deployment and WP-07C | Prepared and locally verified (doc 20); remote steps pending on the product owner's computer |
+| WP-08B Screen-reader, cross-browser and edge testing | Not started (needs staging and devices; procedure in doc 20 §5.3) |
 | WP-09 Staging and production deployment | Needs separate authorisation |

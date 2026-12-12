@@ -18,6 +18,7 @@ pnpm typecheck
 pnpm test           # Node's built-in test runner (website and registration service)
 pnpm test:runtime   # registration Worker in workerd with a throwaway local D1
 pnpm check:config   # registration environment isolation
+pnpm release:dry-run  # production website: build, verify, readiness, wrangler --dry-run (needs the production variables)
 pnpm format:check
 ```
 
@@ -36,6 +37,7 @@ apps/web/
   src/styles/         tokens.css (authoritative design tokens) and globals.css
   src/fonts/          Inter v4.1 variable (SIL OFL 1.1)
   scripts/            post-build output guard
+apps/web/wrangler.jsonc  production website Worker (static assets only; deploy only via pnpm release:production, docs/18)
 apps/registration/    early-access registration Worker + D1 (local development only; docs/15, docs/16)
 docs/                 requirements, architecture, design system, decisions, ADRs
 ```

@@ -31,8 +31,8 @@ export function BrandSymbol({
 }
 
 /**
- * Horizontal lockup. INTERIM (finding F-01): the wordmark is live Inter text with a dotless i
- * and a level bar. Replace with the designer's outlined SVG before launch.
+ * Horizontal lockup. INTERIM (finding F-01): the wordmark is live Inter text: an "i" with its
+ * dot clipped and replaced by a level bar. Replace with the designer's outlined SVG before launch.
  */
 export function Lockup({ inverse = false, className }: { inverse?: boolean; className?: string }) {
   return (
@@ -51,8 +51,10 @@ export function Lockup({ inverse = false, className }: { inverse?: boolean; clas
         className="relative inline-block text-[22px] leading-none font-[680] tracking-[-0.04em] lg:text-[23px]"
       >
         br
+        {/* A real "i" (so the visible text reads "briznex", WCAG 2.5.3) with its dot clipped
+            away; the brand bar takes the dot's place. */}
         <span className="relative inline-block">
-          ı
+          <span className="inline-block [clip-path:inset(0.3em_-0.1em_-0.3em_-0.1em)]">i</span>
           <b
             className={cx(
               'absolute top-[0.02em] left-1/2 -ml-[0.15em] h-[0.1em] w-[0.3em] rounded-[0.05em]',

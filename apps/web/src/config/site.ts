@@ -7,8 +7,14 @@ export type RegistrationAvailability = 'closed' | 'open';
 export const site = {
   name: 'Briznex',
   tagline: 'Run smarter. Grow further.', // provisional (D32)
-  category: 'Business management software',
+  category: 'Trade operations management software',
   secondaryCta: { label: 'Explore Briznex', href: '/features' },
+  /**
+   * Sign-in to the Briznex application (D204, D205): the application's own address,
+   * app.briznex.com. That hostname must be live on Vercel before this build is published
+   * (docs/26 §4 Phase 2, step 1).
+   */
+  signIn: { label: 'Sign in', href: 'https://app.briznex.com/signin' },
   parentCompany: 'Cloudocol Technologies',
   /** Verified legal company name (B-01). */
   legalName: null as string | null,

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkHtml, checkProductionIsolation } from './check-output.ts';
+import { featuresPage } from '../src/content/features.ts';
+import { checkHtml, checkNoCredentials, checkProductionIsolation } from './check-output.ts';
 
 const page = (body: string, robots = 'noindex, nofollow') =>
   `<html><head><meta name="robots" content="${robots}"/></head><body>${body}</body></html>`;
 
 test('passes approved copy outside production', () => {
   assert.deepEqual(
-    checkHtml('index.html', page('<h1>Clear control of your products and stock.</h1>'), 'staging'),
+    checkHtml('index.html', page('<h1>Manage your trade operations in one place.</h1>'), 'staging'),
     [],
   );
 });
@@ -21,14 +22,30 @@ test('flags unresolved placeholders', () => {
   assert.equal(findings[0]?.problem, 'unresolved placeholder');
 });
 
-test('flags unapproved claims but allows the approved FAQ negative statement', () => {
-  assert.match(
-    checkHtml('x.html', page('<p>Smart invoicing built in.</p>'), 'staging')[0]?.problem ?? '',
-    /unapproved claim/,
+test('flags unapproved claims and allows proforma invoices', () => {
+  for (const text of [
+    'Smart invoicing built in.',
+    'Full accounting for your business.',
+    'Stay tax compliant.',
+    'Audit-ready reports.',
+    'Automatic bank matching.',
+    'Protected by two-factor sign-in.',
+    'Exact to the paisa.',
+    'An ERP for traders.',
+  ])
+    assert.match(
+      checkHtml('x.html', page(`<p>${text}</p>`), 'staging')[0]?.problem ?? '',
+      /unapproved claim/,
+      text,
+    );
+  assert.deepEqual(
+    checkHtml(
+      'x.html',
+      page('<p>Create proforma invoices and match bank statements.</p>'),
+      'staging',
+    ),
+    [],
   );
-  const faq =
-    '<p>Does Briznex include billing, invoicing or accounting?</p><p>Not in what we&#x27;re building first. We&#x27;ll share information about other areas only once it&#x27;s confirmed.</p>';
-  assert.deepEqual(checkHtml('x.html', page(faq), 'staging'), []);
 });
 
 test('enforces indexing rules per environment', () => {
@@ -58,8 +75,17 @@ test('production isolation rejects forms and test-only markers', () => {
   );
 });
 
-test('allows the approved "not included" statement on the features page', () => {
-  const html =
-    '<p>Billing, invoicing and accounting aren&#x27;t part of what we&#x27;re building first. We don&#x27;t make claims about these, or about regulatory compliance, until they&#x27;re confirmed.</p>';
-  assert.deepEqual(checkHtml('features.html', page(html), 'staging'), []);
+test('allows the approved "what we don\'t claim" statements', () => {
+  for (const sentence of featuresPage.notClaimed)
+    assert.deepEqual(
+      checkHtml('features.html', page(`<p>${sentence}</p>`), 'staging'),
+      [],
+      sentence,
+    );
+});
+
+test('staging credential names are refused in every export', () => {
+  assert.deepEqual(checkNoCredentials('x.js', 'const a = 1;'), []);
+  for (const content of ['env.STAGING_AUTH_PASSWORD', 'STAGING_AUTH_USERNAME=', 'STAGING_AUTH_X'])
+    assert.equal(checkNoCredentials('x.js', content).length, 1, content);
 });

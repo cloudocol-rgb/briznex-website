@@ -3,13 +3,16 @@ import type { NextConfig } from 'next';
 // ADR-001: fully static export served by Cloudflare Workers Static Assets.
 // No server runtime: no middleware, rewrites, headers() or ISR. Headers and
 // redirects are generated into `_headers` / `_redirects` in WP-08.
-const isProduction = process.env.NEXT_PUBLIC_SITE_ENV === 'production';
+// Internal routes (`*.preview.tsx`: the design-system page and the registration test form) are
+// built only for local development and internal previews. Public builds — the public staging
+// preview and production — never contain them (D178).
+const internalRoutes = ['development', 'preview'].includes(
+  process.env.NEXT_PUBLIC_SITE_ENV ?? 'development',
+);
 
 const nextConfig: NextConfig = {
   output: 'export',
-  // `*.preview.tsx` routes (the internal design-system page) exist only outside production,
-  // so they are never part of the production export.
-  pageExtensions: isProduction ? ['tsx', 'ts'] : ['preview.tsx', 'tsx', 'ts'],
+  pageExtensions: internalRoutes ? ['preview.tsx', 'tsx', 'ts'] : ['tsx', 'ts'],
   trailingSlash: false,
   images: { unoptimized: true },
   reactStrictMode: true,

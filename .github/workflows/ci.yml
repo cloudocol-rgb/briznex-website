@@ -1,0 +1,68 @@
+# Pull request verification (docs/26 §2). Runs on every pull request into main and on demand.
+# No secrets, no environment and no deployment: read-only checks whose result branch protection
+# can require ("Verify") before a pull request may be merged.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js (pinned by .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pinned pnpm and dependencies (frozen lockfile)
+        run: |
+          PNPM=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          npm install --global --no-audit --no-fund "pnpm@$PNPM"
+          pnpm install --frozen-lockfile
+
+      - name: Format, lint and type checks
+        run: |
+          pnpm format:check
+          pnpm lint
+          pnpm typecheck
+
+      - name: Unit tests (registration and website)
+        run: pnpm -r --workspace-concurrency=1 test
+
+      - name: Configuration isolation check
+        run: pnpm check:config
+
+      - name: Staging build with output guards (never deployed)
+        env:
+          NEXT_PUBLIC_SITE_ENV: staging
+          NEXT_PUBLIC_SITE_URL: https://briznex-web-staging.cloudocol-4b6.workers.dev
+        run: pnpm build
+
+      - name: Production build and export verification (never deployed)
+        env:
+          NEXT_PUBLIC_SITE_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://briznex.com
+        run: |
+          pnpm release:build
+          pnpm release:verify

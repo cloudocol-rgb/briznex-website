@@ -1,76 +1,109 @@
-import { SegmentGlyph } from '@/components/home/SegmentGlyph';
-import { PageIntro } from '@/components/layout/PageIntro';
+import { Band, Frame } from '@/components/marketing/Band';
+import { PageClose, PageHeader, PageIndex } from '@/components/marketing/PageHeader';
+import { Reveal } from '@/components/marketing/Reveal';
+import { TradeScene, type SceneKind } from '@/components/marketing/TradeScene';
 import { Button } from '@/components/ui/Button';
-import { Container } from '@/components/ui/Container';
-import { Section } from '@/components/ui/Section';
 import { registration } from '@/config/registration';
 import { solutionsPage } from '@/content/solutions';
 import { pageMetadata } from '@/lib/metadata';
 
 export const metadata = pageMetadata({
-  title: 'For traders, wholesalers and distributors',
+  title: 'For importers, exporters and B2B traders',
   description: solutionsPage.description,
   path: '/solutions',
 });
 
-const rows = ['products', 'stock', 'start', 'learn'] as const;
+const rows = ['deals', 'money', 'records', 'learn'] as const;
 
-/** /solutions (WP-06): one row per segment, each with its own situation and reasoning (no per-segment routes). */
+const scenes: Record<string, { kind: SceneKind; label: string }> = {
+  importers: {
+    kind: 'port',
+    label: 'Line drawing of a quay crane lifting a container onto a stack.',
+  },
+  exporters: {
+    kind: 'factory',
+    label: 'Line drawing of a factory with a pallet of packed cartons outside.',
+  },
+  distributors: {
+    kind: 'distribution',
+    label: 'Line drawing of a loading bay with a stacked pallet and a delivery van.',
+  },
+  b2b: { kind: 'wholesale', label: 'Line drawing of warehouse racking with cartons.' },
+};
+
+/**
+ * /solutions: a comparison sheet. Segments sit side by side and every row (situation, deals,
+ * payments, VAT and records, what we want to learn) aligns across them
+ * through CSS subgrid, so differences read across a line.
+ */
 export default function SolutionsPage() {
   return (
     <>
-      <PageIntro id="solutions-title" title={solutionsPage.title} lede={solutionsPage.intro} />
-      <Section labelledBy="segments-list-title" tone="canvas">
-        <h2 id="segments-list-title" className="sr-only">
-          Segments
+      <PageHeader
+        id="solutions-title"
+        title={solutionsPage.title}
+        lede={solutionsPage.intro}
+        aside={
+          <PageIndex
+            label="Segments"
+            items={solutionsPage.segments.map((s, i) => ({
+              href: `#${s.id}`,
+              key: `0${i + 1}`,
+              title: s.title,
+            }))}
+          />
+        }
+      />
+      <Band labelledBy="segments-title">
+        <h2 id="segments-title" className="sr-only">
+          Segments compared
         </h2>
-        <Container>
-          {solutionsPage.segments.map((segment) => (
-            <article
-              key={segment.id}
-              id={segment.id}
-              aria-labelledby={`${segment.id}-title`}
-              className="grid gap-6 border-t border-line py-9 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-12 lg:gap-x-6 lg:py-12"
-            >
-              <div className="lg:col-span-4">
-                <SegmentGlyph id={segment.id} />
-                <h3 id={`${segment.id}-title`} className="mt-4 text-heading text-balance lg:mt-0">
+        <Frame className="grid gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-4 xl:gap-x-0">
+          {solutionsPage.segments.map((segment, index) => {
+            const scene = scenes[segment.id]!;
+            return (
+              <article
+                key={segment.id}
+                id={segment.id}
+                aria-labelledby={`${segment.id}-title`}
+                className={`row-span-7 grid grid-rows-subgrid gap-y-0 xl:px-6 xl:first:pl-0 xl:last:pr-0 ${index ? 'xl:border-l xl:border-line' : ''}`}
+              >
+                <Reveal className="mk-scene-reveal">
+                  <TradeScene kind={scene.kind} label={scene.label} />
+                </Reveal>
+                <h3
+                  id={`${segment.id}-title`}
+                  className="mt-6 text-[1.375rem] leading-tight font-semibold tracking-[-0.018em] text-balance"
+                >
                   {segment.title}
                 </h3>
-                <p className="mt-3 text-lede text-neutral-700">{segment.situation}</p>
-              </div>
-              <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+                <p className="mt-3 pb-6 text-fg-secondary">{segment.situation}</p>
                 {rows.map((row) => (
-                  <div key={row} className="border-t border-line pt-3">
-                    <dt className="text-small font-semibold text-fg">
+                  <div key={row} className="border-t border-line py-4">
+                    <p className="text-small font-medium text-fg-muted">
                       {solutionsPage.labels[row]}
-                    </dt>
-                    <dd className="mt-1.5 text-fg-secondary">{segment[row]}</dd>
+                    </p>
+                    <p className="mt-1 text-[0.9375rem]">{segment[row]}</p>
                   </div>
                 ))}
-              </dl>
-            </article>
-          ))}
-        </Container>
-      </Section>
-      <Section labelledBy="also-title" spacing="tight">
-        <Container className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-x-6">
-          <div className="lg:col-span-7">
-            <h2 id="also-title" className="text-heading">
-              {solutionsPage.alsoTitle}
-            </h2>
-            <p className="mt-3 text-fg-secondary">{solutionsPage.also}</p>
-          </div>
-          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-            <Button href={registration.href} size="lg">
-              {registration.ctaLabel}
-            </Button>
-            <Button href="/features" variant="secondary" size="lg">
-              Explore Briznex
-            </Button>
-          </div>
-        </Container>
-      </Section>
+              </article>
+            );
+          })}
+        </Frame>
+        <Frame pad="none">
+          <p className="border-t border-line py-4 text-caption text-fg-muted">
+            Illustrations of trading environments, not Briznex customers.
+          </p>
+        </Frame>
+      </Band>
+      <PageClose id="also-title" title={solutionsPage.alsoTitle} body={solutionsPage.also}>
+        <Button href={registration.href} size="lg">
+          {registration.ctaLabel}
+        </Button>
+        <Button href="/features" variant="secondary" size="lg">
+          Explore Briznex
+        </Button>
+      </PageClose>
     </>
   );
 }

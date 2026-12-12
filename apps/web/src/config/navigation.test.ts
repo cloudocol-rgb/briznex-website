@@ -13,8 +13,9 @@ const all = [
   { label: registration.ctaLabel, href: registration.href },
 ];
 
-test('navigation only targets exported public routes', () => {
+test('navigation only targets exported public routes, or the approved sign-in page', () => {
   for (const item of all) {
+    if (item.href === site.signIn.href) continue;
     const route = item.href.split('#')[0] || '/';
     assert.ok(exported.has(route), `${item.label} → ${item.href}`);
   }
@@ -26,6 +27,12 @@ test('header navigation lists Features, Solutions and About; footer adds Early a
     ['/features', '/solutions', '/about'],
   );
   assert.ok(footerGroups.flatMap((g) => g.items).some((i) => i.href === registration.href));
+});
+
+test('sign-in goes to the live application over HTTPS and appears in the footer (D204)', () => {
+  assert.equal(site.signIn.label, 'Sign in');
+  assert.match(site.signIn.href, /^https:\/\/(www|app)\.briznex\.com\/signin$/);
+  assert.ok(footerGroups.flatMap((g) => g.items).some((i) => i.href === site.signIn.href));
 });
 
 test('contact, legal and pricing links stay unpublished', () => {

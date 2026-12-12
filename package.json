@@ -15,7 +15,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:runtime": "pnpm --filter @briznex/registration test:runtime",
-    "check:config": "pnpm --filter @briznex/registration check:config"
+    "check:config": "pnpm --filter @briznex/registration check:config",
+    "release:build": "pnpm --filter @briznex/web release:build",
+    "release:verify": "pnpm --filter @briznex/web release:verify",
+    "release:check": "pnpm --filter @briznex/web release:check",
+    "release:dry-run": "pnpm --filter @briznex/web release:dry-run",
+    "release:production": "pnpm --filter @briznex/web release:production"
   },
   "devDependencies": {
     "prettier": "3.10.1",

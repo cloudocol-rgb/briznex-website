@@ -380,3 +380,7 @@ I then replace the placeholders, run `check-config --deploy staging`, and commit
 - purge and erasure on staging
 - form accessibility checks (doc 14)
 - production remains closed
+
+## Update (2026-12-08)
+
+The executable staging procedure, including the fail-closed bootstrap, Turnstile, secrets and hosted acceptance, is now `20-staging-deployment-and-wp07c.md`.

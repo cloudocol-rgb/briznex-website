@@ -1,8 +1,11 @@
 /**
- * Claims register (docs/04-content-strategy.md, section 4.23). Every factual statement
- * rendered on the site references a claim ID; only `eligible` claims may be published.
+ * Claims register (docs/04-content-strategy.md 4.23; revised by D183–D193). Every factual
+ * statement rendered on the site references a claim ID; only `eligible` and
+ * `eligible-intent-only` claims may be published. The product owner has confirmed Briznex is
+ * market-ready (D193): the four pillars are described in the present tense.
  */
-export type ClaimStatus = 'eligible' | 'eligible-intent-only' | 'pending-legal' | 'not-allowed';
+export type ClaimStatus =
+  'eligible' | 'eligible-intent-only' | 'pending-evidence' | 'pending-legal' | 'not-allowed';
 
 export interface Claim {
   id: string;
@@ -14,45 +17,46 @@ export interface Claim {
 export const claims = {
   'CL-01': {
     id: 'CL-01',
-    summary: 'Briznex is business management software',
+    summary: 'Briznex is trade operations management software (D183)',
     status: 'eligible',
-    wording: 'Present tense',
+    wording: 'Present tense for the category; capabilities in intent wording',
   },
   'CL-02': {
     id: 'CL-02',
-    summary: 'For traders, wholesalers, distributors and trading SMEs',
+    summary:
+      'For importers, exporters, wholesalers, distributors and B2B trading businesses (D183)',
     status: 'eligible',
     wording: 'Present tense',
   },
   'CL-03': {
     id: 'CL-03',
-    summary: 'In development and not yet available',
+    summary: 'Market-ready, as confirmed by the product owner (D193; supersedes D185 option A)',
     status: 'eligible',
-    wording: 'Present tense (required)',
+    wording: 'Present tense; no customer numbers, launch dates or pricing',
   },
   'CL-04': {
     id: 'CL-04',
-    summary: 'Product catalogue',
+    summary: 'Product catalogue (roadmap, D187)',
     status: 'eligible-intent-only',
-    wording: 'Intent wording only',
+    wording: 'Intent wording only; roadmap, not a pillar',
   },
   'CL-05': {
     id: 'CL-05',
-    summary: 'Inventory management',
+    summary: 'Inventory management (roadmap, D187)',
     status: 'eligible-intent-only',
-    wording: 'Intent wording only',
+    wording: 'Intent wording only; roadmap, not a pillar',
   },
   'CL-06': {
     id: 'CL-06',
-    summary: 'Stock-level visibility',
+    summary: 'Stock-level visibility (roadmap, D187)',
     status: 'eligible-intent-only',
-    wording: 'Intent wording only',
+    wording: 'Intent wording only; roadmap, not a pillar',
   },
   'CL-07': {
     id: 'CL-07',
-    summary: 'Will be a paid subscription',
+    summary: 'Paid subscription; pricing not published',
     status: 'eligible',
-    wording: 'Future, factual',
+    wording: 'Present tense, factual',
   },
   'CL-08': {
     id: 'CL-08',
@@ -84,10 +88,44 @@ export const claims = {
     status: 'eligible',
     wording: 'Generic vision only',
   },
+  'CL-13': {
+    id: 'CL-13',
+    summary:
+      'Trade operations: proforma invoices, production and order tracking, supplier and delivery coordination (pillar 1, D184)',
+    status: 'eligible',
+    wording: 'Present tense (D193); reference landing page is the source, not verified',
+  },
+  'CL-14': {
+    id: 'CL-14',
+    summary:
+      'Payments and financial operations: payments, post-dated cheques, expenses, bank statement matching (pillar 2, D184)',
+    status: 'eligible',
+    wording: 'Present tense (D193); "matching", never "automatic"',
+  },
+  'CL-15': {
+    id: 'CL-15',
+    summary: 'VAT and tax records: VAT registers, tax records, reports (pillar 3, D184)',
+    status: 'eligible',
+    wording: 'Records and reports only; never compliance, approval, audit-readiness or filing',
+  },
+  'CL-16': {
+    id: 'CL-16',
+    summary:
+      "Business control: role-based access, Owner/Accountant/Staff permissions, Owner's Vault for costs and margins (pillar 4, D184)",
+    status: 'eligible',
+    wording: 'Present tense (D193); access model, not security guarantees',
+  },
+  'CL-17': {
+    id: 'CL-17',
+    summary:
+      'Specific security, precision and integrity claims: two-factor authentication, append-only ledgers, reversal-only corrections, paisa-exact or server-verified calculations (D186)',
+    status: 'pending-evidence',
+    wording: 'Not published until engineering provides evidence',
+  },
   'CL-X': {
     id: 'CL-X',
     summary:
-      'Billing, invoicing, accounting, reports, automation, integrations, AI, POS, multi-location, mobile, compliance, certification, customer numbers, testimonials, screenshots',
+      'ERP, complete accounting or sales billing, tax compliance, IRD approval, CBMS, audit readiness, return filing, automation, integrations, AI, POS, customer numbers, testimonials, real screenshots, figures or client data from the application',
     status: 'not-allowed',
     wording: 'Never',
   },

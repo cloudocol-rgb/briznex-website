@@ -1,6 +1,6 @@
 import { isPublishable, type ClaimId } from './claims.ts';
 
-/** Single source of truth for FAQ content reused across pages (docs/04-content-strategy.md 4.19). */
+/** Single source of truth for FAQ content reused across pages (revised for D183–D188). */
 export type FaqPage = 'home' | 'early-access';
 
 export interface FaqItem {
@@ -11,6 +11,8 @@ export interface FaqItem {
   pages: readonly FaqPage[];
   /** Items that need approved company details are withheld until those details exist. */
   requires?: 'contactEmail';
+  /** States only what Briznex does not claim; its wording is allow-listed by the output guard. */
+  negative?: true;
 }
 
 export const faq: readonly FaqItem[] = [
@@ -18,87 +20,72 @@ export const faq: readonly FaqItem[] = [
     id: 'what',
     question: 'What is Briznex?',
     answer:
-      "Business management software for trading businesses, developed by Cloudocol Technologies. We're starting with product catalogue, inventory and stock-level visibility.",
-    claims: ['CL-01', 'CL-04', 'CL-05', 'CL-06', 'CL-09'],
-    pages: ['early-access'],
-  },
-  {
-    id: 'now',
-    question: 'Can I use Briznex now?',
-    answer:
-      'Not yet. Briznex is in development. Register for early access to receive availability updates.',
-    claims: ['CL-03', 'CL-08'],
+      'Trade operations management software for importers, exporters and B2B trading businesses, developed by Cloudocol Technologies. It connects proforma invoices, production and deliveries, payments and cheques, bank statement matching and VAT records in one workspace.',
+    claims: ['CL-01', 'CL-09', 'CL-13', 'CL-14', 'CL-15'],
     pages: ['home', 'early-access'],
   },
   {
     id: 'who',
-    question: 'Who is it for?',
+    question: 'Who is Briznex for?',
     answer:
-      "Traders, wholesalers, distributors and other trading businesses. We're also learning about retail, import and export.",
-    claims: ['CL-02'],
-    pages: ['early-access'],
-  },
-  {
-    id: 'fit',
-    question: 'Does it work for my type of business?',
-    answer:
-      "Trading businesses work in different ways, and we don't assume they all need the same things. Tell us about yours when you register.",
-    claims: ['CL-02'],
-    pages: ['early-access'],
-  },
-  {
-    id: 'billing',
-    question: 'Does Briznex include billing, invoicing or accounting?',
-    answer:
-      "Not in what we're building first. We'll share information about other areas only once it's confirmed.",
-    claims: ['CL-03'],
+      'Importers, exporters, wholesalers, distributors and other B2B trading businesses, starting in Nepal.',
+    claims: ['CL-02', 'CL-10'],
     pages: ['home', 'early-access'],
   },
   {
-    id: 'ird',
-    question: "Is Briznex approved by Nepal's Inland Revenue Department, or connected to CBMS?",
+    id: 'accountant',
+    question: 'Does Briznex replace my accountant?',
     answer:
-      "Briznex doesn't currently include billing, and we make no compliance or approval claims. We'll publish compliance information only when it's confirmed and documented.",
-    claims: ['CL-03'],
+      "No. It keeps VAT registers and tax records organised alongside your deals, so your accountant can work from them. It doesn't file returns for you.",
+    claims: ['CL-15'],
+    pages: ['home', 'early-access'],
+  },
+  {
+    id: 'margins',
+    question: 'Who can see our costs and margins?',
+    answer:
+      "Only the owner. Briznex has separate Owner, Accountant and Staff access, with manufacturer costs and margins kept in an Owner's Vault that other roles can't open.",
+    claims: ['CL-16'],
+    pages: ['home', 'early-access'],
+  },
+  {
+    id: 'tax-claims',
+    question: 'Is Briznex approved by the Inland Revenue Department?',
+    answer:
+      "No. We make no tax approval or compliance claims. Briznex keeps VAT and tax records organised; it doesn't file returns or connect to CBMS.",
+    claims: ['CL-03', 'CL-15'],
     pages: ['early-access'],
+    negative: true,
+  },
+  {
+    id: 'registration-opens',
+    question: 'When will early-access registration open?',
+    answer:
+      "Registration opens later, and we haven't set a date. Until it opens, this site doesn't collect any personal details.",
+    claims: ['CL-03', 'CL-08'],
+    pages: ['home', 'early-access'],
   },
   {
     id: 'free-reg',
-    question: 'Is registration free?',
+    question: 'Will registration be free?',
     answer: "Yes. There's no cost and no obligation.",
     claims: ['CL-08'],
     pages: ['early-access'],
   },
   {
     id: 'free-product',
-    question: 'Will Briznex be free?',
-    answer: "No. Briznex will be offered as a paid subscription. Pricing hasn't been announced.",
+    question: 'Is Briznex free?',
+    answer: "No. Briznex is a paid subscription. Pricing isn't published on this site.",
     claims: ['CL-07'],
-    pages: ['home', 'early-access'],
-  },
-  {
-    id: 'beta',
-    question: 'Will I get beta access or a discount?',
-    answer:
-      "We can't guarantee either. Some registered businesses may be invited to give feedback or test early versions, subject to availability.",
-    claims: ['CL-08'],
     pages: ['early-access'],
-  },
-  {
-    id: 'launch',
-    question: 'When will Briznex launch?',
-    answer:
-      "We haven't announced a launch date. Registered businesses will receive availability updates.",
-    claims: ['CL-03'],
-    pages: ['home', 'early-access'],
   },
   {
     id: 'nepal',
     question: 'Is Briznex only for Nepal?',
     answer:
-      "No. We're starting with businesses in Nepal and building Briznex for trading businesses internationally.",
+      'No. Briznex starts with trading businesses in Nepal and is built for trading businesses wherever they operate.',
     claims: ['CL-10'],
-    pages: ['home', 'early-access'],
+    pages: ['early-access'],
   },
   {
     id: 'data',
@@ -116,13 +103,6 @@ export const faq: readonly FaqItem[] = [
     claims: ['CL-11'],
     pages: ['early-access'],
     requires: 'contactEmail',
-  },
-  {
-    id: 'behind',
-    question: "Who's behind Briznex?",
-    answer: 'Cloudocol Technologies. See About us.',
-    claims: ['CL-09'],
-    pages: ['early-access'],
   },
 ];
 

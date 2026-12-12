@@ -1,26 +1,21 @@
-import { CheckIcon, InfoIcon } from '@/components/ui/Icons';
 import { offer } from '@/content/early-access';
 
-/** The three consolidated offer statements (D88), shared by the homepage and /early-access. */
+/** The three consolidated offer statements (D88), as numbered ruled rows (V3). */
 export function OfferList() {
   return (
-    <ul className="mt-5 grid gap-3.5">
-      {offer.map((item) => (
+    <ol className="mt-6 border-t border-line">
+      {offer.map((item, i) => (
         <li
           key={item.text}
-          className="grid grid-cols-[22px_minmax(0,1fr)] gap-2.5 text-neutral-700"
+          className="grid grid-cols-[2.5rem_minmax(0,1fr)] border-b border-line py-5 text-fg-secondary"
         >
-          {item.icon === 'check' ? (
-            <CheckIcon className="mt-[3px] size-5" />
-          ) : (
-            <InfoIcon className="mt-[3px] size-5" />
-          )}
+          <span className="text-small font-semibold text-fg-brand tabular-nums">0{i + 1}</span>
           <span>
             {item.strong && <strong className="font-semibold text-fg">{item.strong}</strong>}
             {item.text}
           </span>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

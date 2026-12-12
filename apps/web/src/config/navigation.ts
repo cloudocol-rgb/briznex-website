@@ -1,4 +1,5 @@
 import { registration } from './registration.ts';
+import { site } from './site.ts';
 
 export interface NavItem {
   label: string;
@@ -28,6 +29,7 @@ export const footerGroups: readonly FooterGroup[] = [
       { label: 'Features', href: '/features' },
       { label: 'Solutions', href: '/solutions' },
       { label: 'Early access', href: registration.href },
+      site.signIn,
     ],
   },
   { title: 'Company', items: [{ label: 'About', href: '/about' }] },

@@ -1,22 +1,24 @@
 import type { Metadata } from 'next';
 import {
   AboutBriznex,
-  Approach,
-  BusinessChallenges,
-  EarlyAccess,
+  Audience,
+  Closing,
+  Control,
   Hero,
   HomeFaq,
-  ProductDirection,
-  Segments,
+  Pillars,
+  Showcase,
+  Statement,
+  Workflow,
 } from '@/components/home/HomeSections';
 import { site } from '@/config/site';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
-    title: `${site.name} | Business management software for trading businesses`,
+    title: `${site.name} | Trade operations software for import, export and B2B trade`,
     description:
-      'Business management software in development for traders, wholesalers and distributors, starting with products and stock.',
+      'Trade operations software for importers, exporters and B2B traders: proforma invoices, deliveries, payments, bank matching and VAT records in one workspace.',
     url: '/',
     type: 'website',
     siteName: site.name,
@@ -24,18 +26,23 @@ export const metadata: Metadata = {
   },
 };
 
-/** Approved eight-section homepage (WP-04, D53). */
+/**
+ * Homepage (V3 design, content alignment 2026-12-09): what Briznex is → who it is for → what it
+ * covers → how it works → who sees what → who builds it → questions → early access.
+ */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <BusinessChallenges />
-      <ProductDirection />
-      <Segments />
-      <Approach />
+      <Audience />
+      <Statement />
+      <Pillars />
+      <Showcase />
+      <Workflow />
+      <Control />
       <AboutBriznex />
       <HomeFaq />
-      <EarlyAccess />
+      <Closing />
     </>
   );
 }

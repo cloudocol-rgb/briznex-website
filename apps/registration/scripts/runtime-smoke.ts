@@ -197,8 +197,12 @@ try {
   assert.ok(sql('SELECT status FROM notification_outbox').every((r) => r.status === 'sent'));
   ok('Cron Trigger processes pending notifications');
 
+  // The local rate-limit simulation counts in fixed 60-second windows. If a window boundary falls
+  // during this run, the count restarts, so a fixed burst of 30 (exactly the limit) could all be
+  // accepted. Send until the first 429, bounded at two full windows' worth plus one (61): within
+  // that bound one window must exceed the limit of 30, so a limiter that never refuses still fails.
   const statuses: number[] = [];
-  for (let i = 0; i < 30; i += 1)
+  for (let i = 0; i < 61 && !statuses.includes(429); i += 1)
     statuses.push((await post(payload({ email: `rl${i}@example.com` }))).status);
   assert.ok(statuses.includes(429), statuses.join(','));
   ok(`rate-limit binding returns 429 (statuses: ${statuses.join(',')})`);
