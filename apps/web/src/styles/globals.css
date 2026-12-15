@@ -49,6 +49,14 @@
 }
 
 @layer components {
+  .bx-theme-sun,
+  [data-theme='dark'] .bx-theme-moon {
+    display: none;
+  }
+  [data-theme='dark'] .bx-theme-sun {
+    display: inline;
+  }
+
   /* Native checkbox with explicit, distinguishable states (C-21). */
   .bx-checkbox {
     appearance: none;
@@ -71,6 +79,9 @@
     border-color: var(--color-action);
     background-color: var(--color-action);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  [data-theme='dark'] .bx-checkbox:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23151a2d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   .bx-checkbox:checked:hover {
     border-color: var(--color-action-hover);

@@ -9,9 +9,9 @@ import type { ReactNode } from 'react';
 
 export type SceneKind = 'wholesale' | 'distribution' | 'port' | 'factory';
 
-const INK = 'var(--color-neutral-700)';
-const SOFT = 'var(--color-neutral-300)';
-const BRAND = 'var(--color-indigo-600)';
+const INK = 'var(--color-fg-secondary)';
+const SOFT = 'var(--color-line-input)';
+const BRAND = 'var(--color-selected)';
 
 function Box({ x, y, w, h, hl }: { x: number; y: number; w: number; h: number; hl?: boolean }) {
   return (
@@ -21,7 +21,7 @@ function Box({ x, y, w, h, hl }: { x: number; y: number; w: number; h: number; h
         y={y}
         width={w}
         height={h}
-        fill={hl ? 'var(--color-indigo-50)' : '#fff'}
+        fill={hl ? 'var(--color-surface-brand-subtle)' : 'var(--color-surface)'}
         stroke={hl ? BRAND : INK}
         strokeWidth={hl ? 1.5 : 1.25}
       />
@@ -59,7 +59,7 @@ function Container({ x, y, hl }: { x: number; y: number; hl?: boolean }) {
         y={y}
         width="56"
         height="26"
-        fill={hl ? 'var(--color-indigo-50)' : '#fff'}
+        fill={hl ? 'var(--color-surface-brand-subtle)' : 'var(--color-surface)'}
         stroke={stroke}
         strokeWidth={hl ? 1.5 : 1.25}
       />
@@ -92,14 +92,14 @@ function Tag({ from, at, code }: { from: [number, number]; at: [number, number];
         strokeWidth="1"
       />
       <circle cx={from[0]} cy={from[1]} r="2.5" fill={BRAND} />
-      <rect x={x} y={y} width="86" height="22" rx="3" fill="#fff" stroke={BRAND} />
+      <rect x={x} y={y} width="86" height="22" rx="3" fill="var(--color-surface)" stroke={BRAND} />
       <text
         x={x + 43}
         y={y + 15}
         textAnchor="middle"
         fontSize="10.5"
         fontFamily="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-        fill="var(--color-indigo-700)"
+        fill="var(--color-fg-link)"
       >
         {code}
       </text>
@@ -169,7 +169,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
   ),
   distribution: () => (
     <>
-      <rect x="24" y="44" width="150" height="160" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      <rect x="24" y="44" width="150" height="160" fill="var(--color-surface)" stroke={INK} strokeWidth="1.25" />
       <rect x="40" y="70" width="118" height="134" fill="none" stroke={INK} strokeWidth="1.25" />
       <g stroke={SOFT}>
         {[82, 94, 106, 118].map((y) => (
@@ -177,7 +177,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
         ))}
       </g>
       <rect x="24" y="44" width="150" height="14" fill="none" stroke={INK} strokeWidth="1.25" />
-      <g stroke={INK} strokeWidth="1.25" fill="#fff">
+      <g stroke={INK} strokeWidth="1.25" fill="var(--color-surface)">
         <rect x="56" y="196" width="88" height="8" />
       </g>
       <Row
@@ -202,14 +202,14 @@ const scenes: Record<SceneKind, () => ReactNode> = {
       <Row x={74} base={148} sizes={[[26, 24]]} />
       <path
         d="M196 120h92l32 30v54H196z"
-        fill="#fff"
+        fill="var(--color-surface)"
         stroke={INK}
         strokeWidth="1.25"
         strokeLinejoin="round"
       />
       <path d="M288 120v30h32" fill="none" stroke={INK} strokeWidth="1.25" />
       <line x1="206" y1="140" x2="272" y2="140" stroke={SOFT} strokeWidth="1.25" />
-      <g fill="#fff" stroke={INK} strokeWidth="1.25">
+      <g fill="var(--color-surface)" stroke={INK} strokeWidth="1.25">
         <circle cx="222" cy="204" r="11" />
         <circle cx="298" cy="204" r="11" />
       </g>
@@ -224,7 +224,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
         <rect x="96" y="58" width="3" height="146" />
         <rect x="30" y="54" width="176" height="4" />
       </g>
-      <rect x="138" y="58" width="18" height="10" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      <rect x="138" y="58" width="18" height="10" fill="var(--color-surface)" stroke={INK} strokeWidth="1.25" />
       <line x1="147" y1="68" x2="147" y2="98" stroke={INK} strokeWidth="1" />
       <Container x={125} y={98} hl={false} />
       {/* Container stack on the quay */}
@@ -238,10 +238,10 @@ const scenes: Record<SceneKind, () => ReactNode> = {
   ),
   factory: () => (
     <>
-      <rect x="214" y="44" width="14" height="46" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      <rect x="214" y="44" width="14" height="46" fill="var(--color-surface)" stroke={INK} strokeWidth="1.25" />
       <path
         d="M30 100V80L74 100V80L118 100V80L162 100V80L206 100V80L250 100V204H30z"
-        fill="#fff"
+        fill="var(--color-surface)"
         stroke={INK}
         strokeWidth="1.25"
         strokeLinejoin="round"
@@ -257,7 +257,7 @@ const scenes: Record<SceneKind, () => ReactNode> = {
           <line key={y} x1="196" y1={y} x2="236" y2={y} />
         ))}
       </g>
-      <rect x="268" y="196" width="64" height="8" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      <rect x="268" y="196" width="64" height="8" fill="var(--color-surface)" stroke={INK} strokeWidth="1.25" />
       <Row
         x={270}
         base={196}

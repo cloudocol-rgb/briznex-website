@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cx } from '@/lib/cx';
+import { ThemeLink } from '@/components/layout/ThemeLink';
 
 type Variant = 'primary' | 'secondary' | 'inverse';
 type Size = 'header' | 'md' | 'lg';
@@ -10,10 +11,10 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    'border-transparent bg-action text-white hover:bg-action-hover active:bg-action-active disabled:cursor-not-allowed disabled:border-line disabled:bg-action-disabled disabled:text-action-disabled-fg aria-disabled:cursor-progress',
+    'border-transparent bg-action text-action-fg hover:bg-action-hover active:bg-action-active disabled:cursor-not-allowed disabled:border-line disabled:bg-action-disabled disabled:text-action-disabled-fg aria-disabled:cursor-progress',
   secondary:
-    'border-line-input bg-surface text-fg hover:border-line-strong hover:bg-canvas active:bg-neutral-100',
-  inverse: 'border-transparent bg-white text-fg hover:bg-neutral-100',
+    'border-line-input bg-surface text-fg hover:border-line-strong hover:bg-canvas active:bg-surface-brand-subtle',
+  inverse: 'border-transparent bg-white text-neutral-900 hover:bg-neutral-100',
 };
 
 const sizes: Record<Size, string> = {
@@ -29,7 +30,7 @@ interface CommonProps {
   className?: string;
 }
 
-type LinkButtonProps = CommonProps & { href: string; current?: boolean };
+type LinkButtonProps = CommonProps & { href: string; current?: boolean; preserveTheme?: boolean };
 type ActionButtonProps = CommonProps & {
   href?: undefined;
   type?: 'button' | 'submit';
@@ -44,6 +45,9 @@ export function Button(props: LinkButtonProps | ActionButtonProps) {
 
   if (props.href !== undefined) {
     const { href, current } = props;
+    if (props.preserveTheme) {
+      return <ThemeLink href={href} className={classes}>{children}</ThemeLink>;
+    }
     return href.startsWith('/') ? (
       <Link href={href} className={classes} aria-current={current ? 'page' : undefined}>
         {children}

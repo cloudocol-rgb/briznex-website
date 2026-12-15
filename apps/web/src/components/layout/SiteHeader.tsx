@@ -1,7 +1,7 @@
 import { Lockup } from '@/components/brand/Lockup';
 import { mainNav } from '@/config/navigation';
 import { registration } from '@/config/registration';
-import { site } from '@/config/site';
+import { getSignInLink } from '@/config/site';
 import { HeaderShell } from './HeaderShell';
 
 /** Global header: 60 px mobile / 72 px desktop, sticky with a hairline (WP-03, D83). */
@@ -11,7 +11,7 @@ export function SiteHeader() {
       <HeaderShell
         brand={<Lockup />}
         items={mainNav}
-        signIn={site.signIn}
+        signIn={getSignInLink()}
         cta={{
           label: registration.ctaLabel,
           compactLabel: registration.compactLabel,

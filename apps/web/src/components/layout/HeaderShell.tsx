@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import type { NavItem } from '@/config/navigation';
+import { ThemeToggle } from './ThemeToggle';
 
 interface HeaderShellProps {
   brand: ReactNode;
@@ -67,24 +68,25 @@ export function HeaderShell({ brand, items, cta, signIn }: HeaderShellProps) {
     <>
       <Container className="flex min-h-(--header-h) items-center gap-3 lg:min-h-(--header-h-lg)">
         {brand}
-        <nav aria-label="Main" className="ml-12 hidden gap-8 lg:flex">
+        <nav aria-label="Main" className="ml-3 hidden gap-4 lg:flex xl:ml-12 xl:gap-8">
           {items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
-              className="inline-flex min-h-(--control-h) items-center text-[15px] font-medium text-neutral-700 no-underline hover:text-fg aria-[current=page]:text-fg aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-indigo-600)]"
+              className="inline-flex min-h-(--control-h) items-center text-[15px] font-medium text-fg-secondary no-underline hover:text-fg aria-[current=page]:text-fg aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-selected)]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Button href={signIn.href} variant="secondary" size="header" className="max-lg:hidden">
+          <ThemeToggle />
+          <Button href={signIn.href} variant="secondary" size="header" className="max-lg:hidden" preserveTheme>
             {signIn.label}
           </Button>
-          {/* Hidden while the menu (which repeats it) is open, and below 360 px (1.4.12). */}
-          <div className={open ? 'invisible max-[22.49rem]:hidden' : 'max-[22.49rem]:hidden'}>
+          {/* The mobile menu repeats this action on narrow screens. */}
+          <div className={open ? 'invisible max-[30rem]:hidden' : 'max-[30rem]:hidden'}>
             <Button href={cta.href} size="header" current={isCurrent(cta.href)}>
               <span className="lg:hidden">{cta.compactLabel}</span>
               <span className="hidden lg:inline">{cta.label}</span>
@@ -97,7 +99,7 @@ export function HeaderShell({ brand, items, cta, signIn }: HeaderShellProps) {
             aria-controls={panelId}
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((value) => !value)}
-            className="inline-flex size-(--menu-button) items-center justify-center rounded-md border border-line bg-surface text-fg lg:hidden"
+            className="inline-flex size-(--menu-button) shrink-0 items-center justify-center rounded-md border border-line-input bg-surface text-fg hover:bg-canvas lg:hidden"
           >
             <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true" focusable="false">
               <path
@@ -121,7 +123,7 @@ export function HeaderShell({ brand, items, cta, signIn }: HeaderShellProps) {
                     href={item.href}
                     onClick={() => chooseMobileLink(item.href)}
                     aria-current={isCurrent(item.href) ? 'page' : undefined}
-                    className="flex min-h-(--nav-row-h) items-center justify-between border-b border-line-subtle text-[17px] font-[550] text-fg no-underline after:text-neutral-400 after:content-['→'] aria-[current=page]:text-indigo-700 aria-[current=page]:after:text-indigo-600"
+                    className="flex min-h-(--nav-row-h) items-center justify-between border-b border-line-subtle text-[17px] font-[550] text-fg no-underline after:text-fg-muted after:content-['→'] aria-[current=page]:text-fg-link aria-[current=page]:after:text-fg-brand"
                   >
                     {item.label}
                   </Link>
@@ -134,7 +136,7 @@ export function HeaderShell({ brand, items, cta, signIn }: HeaderShellProps) {
               {cta.label}
             </Button>
           </div>
-          <Button href={signIn.href} variant="secondary" size="lg" className="mt-3 w-full">
+          <Button href={signIn.href} variant="secondary" size="lg" className="mt-3 w-full" preserveTheme>
             {signIn.label}
           </Button>
         </Container>

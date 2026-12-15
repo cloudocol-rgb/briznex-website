@@ -25,3 +25,14 @@ export const site = {
   /** Registration stays closed until the WP-07 backend is built and verified (D77). */
   registrationAvailability: 'closed' as RegistrationAvailability,
 } as const;
+
+export function getSignInLink() {
+  if (
+    process.env.NODE_ENV === 'development' &&
+    (process.env.NEXT_PUBLIC_SITE_ENV ?? 'development') === 'development'
+  ) {
+    const appOrigin = process.env.NEXT_PUBLIC_LOCAL_APP_ORIGIN || 'http://localhost:5174';
+    return { ...site.signIn, href: new URL('/signin', appOrigin).href };
+  }
+  return site.signIn;
+}

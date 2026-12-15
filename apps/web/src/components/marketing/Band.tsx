@@ -122,7 +122,7 @@ export function Status({ children, className }: { children: ReactNode; className
     >
       <span
         aria-hidden="true"
-        className="size-[7px] flex-none rounded-[1px] bg-indigo-600 in-[.tone-dark]:bg-indigo-300"
+        className="size-[7px] flex-none rounded-[1px] bg-selected in-[.tone-dark]:bg-indigo-300"
       />
       {children}
     </p>
