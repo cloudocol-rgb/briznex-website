@@ -29,3 +29,5 @@ test-results/
 
 # production release build manifests (never committed or uploaded)
 .release/
+.vercel
+.env*
