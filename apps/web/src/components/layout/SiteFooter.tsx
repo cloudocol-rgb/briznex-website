@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { Lockup } from '@/components/brand/Lockup';
 import { OutlineWordmark } from '@/components/marketing/OutlineWordmark';
 import { footerGroups } from '@/config/navigation';
-import { site } from '@/config/site';
+import { getSignInLink, site } from '@/config/site';
+import { ThemeLink } from './ThemeLink';
 
 const frame =
   'mx-auto w-full max-w-content px-(--gutter) md:px-(--gutter-md) lg:px-(--gutter-lg) min-[77rem]:border-x min-[77rem]:border-line';
@@ -29,16 +30,20 @@ export function SiteFooter() {
             <nav key={group.title} aria-label={group.title}>
               <h2 className="text-small font-medium text-fg-muted">{group.title}</h2>
               <ul className="mt-2">
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex min-h-(--control-h) items-center font-medium text-fg no-underline hover:text-fg-link hover:underline"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                {group.items.map((item) => {
+                  const signIn = item.href === site.signIn.href;
+                  const ItemLink = signIn ? ThemeLink : Link;
+                  return (
+                    <li key={item.href}>
+                      <ItemLink
+                        href={signIn ? getSignInLink().href : item.href}
+                        className="inline-flex min-h-(--control-h) items-center font-medium text-fg no-underline hover:text-fg-link hover:underline"
+                      >
+                        {item.label}
+                      </ItemLink>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           ))}

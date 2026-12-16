@@ -252,7 +252,7 @@ export function Workflow() {
                 className={cx(
                   'mk-ui mk-flow-card mt-5 self-start !text-[13px] lg:row-start-2 lg:mt-0',
                   cols[i],
-                  i === 0 && 'border-indigo-600',
+                  i === 0 && 'border-selected',
                 )}
                 style={{ '--i': i } as CSSProperties}
               >

@@ -8,17 +8,25 @@ const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8').repla
   /\/\*[\s\S]*?\*\//g,
   '',
 );
-const raw = new Map<string, string>();
-for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g))
-  raw.set(m[1]!, m[2]!.replace(/\s+/g, '').trim());
+const darkBlock = css.match(/:root\[data-theme='dark'\]\s*\{([^}]+)\}/);
+assert.ok(darkBlock);
 
-function resolve(name: string, depth = 0): string {
-  const value = raw.get(name);
+function declarations(source: string) {
+  return new Map([...source.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [
+    m[1]!, m[2]!.replace(/\s+/g, '').trim(),
+  ]));
+}
+
+const light = declarations(css.replace(darkBlock[0], ''));
+const dark = new Map([...light, ...declarations(darkBlock[1]!)]);
+
+function resolve(name: string, tokens = light, depth = 0): string {
+  const value = tokens.get(name);
   assert.ok(value, `token ${name} is defined`);
   const ref = value.match(/^var\((--[\w-]+)\)$/);
   if (ref) {
     assert.ok(depth < 5, `token ${name} resolves`);
-    return resolve(ref[1]!, depth + 1);
+    return resolve(ref[1]!, tokens, depth + 1);
   }
   return value.toLowerCase();
 }
@@ -46,9 +54,9 @@ const pairs: Array<[fg: string, bg: string, min: number, why: string]> = [
   ['--color-fg-brand', '--color-surface', 4.5, 'brand on white'],
   ['--color-fg-brand-inverse', '--color-surface-dark', 4.5, 'brand on dark'],
   ['--color-fg-link', '--color-canvas', 4.5, 'links'],
-  ['--color-white', '--color-action', 4.5, 'primary button label'],
-  ['--color-white', '--color-action-hover', 4.5, 'primary button hover'],
-  ['--color-white', '--color-action-active', 4.5, 'primary button active'],
+  ['--color-action-fg', '--color-action', 4.5, 'primary button label'],
+  ['--color-action-fg', '--color-action-hover', 4.5, 'primary button hover'],
+  ['--color-action-fg', '--color-action-active', 4.5, 'primary button active'],
   ['--color-line-input', '--color-surface', 3, 'input border on white'],
   ['--color-line-input', '--color-canvas', 3, 'input border on canvas'],
   ['--color-focus', '--color-surface', 3, 'focus ring'],
@@ -60,11 +68,13 @@ const pairs: Array<[fg: string, bg: string, min: number, why: string]> = [
   ['--color-error-strong', '--color-error-surface', 4.5, 'error summary'],
 ];
 
-for (const [fg, bg, min, why] of pairs) {
-  test(`${why}: ${fg} on ${bg} ≥ ${min}:1`, () => {
-    const ratio = contrast(resolve(fg), resolve(bg));
-    assert.ok(ratio >= min, `${ratio.toFixed(2)}:1 is below ${min}:1`);
-  });
+for (const [theme, tokens] of [['light', light], ['dark', dark]] as const) {
+  for (const [fg, bg, min, why] of pairs) {
+    test(`${theme}: ${why}: ${fg} on ${bg} ≥ ${min}:1`, () => {
+      const ratio = contrast(resolve(fg, tokens), resolve(bg, tokens));
+      assert.ok(ratio >= min, `${ratio.toFixed(2)}:1 is below ${min}:1`);
+    });
+  }
 }
 
 test('Indigo 600 is the fixed brand value and fails on the dark surface (documented rule)', () => {

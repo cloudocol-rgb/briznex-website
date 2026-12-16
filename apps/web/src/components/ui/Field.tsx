@@ -11,7 +11,7 @@ interface ShellProps {
 }
 
 const controlBase =
-  'block w-full rounded-md border border-line-input bg-surface px-3.5 py-2.5 text-base leading-[1.4] text-fg transition-colors duration-(--motion-fast) ease-standard hover:border-neutral-600 focus:border-focus focus:outline-2 focus:outline-offset-1 focus:outline-(--focus-color) aria-invalid:border-2 aria-invalid:border-error aria-invalid:px-[13px] aria-invalid:py-[9px]';
+  'block w-full rounded-md border border-line-input bg-surface px-3.5 py-2.5 text-base leading-[1.4] text-fg transition-colors duration-(--motion-fast) ease-standard hover:border-line-strong focus:border-focus focus:outline-2 focus:outline-offset-1 focus:outline-(--focus-color) aria-invalid:border-2 aria-invalid:border-error aria-invalid:px-[13px] aria-invalid:py-[9px]';
 const readOnly = 'read-only:bg-canvas read-only:text-fg-secondary';
 
 function describedBy(id: string, hint?: string, error?: string): string | undefined {

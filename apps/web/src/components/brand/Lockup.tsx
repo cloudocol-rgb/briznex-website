@@ -58,7 +58,7 @@ export function Lockup({ inverse = false, className }: { inverse?: boolean; clas
           <b
             className={cx(
               'absolute top-[0.02em] left-1/2 -ml-[0.15em] h-[0.1em] w-[0.3em] rounded-[0.05em]',
-              inverse ? 'bg-indigo-300' : 'bg-indigo-600',
+              inverse ? 'bg-indigo-300' : 'bg-selected',
             )}
           />
         </span>

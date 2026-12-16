@@ -102,7 +102,7 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
-@theme inline {
+@theme static {
   /* Semantic: foreground */
   --color-fg: var(--color-neutral-900);
   --color-fg-secondary: var(--color-neutral-600);
@@ -133,6 +133,7 @@
   --color-line-night: rgb(255 255 255 / 0.12); /* hairlines on the night band */
 
   /* Semantic: actions and states */
+  --color-action-fg: var(--color-white);
   --color-action: var(--color-indigo-600);
   --color-action-hover: var(--color-indigo-700);
   --color-action-active: var(--color-indigo-800);
@@ -172,7 +173,8 @@
   --gutter: 1.25rem;
   --gutter-md: 2rem;
   --gutter-lg: 2.5rem;
-  --focus-color: var(--color-indigo-600);
+  --focus-color: var(--color-focus);
+  color-scheme: light;
   --focus-width: 2px;
   --focus-offset: 2px;
   --motion-fast: 150ms;
@@ -188,6 +190,43 @@
   --motion-stagger: 110ms; /* gap between related items */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* decelerate: entrances */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* move: indicators */
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-fg: #f7f8fa;
+  --color-fg-secondary: #c3c9dc;
+  --color-fg-muted: #b1bad2;
+  --color-fg-brand: #aab2ff;
+  --color-fg-link: #bec5ff;
+
+  --color-surface: #0e1120;
+  --color-canvas: #171b2e;
+  --color-surface-subtle: #1c2136;
+  --color-surface-brand-subtle: #282e53;
+  --color-line: #383e59;
+  --color-line-subtle: #323853;
+  --color-line-input: #818ba9;
+  --color-line-strong: #b1bad2;
+
+  --color-action-fg: #151a2d;
+  --color-action: #adb5ff;
+  --color-action-hover: #c3c8ff;
+  --color-action-active: #9da7fc;
+  --color-action-disabled: #282e48;
+  --color-action-disabled-fg: #b1bad2;
+  --color-selected: #adb5ff;
+  --color-focus: #aab2ff;
+  --color-success: #81e7a5;
+  --color-success-surface: #192e29;
+  --color-warning: #ffd485;
+  --color-warning-line: #d8a95a;
+  --color-warning-surface: #33291e;
+  --color-error: #ffb5bd;
+  --color-error-strong: #ffb5bd;
+  --color-error-surface: #351e2c;
+  --color-info: #a8caff;
+  --color-info-surface: #1c2946;
 }
 
 /* Dark surfaces switch focus to Indigo 300 (Indigo 600 is 2.51:1 on #151A2D). */

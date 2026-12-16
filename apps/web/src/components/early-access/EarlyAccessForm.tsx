@@ -153,7 +153,7 @@ export function EarlyAccessForm({
         >
           You&apos;re registered.
         </h2>
-        <p className="mt-2 text-neutral-700">
+        <p className="mt-2 text-fg-secondary">
           Thank you, {confirmation.firstName}. We&apos;ve received your early-access registration
           and will send relevant updates to {confirmation.email}. Registration doesn&apos;t
           guarantee beta access, a launch date or pricing.
