@@ -13,3 +13,4 @@ export default tseslint.config(
   },
   { files: ['src/log.ts', 'scripts/**/*.ts', 'test/**/*.ts'], rules: { 'no-console': 'off' } },
 );
+
